@@ -24,6 +24,8 @@ final class SetupViewModel: ObservableObject {
     }
 
     func done() {
+        loginError = nil
+        cliError = nil
         if launchAtLogin {
             if !LoginItemManager.enable() {
                 loginError = "Could not enable. Try again in System Settings."
@@ -40,6 +42,10 @@ final class SetupViewModel: ObservableObject {
                 installCLI = false
             }
         }
+
+        // Keep the panel open to show a failure; the failed option is now
+        // unticked, so the next Done finishes setup.
+        guard loginError == nil, cliError == nil else { return }
 
         if helperManager.helperLaunched {
             FirstRunManager.markComplete()

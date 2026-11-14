@@ -17,14 +17,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             )
             button.action = #selector(statusItemClicked)
             button.target = self
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
         panelController = PanelController(statusItem: statusItem)
 
-        hotKeyManager.register { [weak self] in
+        let hotKeyStatus = hotKeyManager.register { [weak self] in
             DispatchQueue.main.async {
                 self?.panelController.toggle()
             }
+        }
+
+        if hotKeyStatus != noErr {
+            print("muninn: couldn't register ⌘⌥V (OSStatus \(hotKeyStatus)); open the panel from the menu bar")
         }
 
         helperManager.start()
@@ -42,7 +47,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         helperManager.stop()
     }
 
+    /// Left click toggles the panel; right click (or ⌃-click) shows the menu.
     @objc private func statusItemClicked() {
-        panelController.toggle()
+        let event = NSApp.currentEvent
+        if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
+            showMenu()
+        } else {
+            panelController.toggle()
+        }
+    }
+
+    private func showMenu() {
+        let menu = NSMenu()
+        let login = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        login.target = self
+        login.state = LoginItemManager.isEnabled ? .on : .off
+        menu.addItem(login)
+        menu.addItem(.separator())
+        let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(quit)
+        // Attach only while it's open, so a left click keeps toggling the panel.
+        statusItem.menu = menu
+        statusItem.button?.performClick(nil)
+        statusItem.menu = nil
+    }
+
+    @objc private func toggleLaunchAtLogin() {
+        if LoginItemManager.isEnabled {
+            LoginItemManager.disable()
+        } else if !LoginItemManager.enable() {
+            let alert = NSAlert()
+            alert.messageText = "Muninn couldn't turn on Launch at Login."
+            alert.informativeText = "Try again, or add it in System Settings → General → Login Items."
+            alert.runModal()
+        }
     }
 }

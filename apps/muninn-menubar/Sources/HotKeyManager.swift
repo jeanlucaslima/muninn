@@ -7,7 +7,9 @@ nonisolated(unsafe) private var hotKeyHandler: (() -> Void)?
 final class HotKeyManager: @unchecked Sendable {
     private var hotKeyRef: EventHotKeyRef?
 
-    func register(handler: @escaping () -> Void) {
+    /// Registers ⌘⌥V. Returns the first failing OSStatus, or `noErr`.
+    @discardableResult
+    func register(handler: @escaping () -> Void) -> OSStatus {
         hotKeyHandler = handler
 
         var eventType = EventTypeSpec(
@@ -15,7 +17,7 @@ final class HotKeyManager: @unchecked Sendable {
             eventKind: UInt32(kEventHotKeyPressed)
         )
 
-        InstallEventHandler(
+        let installStatus = InstallEventHandler(
             GetApplicationEventTarget(),
             { _, event, _ -> OSStatus in
                 hotKeyHandler?()
@@ -26,6 +28,7 @@ final class HotKeyManager: @unchecked Sendable {
             nil,
             nil
         )
+        guard installStatus == noErr else { return installStatus }
 
         // Cmd+Option+V: keycode 9 (V), modifiers cmdKey | optionKey
         let hotKeyID = EventHotKeyID(
@@ -35,7 +38,7 @@ final class HotKeyManager: @unchecked Sendable {
 
         let modifiers = UInt32(cmdKey | optionKey)
 
-        RegisterEventHotKey(
+        return RegisterEventHotKey(
             UInt32(kVK_ANSI_V),
             modifiers,
             hotKeyID,
