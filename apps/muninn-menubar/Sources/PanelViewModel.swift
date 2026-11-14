@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import MuninnCore
 
 enum DaemonStatus {
@@ -154,5 +154,9 @@ extension PanelViewModel: SearchFieldDelegate {
     }
     nonisolated func searchFieldTogglePause() {
         Task { @MainActor in togglePause() }
+    }
+    nonisolated func searchFieldQuit() {
+        // Quitting the app stops the helper too (HelperManager.stop()).
+        Task { @MainActor in NSApplication.shared.terminate(nil) }
     }
 }

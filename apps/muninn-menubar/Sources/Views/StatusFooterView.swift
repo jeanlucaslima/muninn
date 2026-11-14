@@ -27,7 +27,7 @@ struct StatusFooterView: View {
 
             Spacer()
 
-            Text("⌘⌥V")
+            Text("⌘P pin · ⌘⌫ delete · ⇧⌘P pause · ⌘Q quit")
                 .foregroundStyle(.tertiary)
         }
         .font(.caption)

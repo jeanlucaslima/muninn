@@ -10,6 +10,7 @@ protocol SearchFieldDelegate: AnyObject {
     func searchFieldDeleteEntry()
     func searchFieldTogglePin()
     func searchFieldTogglePause()
+    func searchFieldQuit()
 }
 
 final class MuninnSearchField: NSTextField {
@@ -27,6 +28,9 @@ final class MuninnSearchField: NSTextField {
             return true
         case 0x23 where flags == .command: // Cmd+P
             keyDelegate?.searchFieldTogglePin()
+            return true
+        case 0x0C where flags == .command: // Cmd+Q
+            keyDelegate?.searchFieldQuit()
             return true
         default:
             return super.performKeyEquivalent(with: event)
