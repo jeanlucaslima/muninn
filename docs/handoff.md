@@ -1,6 +1,6 @@
 # Handoff: where v2 stands and how to continue
 
-Last updated: 2026-11-14, at `9dab5b9` on `v2/design` (15 commits ahead of `main`, not pushed).
+Last updated: 2026-11-14. All work happens on `main`; `v2/design` was merged into it and deleted. There are no releases yet.
 
 Read this first when you resume. It records state and next steps, not design: the design is `docs/designs/muninn-v2.md`, and the decisions are in `docs/decisions.md`.
 
