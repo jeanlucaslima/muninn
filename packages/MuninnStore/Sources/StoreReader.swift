@@ -245,8 +245,18 @@ public enum ItemQueries {
     // MARK: - Diagnostics (doctor)
 
     /// `PRAGMA quick_check` rows; `["ok"]` when sound.
+    ///
+    /// On a long-lived connection, quick_check's FTS5 pass uses the index
+    /// structure FTS5 cached at that connection's last FTS read, so after the
+    /// writer changes the index it reports a false "checksum mismatch" (seen
+    /// with SQLite 3.54). An ordinary FTS read first, in the same read
+    /// transaction, refreshes the cache. Searches aren't affected: they're
+    /// FTS reads themselves.
     public static func quickCheck(_ db: Database) throws -> [String] {
-        try db.query("PRAGMA quick_check") { $0.text(0) ?? "" }
+        try db.readTransaction {
+            _ = try db.query("SELECT rowid FROM search_index WHERE rowid = 0") { $0.int(0) }
+            return try db.query("PRAGMA quick_check") { $0.text(0) ?? "" }
+        }
     }
 
     /// Items whose search index rows are missing or from an older index version.
