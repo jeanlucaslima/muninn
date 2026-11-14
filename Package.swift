@@ -87,6 +87,11 @@ let package = Package(
             path: "packages/MuninnIPC/Tests"
         ),
         .testTarget(
+            name: "MuninnMenubarTests",
+            dependencies: ["muninn-menubar"],
+            path: "apps/muninn-menubar/Tests"
+        ),
+        .testTarget(
             name: "MuninnCLITests",
             dependencies: ["MuninnCore", "MuninnIPC"],
             path: "apps/muninn-cli/Tests"

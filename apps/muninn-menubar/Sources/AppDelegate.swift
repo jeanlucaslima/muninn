@@ -36,10 +36,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController.showSetup(viewModel: setupViewModel)
             panelController.open()
         }
-
-        Task {
-            await helperManager.waitForReady()
-        }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
