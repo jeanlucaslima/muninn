@@ -80,6 +80,21 @@ struct SchemaTests {
             _ = try StoreWriter(path: tmp.path)
         }
     }
+
+    /// D41: a v1 database is refused untouched, and the error says to delete it.
+    @Test func v1DatabaseIsRefusedWithDeleteAdvice() async throws {
+        let tmp = try TempDB()
+        try tmp.raw().run("CREATE TABLE clipboard_entries (id INTEGER PRIMARY KEY, content TEXT)")
+        do {
+            _ = try StoreWriter(path: tmp.path)
+            Issue.record("a v1 database was opened as v2")
+        } catch let error as StoreError {
+            #expect(error == .v1Database(path: tmp.path))
+            #expect(error.description.contains("delete it"))
+            #expect(!error.description.contains("migrating"))
+        }
+        #expect(try tmp.count("SELECT COUNT(*) FROM sqlite_master WHERE name = 'schema_migrations'") == 0)
+    }
 }
 
 @Suite("v2 store: identity")

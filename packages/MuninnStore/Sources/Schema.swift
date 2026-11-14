@@ -178,7 +178,7 @@ public enum StoreError: Error, Sendable, Equatable, CustomStringConvertible {
     public var description: String {
         switch self {
         case .v1Database(let path):
-            "\(path) is a v1 database; it needs migrating, which isn't implemented yet"
+            "\(path) is a v1 database, which v2 doesn't migrate (D41). Quit Muninn and delete it, with its -wal and -shm files; v2 starts with empty history."
         case .migrationChecksumMismatch(let v):
             "migration \(v) was applied with different SQL than this build has"
         case .unknownMigration(let v):

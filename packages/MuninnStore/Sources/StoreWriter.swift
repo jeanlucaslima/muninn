@@ -14,8 +14,8 @@ public actor StoreWriter {
     public init(path: String, chunkSize: Int = MuninnLimits.assetChunkBytes) throws {
         precondition(chunkSize > 0)
         let db = try Database(path: path, readOnly: false)
-        // A v1 database is migrated (§5), never opened as v2: refuse before
-        // changing anything, rather than add v2 tables next to v1 history.
+        // A v1 database isn't migrated (D41) and is never opened as v2: refuse
+        // before changing anything, and tell the user to delete it.
         if try db.queryOne("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'clipboard_entries'", [], { _ in true }) != nil {
             throw StoreError.v1Database(path: path)
         }
