@@ -8,9 +8,18 @@ Named after Muninn, Odin's raven that brings back everything it has seen.
 
 ## Installation
 
-1. Download `Muninn.app`
-2. Drag to Applications
-3. Launch the app
+Muninn v2 is pre-release, and you build it from source (macOS 27, Swift 6.4):
+
+```bash
+scripts/build-app.sh          # release build → ~/Applications/Muninn.app (ad-hoc signed)
+open ~/Applications/Muninn.app
+```
+
+To update, quit Muninn (⌘Q in the panel) and run `scripts/build-app.sh` again.
+
+v2 keeps history in `~/Library/Application Support/Muninn/`. It doesn't read v1 history: if a v1 `muninn.db` is there, the helper refuses to start until you delete it (D41).
+
+Not in this version, and planned: encryption at rest, approval for CLI access, and lock handling (see `docs/decisions.md`, D40). Until then, any process running as your user can read the history.
 
 ---
 

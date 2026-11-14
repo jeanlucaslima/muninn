@@ -1,0 +1,13 @@
+Building for production...
+Build complete! (0,56 secs)
+Building for production...
+[1 / 12]
+Build complete! (0,42 secs)
+Building for production...
+[1 / 6]
+Build complete! (0,37 secs)
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.cgrt6P/Muninn.app/Contents/MacOS/muninnd: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.cgrt6P/Muninn.app/Contents/MacOS/muninn: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.cgrt6P/Muninn.app/Contents/MacOS/muninn-menubar: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.cgrt6P/Muninn.app: replacing existing signature
+build-app: built /tmp/<build>/apps/Muninn.app (2.0.0-dev)
