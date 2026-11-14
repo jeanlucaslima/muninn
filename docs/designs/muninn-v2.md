@@ -14,9 +14,9 @@ This is **what we are building and why**. It works with these documents:
 
 **Proof-oriented development.** We prove architectural assumptions before committing to them. Statements marked with a proof ID, like *(PROOF-004)*, are **hypotheses until that proof passes**. Delivery runs through evidence gates (§7), and each gate produces a working system plus an evidence record.
 
-**v2 is a rewrite, not an increment.** v1's interfaces and data layout are not compatibility constraints; the only thing carried over is the user's history (§5). Why we rewrite rather than evolve v1 is D32.
+**v2 is a rewrite, not an increment.** v1's interfaces and data layout are not compatibility constraints, and v1 history isn't carried over (§5, D41). Why we rewrite rather than evolve v1 is D32.
 
-**Security is a baseline requirement.** A clipboard history holds passwords, tokens, private messages and documents. Every choice below is made under the threat model in §1.5, and an encrypted database is not optional.
+**Security is a baseline requirement.** A clipboard history holds passwords, tokens, private messages and documents. Every choice below is made under the threat model in §1.5, and an encrypted database is required before v2 is done (gate B), not before gate U (D40).
 
 ---
 
@@ -84,12 +84,12 @@ FileVault is the control for those. Any app can also choose not to be recorded, 
 | Leaks through logs, crash reports, temp files, Spotlight, Quick Look caches | ✅ | Log privacy (§4.15); in-memory temp store; data dir excluded from Spotlight; previews kept inside the encrypted DB |
 | Malicious content (crafted PDFs, images, HTML) attacking parsers | ⚠️ partial | Parsers run only in the sandboxed, on-demand worker (§4.8; D17, pending PROOF-013), with eligibility limits and timeouts |
 | Code injection into Muninn's processes | ⚠️ partial | Hardened runtime, library validation, no `get-task-allow` in release, no dynamic plugin loading |
-| Plaintext v1 remnants on disk | ⚠️ partial | Deleted after migration; the UI says SSD free blocks and existing snapshots aren't erased and recommends FileVault (§5) |
+| Plaintext v1 remnants on disk | ⚠️ partial | The v1 database is deleted, not migrated (§5, D41); SSD free blocks and existing snapshots aren't erased, so FileVault is the user's control |
 | root or kernel compromise; malware with debugger access to an unlocked session; someone at the unlocked Mac | ❌ | Out of scope; FileVault and screen lock are the user's controls |
 
 ### 1.6 Invariants
 
-These bind **release builds**, and each is enforced from the gate that delivers it (§7). Nothing before gate C runs on real user data. Breaking an invariant is a bug, whatever else the change achieves.
+These bind **release builds**, and each is enforced from the gate that delivers it (§7). Gate U runs on the maintainer's real clipboard (D40) before invariants 1, 2 and 3 and lock handling are enforced: until gate B the database is plaintext and any same-user process can use the socket, and lock handling arrives in gate C. Breaking an invariant is a bug, whatever else the change achieves.
 
 1. **Muninn never intentionally persists plaintext.** Clipboard content and anything derived from it is written by Muninn only encrypted: DB, temp files, logs. What's outside Muninn's control is listed in §1.5.
 2. **Only the helper holds the key and opens the database, and it serves data only while the user's session is unlocked.** The UI and CLI see data only through IPC.
@@ -283,7 +283,7 @@ capture_events ──► content_items ──► representations ──► asset
 | `asset_chunks` | The asset's bytes, in chunks inside the encrypted DB | `asset_id`, `idx`, `data` |
 | `extracted_text` | OCR and document extraction results | `content_item_id`, `representation_id`, `source` (`ocr`/`pdf`/`html`/`rtf`), `text`, `language`, `confidence`, `extractor_version` |
 | `previews` | Generated thumbnails | `content_item_id`, `asset_id`, `max_dimension` |
-| `annotations` | Small derived facts | `content_item_id`, `kind`, `value` (JSON), `producer_version`. In v2, written only by migration (`v1_metadata`) and `pdf` (page count) (D28). |
+| `annotations` | Small derived facts | `content_item_id`, `kind`, `value` (JSON), `producer_version`. In v2, written only by `pdf` (page count) (D28). |
 | `processing_jobs` | Resumable worker jobs | `content_item_id`, `processor_id`, `processor_version`, `state`, `attempts`, `last_error`, `priority`. Unique on `(content_item_id, processor_id, processor_version)` |
 | search index | FTS5 over `representations.text` and `extracted_text.text` | shape decided by PROOF-004 (D35) |
 | `settings` | Helper-owned configuration, edited via IPC | protected apps, overrides of `MuninnLimits` within ceilings, storage warning thresholds |
@@ -536,7 +536,6 @@ Processors are pure; the helper applies all outputs. Annotation producers (type,
 - **Processing:** fault injection kills the runner at each step of a job and restarts it; the final DB must equal a clean run. Processors are unit-tested on fixtures without a DB.
 - **Assets:** kill the helper during large captures and deletes; an asset is complete or absent, never partial.
 - **Search:** relevance and latency via `swift run -c release muninn-bench search`, recorded per commit, not part of `swift test`.
-- **Migration:** v1 fixture DBs → v2, with the per-row checks in §5.
 - **Abuse and limits:** the suite defined in PROOF-015.
 - **UI:** XCUITest in the Xcode project (the one XCTest exception).
 - **Release-signed:** a nightly job builds a signed, notarized bundle and runs it on a real macOS account (Keychain access, caller identity, pasteboard onboarding, lock behavior, helper registration). Nothing signing-dependent counts as done until it passes there.
@@ -814,16 +813,7 @@ Lives in `docs/brand.md`: the scratched raven (app icon and menu bar icon with f
 
 ## 5. Migration from v1
 
-1. On first v2 launch, the helper detects a plaintext v1 `muninn.db`: a `clipboard_entries` table, with `schema_version` 1 or with no `schema_version` table at all (a DB older than v1's migration).
-2. It creates the key and a new encrypted DB with the v2 schema.
-3. Each v1 row maps to one `capture_events` row (`captured_at` = v1 `created_at`, source unknown) and to an item:
-   - **text rows:** the v2 identity is **recomputed** from the text (§4.3); rows with the same text merge into one item with several events. The v1 `content_hash` is used only as an input check.
-   - **non-text rows:** never merged, because v1 stored no bytes. Each becomes its own item with no representation and a null `content_hash`; v1 `metadata` is kept as an `annotations` row.
-   - **pinned rows** set `is_pinned`.
-4. The index step runs for the migrated text.
-5. **Verification, per v1 row:** the text (or metadata), timestamp, pinned state and kind survive; text duplicates map to the expected item with the right capture count; non-text rows each map to their own item; totals match (v1 rows = v2 events). Only then does the helper atomically swap files and delete the plaintext DB and its WAL/SHM files.
-6. On failure, the plaintext DB is left untouched and the error is shown in the UI. The helper doesn't run half-migrated.
-7. Deleting the plaintext file doesn't erase it from SSD free blocks or existing Time Machine and APFS snapshots. The UI says so after migration and recommends FileVault.
+None. Muninn is pre-release and its only user is the maintainer, so v1 history isn't carried over: the old databases are deleted and v2 starts empty (D41). The store still refuses to open a v1 database and says to delete it. PROOF-010 is deferred with it.
 
 ---
 
@@ -835,17 +825,19 @@ Decisions, including the alternatives considered for each, live in `docs/decisio
 
 ## 7. Delivery: evidence gates
 
-v2 is delivered through **four evidence gates**. Each ends with a **working system plus an evidence record** (`docs/proofs.md`, `docs/evidence/`). Work inside a gate is limited to what its proofs justify.
+v2 is delivered through a **usable milestone (U)** followed by **four evidence gates**. Each ends with a **working system plus an evidence record** (`docs/proofs.md`, `docs/evidence/`). Work inside a gate is limited to what its proofs justify.
 
 | Gate | Goal | Must be demonstrated | Proofs |
 |---|---|---|---|
 | ✅ 0 | Toolchain | Swift 6.4, Swift Build, import checks (`swift build --explicit-target-dependency-import-check error` passes; there's no CI yet, so nothing runs it automatically until gate B adds CI) | — |
+| **U** | **Usable** (D40) | The maintainer runs v2 daily instead of v1. A release `swift build -c release` of `muninnd`, `muninn` and `muninn-menubar`, run as in v1 (the app starts the helper with `Process()`, launch at login); fresh history in `~/Library/Application Support/Muninn/` (D41). Capture of text, rich text, images and file references; hotkey panel with type-ahead search and copy back; pin, unpin, delete, pause and resume from the panel and the CLI; CLI `list`, `search`, `get`, `history`, `copy`, `paste`, `delete`, `pin`, `unpin`, `pause`, `resume`, `status`, `doctor`; first-run setup and CLI installer; the app restarts a crashed helper and history survives. **Not in U:** encryption, Keychain, XPC, sessions, scopes, audit log, lock handling, the worker and processors (gates A–D). | — (executed end-to-end run, `docs/evidence/gate-U/`) |
 | **A** | **Platform feasibility** | With throwaway spikes on the minimum OS, one **layout matrix**: helper location × which process reads the pasteboard × worker launch × Keychain group × referenced-file access, plus caller identity and SQLCipher search | 001 pasteboard access and layout · 002 caller identity, session binding, transport · 003 Keychain and lock · 004 encrypted search and index shape |
 | **B** | **Secure minimum engine** | Encrypted capture through an **injected `PasteboardSource`** (L1); storage v2 with chunked assets; `SearchService`; the CLI and its contract; the access policy enforced with the scripted approver (L1); the chosen IPC transport; dev-build isolation; concurrency conventions. No UI, no file processing. | 005 asset storage at size · 006 policy vs. a scripted CLI · 007 `--all` stability and stream limits · 008 capture guarantees · 009 memory baseline |
-| **C** | **Migration and daily use** | The restructure in §4.1; real pasteboard capture in the signed bundle; onboarding; the real approval prompt; panel, hotkey and icon modes; session lock; restart and crash recovery; release-signed nightly run; v1 migration | 010 migration of a v1 copy · 011 lock behavior · 012 crash recovery |
+| **C** | **Real macOS app** | The restructure in §4.1; real pasteboard capture in the signed bundle; onboarding; the real approval prompt; panel, hotkey and icon modes; session lock; restart and crash recovery; release-signed nightly run | 011 lock behavior · 012 crash recovery |
 | **D** | **Rich content** | The sandboxed worker and its processors; limits and the abuse suite; memory soak; final raven artwork | 013 worker isolation · 014 processing idempotency · 015 abuse suite · 016 memory soak |
 
 **Rules:**
+- **Gate U comes first** (D40): a usable system before the platform and security work, which then improves it gate by gate.
 - **Platform and security proofs come before the restructure,** which happens in gate C, once gates A and B show the architecture holds.
 - **Detail follows the gate.** Sections for later gates state intent, constraints and the deciding proof; they're expanded when their gate starts.
 - **A failed or inconclusive proof changes the design** before anyone builds past it. Each gate A proof names its fallback in `proofs.md`.
