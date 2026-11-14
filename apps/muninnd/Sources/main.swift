@@ -111,6 +111,20 @@ do {
 
 monitor.start()
 log.notice("ready (dev build: \(MuninnPaths.isDevBuild, privacy: .public))")
+
+// The app owns the helper (gate U, D40): when the process that launched it
+// goes away (quit, crash or kill), launchd adopts the helper; stop then, so
+// no orphan keeps capturing or holds the socket against a newer build.
+if getppid() != 1 {
+    Task {
+        while getppid() != 1 {
+            try? await Task.sleep(for: .seconds(2))
+        }
+        log.notice("parent exited; stopping")
+        unlink(MuninnPaths.socketPath)
+        exit(0)
+    }
+}
 print("muninnd: ready, data in \(MuninnPaths.applicationSupportDir)")
 
 let signalCallback: @convention(c) (Int32) -> Void = { _ in
