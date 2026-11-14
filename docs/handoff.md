@@ -1,0 +1,75 @@
+# Handoff: where v2 stands and how to continue
+
+Last updated: 2026-11-14, at `9dab5b9` on `v2/design` (15 commits ahead of `main`, not pushed).
+
+Read this first when you resume. It records state and next steps, not design: the design is `docs/designs/muninn-v2.md`, and the decisions are in `docs/decisions.md`.
+
+## Where we are
+
+**Gate U (Usable, D40) is built and verified, except two things only the maintainer can do** (see *Open*). Gates A–D come after it and haven't started; every proof in `docs/proofs.md` is still *Proposed*.
+
+What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.md`:
+- **Release build:** `scripts/build-app.sh` produces `Muninn.app` (ad-hoc signed, no Xcode project).
+- **Process model:** the menu bar app starts `muninnd` with `Process()`. It restarts the helper with backoff after any unexpected exit, and the helper exits when the app goes away.
+- **Capture:** text, rich text, HTML, PDF, images and file references go into the v2 store (plain SQLite, FTS5 trigram search).
+- **Panel:**
+  - ⌘⌥V or a click on the menu bar icon opens it; search is type-ahead; Return or a click copies.
+  - Shortcuts: ⌘P pin/unpin, ⌘⌫ delete, ⇧⌘P pause/resume, Esc close, ⌘Q quit.
+  - Right-clicking the icon gives Launch at Login and Quit.
+- **CLI:** `list`, `search` (with filters), `get`, `history`, `copy`, `paste`, `pin`, `unpin`, `delete`, `pause`, `resume`, `status [--limits]`, `doctor` and `debug send`, plus `--json` with schemas in `docs/cli-schemas/`.
+- **First-run setup:** installs the CLI symlink and registers launch at login (`SMAppService.mainApp`).
+- **Old data:** the v1 and dev databases were deleted on 2026-11-14, and v1 history isn't migrated (D41).
+
+## Open
+
+1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login.
+2. **Daily use.** The maintainer hasn't switched yet. Install it, use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
+3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, check the registration result: the app now prints it when registration fails.
+
+## Known limitations (accepted for gate U, on the roadmap in D40)
+
+- Plaintext database, so no SQLCipher or Keychain (gate A/B: PROOF-003, PROOF-004).
+- Unauthenticated owner-only Unix socket, so no XPC (D21, PROOF-002). Any process running as the user can read history.
+- No sessions, scopes or audit log (D36, PROOF-006), and no screen-lock handling (§4.4).
+- No worker, OCR or processors (gate D).
+- Not a signed or notarized app; no `SMAppService.agent` (gate C).
+- The menu bar icon doesn't show state, and there's no pasteboard-privacy onboarding (§4.16, §4.17).
+
+## Suggested next steps
+
+1. **Finish gate U:**
+   - Install it (below), tick both setup options, log out and back in.
+   - Use it daily for a while and keep a list of problems.
+2. **Then start gate A:** PROOF-004 (SQLCipher + FTS5 trigram from the official package) first, because it decides whether the current store carries over behind the `Database` wrapper. Then PROOF-003 (Keychain), PROOF-002 (XPC caller identity) and PROOF-001 (pasteboard layout). Each proof needs a spike in `spikes/` and raw evidence in `docs/evidence/PROOF-NNN/<date>/`.
+3. **Small items any time:** the remaining "◐ partly" and "☐ open" bullets in `docs/reviews/2026-11-11-drift-report.md`.
+
+## Commands
+
+```bash
+scripts/check.sh                          # build + test with import rules; must pass before every commit
+scripts/build-app.sh                      # release Muninn.app → ~/Applications (refuses if running)
+scripts/build-app.sh /tmp/x/apps          # build somewhere else
+scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (22 checks)
+open ~/Applications/Muninn.app            # start using it
+```
+
+To update after code changes: quit Muninn (⌘Q in the panel, or right-click → Quit), then run `scripts/build-app.sh` again.
+
+## Things learned the hard way
+
+- **Testing a release build without touching real data:** set `CFFIXED_USER_HOME=<temp dir>`. The unmodified binaries then use `<temp>/Library/Application Support/Muninn/`. Keep the temp dir short (under `/tmp`), because a Unix socket path must fit in 104 bytes. `HOME=` does **not** work.
+- **Driving the UI** needs the maintainer away from the keyboard. Posted events go to their session, and keys sent while the panel is closed land in the front app (⌘P once opened Chrome's print dialog). Check the panel's window count through System Events before every key.
+  - The status item isn't in the accessibility tree on macOS 27, so click it at its screen position.
+  - The panel's search field is in the tree; its rows aren't, so use screenshots for those, and delete the screenshots afterwards.
+- **`sfltool dumpbtm`** can trigger an administrator password prompt. Never answer it. Prefer the app's own menu, whose Launch at Login tick reflects `SMAppService.mainApp.status`.
+- **`PRAGMA quick_check` on a long-lived connection** falsely reports an FTS5 checksum mismatch after writes; an FTS read first fixes it (`f4e2b68`). Searches were never affected.
+- **The store refuses a v1 database** (`clipboard_entries` table) and says to delete it.
+
+## Rules that still apply
+
+Follow `AGENTS.md`, in particular:
+- Never run a helper against `~/Library/Application Support/Muninn/`.
+- Evidence comes only from execution.
+- Decision and design changes go in the same commit.
+- Make small commits that each build and test.
+- Don't push unless asked.

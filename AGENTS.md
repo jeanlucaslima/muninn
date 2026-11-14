@@ -9,6 +9,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 
 | Path | What |
 |---|---|
+| `docs/handoff.md` | Current state, open items and next steps; read first when resuming |
 | `docs/designs/muninn-v2.md` | The v2 design: what we build and why |
 | `docs/decisions.md` | Decisions (D1…): accepted, revised, pending proof, open |
 | `docs/proofs.md` | Proof register (PROOF-NNN) and rules |
@@ -16,6 +17,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 | `docs/reviews/` | EGM review findings and how each was resolved |
 | `spikes/` | Throwaway proof code, never production |
 | `scripts/check.sh` | Build and test with module import rules enforced; run before committing |
+| `scripts/build-app.sh`, `scripts/e2e-gate-u.sh` | Build the release `Muninn.app`; run its end-to-end check on a temporary home |
 | `muninn.md` | The raven ASCII art. **Never modify, move or delete it.** |
 
 ## Hard rules
