@@ -24,12 +24,25 @@ Everything ran as the unmodified release binaries from the bundle, against the *
 - The helper outlived an app that quit by signal or crash (`d3959d4`).
 - The app restarted a crashed helper only once (`cacc214`).
 
-## Not covered here (maintainer checks)
+## UI run (later the same day, at `8fc83c7`)
 
-These are UI and system-registration behaviors that a script can't drive without Accessibility permission:
-- ⌘⌥V opens the panel
-- type-ahead search, and click or Return to copy
-- ⌘P, ⌘⌫, ⇧⌘P and ⌘Q in the panel
-- first-run setup
-- launch at login (`SMAppService.mainApp` with an ad-hoc signed bundle)
-- the CLI installer symlink
+The maintainer agreed to step away from the machine. Claude then drove the installed `~/Applications/Muninn.app` (release build, ad-hoc signed) with real HID-level keyboard and mouse events (`CGEvent` posted to the HID tap), on a temporary home (`CFFIXED_USER_HOME`). Claude checked results with the CLI, the accessibility tree and screenshots, and deleted the screenshots afterwards.
+
+| Behavior | Result |
+|---|---|
+| First-run setup: tick both options, press Done | ✓ `/opt/homebrew/bin/muninn` → `~/Applications/Muninn.app/Contents/MacOS/muninn`; `sfltool dumpbtm` lists Muninn as `[enabled, allowed]` at `~/Applications/Muninn.app` |
+| Clicking the menu bar icon toggles the panel | ✓ open, close, open (window count 1, 0, 1) |
+| ⌘⌥V opens the panel | ✓ 4 out of 4 tries after the panel had been used, and on a cold start (first action after launch). The very first try in the session didn't open it, for a reason not identified; listed as a limitation. |
+| Type-ahead search | ✓ typing "raven be" narrowed 3 items to "raven beta snippet" |
+| Return copies the selected item and closes the panel | ✓ `pbpaste` = "raven beta snippet"; window count 0 |
+| ⌘P pin and unpin | ✓ confirmed with `muninn search --pinned` |
+| ⌘⌫ delete | ✓ the selected item is gone from `muninn list` |
+| ⇧⌘P pause and resume | ✓ `status` shows paused and then active; nothing captured while paused |
+| Escape closes the panel | ✓ |
+| ⌘Q in the panel quits the app and stops the helper | ✓ no old helper left after relaunch |
+| Right-click menu: Launch at Login off | ✓ after `cebf177` + `8fc83c7`, the tick (from `SMAppService.mainApp.status`) cleared |
+| Right-click menu: Quit Muninn | ✓ app and helper both gone |
+
+Bugs found in this run: there was no way to turn off launch at login (`cebf177`); setup closed even when an option failed (`cebf177`); the right-click menu opened only some of the time (`8fc83c7`).
+
+Not tested: an actual logout/login with launch at login on. The registration was confirmed, and then removed again at the maintainer's request.
