@@ -12,9 +12,26 @@ struct CLIResult {
     let exitCode: Int32
 }
 
+/// The `muninn` built alongside these tests. The test bundle sits in the same
+/// products directory whatever the scratch path (scripts/check.sh uses
+/// .build/check), so look there first instead of trusting .build/debug, which
+/// may be missing or hold an older binary.
 func cliPath() -> String {
+    let fm = FileManager.default
+    // This code's own image is inside MuninnCLITests.xctest; `muninn` is its sibling.
+    var info = Dl_info()
+    if dladdr(#dsohandle, &info) != 0, let name = info.dli_fname {
+        var url = URL(fileURLWithPath: String(cString: name))
+        while url.pathComponents.count > 1, url.pathExtension != "xctest" {
+            url.deleteLastPathComponent()
+        }
+        if url.pathExtension == "xctest" {
+            let candidate = url.deletingLastPathComponent().appendingPathComponent("muninn").path
+            if fm.isExecutableFile(atPath: candidate) { return candidate }
+        }
+    }
     let candidate = Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("muninn").path
-    return FileManager.default.fileExists(atPath: candidate) ? candidate : ".build/debug/muninn"
+    return fm.fileExists(atPath: candidate) ? candidate : ".build/debug/muninn"
 }
 
 /// Runs the CLI without blocking a Swift Concurrency thread: the mock
@@ -38,7 +55,12 @@ func runCLI(_ arguments: [String], socketPath: String? = nil, timeout: Duration 
         do {
             try process.run()
         } catch {
+            // Nothing will ever write to the pipes: close them so the reads
+            // below return, and fail loudly instead of hanging.
             process.terminationHandler = nil
+            try? stdoutPipe.fileHandleForWriting.close()
+            try? stderrPipe.fileHandleForWriting.close()
+            Issue.record("couldn't launch \(cliPath()): \(error)")
             continuation.resume()
         }
         let watchdog = Task {
@@ -51,7 +73,8 @@ func runCLI(_ arguments: [String], socketPath: String? = nil, timeout: Duration 
     return CLIResult(
         stdout: String(decoding: stdoutPipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self),
         stderr: String(decoding: stderrPipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self),
-        exitCode: process.terminationStatus
+        // A process that never launched has no status (asking would raise).
+        exitCode: process.processIdentifier == 0 ? -1 : process.terminationStatus
     )
 }
 
