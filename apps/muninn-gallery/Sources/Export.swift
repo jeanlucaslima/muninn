@@ -25,7 +25,7 @@ enum GalleryExport {
                 written += await render(surface, to: dir.appendingPathComponent("setup-\(scenario.id)-\(look.rawValue.lowercased()).png"))
             }
         }
-        for (name, sheet) in [("icons-app", AnyView(AppIconSheet())), ("icons-menubar", AnyView(MenuBarSheet()))] {
+        for (name, sheet) in [("icons-app", AnyView(AppIconSheet())), ("icons-menubar-keeper", AnyView(KeeperMenuBarSheet())), ("icons-menubar", AnyView(MenuBarSheet()))] {
             let content = sheet.padding(24)
             let host = NSHostingView(rootView: content)
             let size = host.fittingSize

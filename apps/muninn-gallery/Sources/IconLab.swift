@@ -26,13 +26,47 @@ func ravenBitmap(_ pose: RavenPose, scale: CGFloat, points: CGFloat = 18) -> CGI
     return renderer.cgImage
 }
 
-/// Puts the four states in the real menu bar, rendered by macOS as template images.
+@MainActor
+func keyRavenImage(_ pose: RavenPose, ink: Color, points: CGFloat = 18) -> NSImage {
+    let image = NSImage(size: NSSize(width: points, height: points))
+    for scale in [1.0, 2.0] {
+        let renderer = ImageRenderer(content: KeyRavenMark(eye: KeyEye.forPose(pose), ink: ink).frame(width: points, height: points))
+        renderer.scale = scale
+        if let cg = renderer.cgImage {
+            let rep = NSBitmapImageRep(cgImage: cg)
+            rep.size = NSSize(width: points, height: points)
+            image.addRepresentation(rep)
+        }
+    }
+    return image
+}
+
+/// The keeper can't be a template image (template images are one colour, and
+/// its eye is red), so the button gets the variant for the menu bar's
+/// current appearance and swaps it when that changes.
+@MainActor
+final class AppearanceSwappingButtonImage {
+    let light: NSImage
+    let dark: NSImage
+    init(light: NSImage, dark: NSImage) { self.light = light; self.dark = dark }
+
+    func image(for appearance: NSAppearance) -> NSImage {
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
+    }
+}
+
+/// Puts the menu bar states in the real menu bar.
 @MainActor
 final class LiveStatusItems: ObservableObject {
     @Published var isShowing = false {
         didSet { isShowing ? show() : hide() }
     }
+    @Published var isShowingKeeper = false {
+        didSet { isShowingKeeper ? showKeeper() : hideKeeper() }
+    }
     private var items: [NSStatusItem] = []
+    private var keeperItems: [(NSStatusItem, AppearanceSwappingButtonImage)] = []
+    private var appearanceObservations: [NSKeyValueObservation] = []
 
     private func show() {
         hide()
@@ -47,6 +81,33 @@ final class LiveStatusItems: ObservableObject {
     private func hide() {
         for item in items { NSStatusBar.system.removeStatusItem(item) }
         items.removeAll()
+    }
+
+    private func showKeeper() {
+        hideKeeper()
+        for pose in RavenPose.allCases.reversed() {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            let images = AppearanceSwappingButtonImage(
+                light: keyRavenImage(pose, ink: .black.opacity(0.85)),
+                dark: keyRavenImage(pose, ink: .white))
+            if let button = item.button {
+                button.image = images.image(for: button.effectiveAppearance)
+                button.toolTip = pose.accessibilityLabel
+                button.setAccessibilityLabel(pose.accessibilityLabel)
+                appearanceObservations.append(button.observe(\.effectiveAppearance) { button, _ in
+                    MainActor.assumeIsolated {
+                        button.image = images.image(for: button.effectiveAppearance)
+                    }
+                })
+            }
+            keeperItems.append((item, images))
+        }
+    }
+
+    private func hideKeeper() {
+        appearanceObservations.removeAll()
+        for (item, _) in keeperItems { NSStatusBar.system.removeStatusItem(item) }
+        keeperItems.removeAll()
     }
 }
 
@@ -146,6 +207,83 @@ struct PixelPreview: View {
     }
 }
 
+/// The keeper in the menu bar: one pose, the eye carries the state.
+struct KeeperMenuBarStrip: View {
+    let look: Look
+    var highlighted: RavenPose? = nil
+    private var ink: Color { look == .light ? .black.opacity(0.85) : .white }
+    private var bar: Color { look == .light ? Color(white: 0.95) : Color(white: 0.17) }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(["cloud", "music.note"], id: \.self) { name in
+                Image(systemName: name).font(.system(size: 14)).frame(width: 30, height: 24)
+            }
+            ForEach(RavenPose.allCases) { pose in
+                KeyRavenMark(eye: KeyEye.forPose(pose), ink: ink)
+                    .frame(width: 18, height: 18)
+                    .frame(width: 30, height: 24)
+                    .background {
+                        if highlighted == pose {
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(look == .light ? Color.black.opacity(0.11) : Color.white.opacity(0.22))
+                                .frame(width: 28, height: 22)
+                        }
+                    }
+                    .accessibilityLabel(pose.accessibilityLabel)
+            }
+            ForEach(["wifi", "battery.75percent", "magnifyingglass", "switch.2"], id: \.self) { name in
+                Image(systemName: name).font(.system(size: 14)).frame(width: 30, height: 24)
+            }
+            Text("Sat 21 Nov  16:20").font(.system(size: 13)).padding(.horizontal, 8)
+        }
+        .foregroundStyle(look == .light ? Color.black : Color.white)
+        .padding(.horizontal, 8)
+        .background(bar)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+struct KeeperPixelPreview: View {
+    let pose: RavenPose
+    let scale: CGFloat
+    let look: Look
+
+    var body: some View {
+        let magnify: CGFloat = scale == 1 ? 6 : 3
+        let renderer = ImageRenderer(content: KeyRavenMark(eye: KeyEye.forPose(pose), ink: look == .light ? .black.opacity(0.85) : .white).frame(width: 18, height: 18))
+        renderer.scale = scale
+        return ZStack {
+            Rectangle().fill(look == .light ? Color(white: 0.95) : Color(white: 0.17))
+            if let cg = renderer.cgImage {
+                Image(decorative: cg, scale: 1).interpolation(.none).resizable()
+            }
+        }
+        .frame(width: 18 * scale * magnify, height: 18 * scale * magnify)
+    }
+}
+
+struct KeeperMenuBarSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("D · Keeper in the menu bar: the same pose in every state; the eye shows the state by colour and shape (open red, shut, empty, wide amber), so it doesn't rely on seeing red. Because the eye is coloured this isn't a template image: Muninn draws a light-bar and a dark-bar version and swaps them.")
+                .font(.callout).foregroundStyle(.secondary).frame(maxWidth: 900, alignment: .leading)
+            KeeperMenuBarStrip(look: .light, highlighted: .recording)
+            KeeperMenuBarStrip(look: .dark, highlighted: .paused)
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(RavenPose.allCases) { pose in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(pose.title).font(.headline)
+                        Text(KeyEye.forPose(pose).title).font(.caption).foregroundStyle(.secondary)
+                        KeeperPixelPreview(pose: pose, scale: 1, look: .light)
+                        KeeperPixelPreview(pose: pose, scale: 2, look: .dark)
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct MenuBarSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -184,7 +322,11 @@ struct IconLabPage: View {
                 AppIconSheet()
 
                 Text("Menu bar icon").font(.title2.bold())
-                Toggle("Show the four states in the real menu bar (rendered by macOS as template images)", isOn: $live.isShowing)
+                Toggle("Show D · Keeper's four states in the real menu bar", isOn: $live.isShowingKeeper)
+                KeeperMenuBarSheet()
+                Divider()
+                Text("Earlier exploration: the state shown by pose").font(.headline)
+                Toggle("Show the four poses in the real menu bar (template images)", isOn: $live.isShowing)
                 MenuBarSheet()
             }
             .padding(24)

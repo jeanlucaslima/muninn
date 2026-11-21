@@ -18,7 +18,8 @@ Muninn has **two ravens**, one per medium:
 
 ## App icon
 
-- **The full illustration:** the raven scratched into an ink-black ground, with bone-white strokes and at most one `ember` accent (the eye).
+- **The keeper (chosen 2026-11-21):** the raven holds a key in its beak. It keeps your clipboard, and the key says it's kept safe.
+- **The full illustration:** an ink raven in front of a scratched, moonlit ground, with bone-white strokes, a bone key hanging from the beak, and one red accent: the eye (`eye red`).
 - **Built as layers** (ink ground, raven body, scratch strokes, eye) in Icon Composer's `.icon` format. macOS then renders the **default, dark, tinted and clear** appearances from one source, instead of us hand-making each variant. *(confirm the format and appearances with the Xcode 27.2 toolchain in gate C)*
 - **Tested at every size it ships:** 1024 down to 16 px. Below ~64 px, fine scratches are dropped from the export and only the major strokes remain. That's a separate hand-tuned small-size layer, not a downscale.
 
@@ -27,16 +28,18 @@ Muninn has **two ravens**, one per medium:
 The hardest constraint: about **18×18 pt** (36×36 px @2x), monochrome, rendered by the system as a **template image** so it follows light/dark menu bars and highlight states automatically.
 
 - **The same raven, reduced.** A solid raven silhouette with **2–3 scratch cuts** as negative space (one across the wing, one at the neck, the eye as a cut). The cuts are what make it *the scratched raven* and not a generic bird, so they're drawn on the pixel grid at @1x and @2x and never scaled down from the app icon.
-- **States through pose, not color** (template images are single-color). This makes the icon a status light for the helper:
+- **The keeper with the key in its beak, in one pose; the eye is the status light** (revised 2026-11-21, replacing states by pose). The eye changes colour *and* shape, so the state doesn't depend on seeing red:
 
-  | State | Menu bar raven |
+  | State | Eye |
   |---|---|
-  | Recording | standing, eye cut open |
-  | Paused | head tucked, no eye |
-  | Clipboard access not granted (§4.16) | turned away |
-  | Needs attention: flood pause, limits hit, approval waiting | wings slightly raised |
+  | Recording | open, red |
+  | Paused | shut (a slit) |
+  | Clipboard access not granted (§4.16) | empty |
+  | Needs attention: flood pause, limits hit, approval waiting | wider, amber |
 
-  Four states, deliberately. More poses wouldn't be distinguishable at 18 pt. Every state has an accessibility label and a matching line in the menu, so the icon never carries meaning alone.
+  Four states, deliberately. Every state has an accessibility label and a matching line in the menu, so the icon never carries meaning alone.
+- **Not a template image.** Template images are single-colour, and the eye is red. The app ships a light-menu-bar and a dark-menu-bar version (body near-black or white) and swaps them when the status item's appearance changes. Trade-off, accepted: macOS no longer adapts the icon itself (Increase Contrast, tinting), so both versions are checked by hand.
+- A red dot in the menu bar resembles the system's camera and screen-recording indicators. That's intended here, because Muninn *is* recording, but watch for confusion in early feedback.
 - **Acceptance:** recognizable on a crowded menu bar, in light and dark, on a 1× external display and a 2× Retina display, and in the highlighted (clicked) state.
 
 ## Palette (initial)
@@ -45,7 +48,8 @@ The hardest constraint: about **18×18 pt** (36×36 px @2x), monochrome, rendere
 |---|---|---|---|
 | `ink` | icon ground; illustration lines in light mode | warm near-black | warm near-black |
 | `bone` | scratches; illustration ground in light mode | warm off-white | warm off-white |
-| `ember` | the only accent: the eye in the app icon, attention states, protected badge | muted amber | deeper amber |
+| `eye red` | the keeper's eye: app icon, recording state in the menu bar | red | red |
+| `ember` | attention state (the wide amber eye), protected badge | muted amber | deeper amber |
 
 The app UI otherwise uses native controls, SF Pro and SF Mono, and system semantic colors, so it respects Increase Contrast and the user's accent color. The character lives in the two icons, not in custom widgets. The raven never appears in the panel's result rows.
 
