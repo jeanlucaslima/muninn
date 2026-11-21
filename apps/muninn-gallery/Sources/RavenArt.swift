@@ -251,6 +251,10 @@ private func drawPortrait(_ c: inout GraphicsContext, tile: CGRect, detailed: Bo
 }
 
 private func drawKeeper(_ c: inout GraphicsContext, tile: CGRect, detailed: Bool) {
+    guard detailed else {
+        drawKeeperSmall(&c, tile: tile)
+        return
+    }
     let u = tile.width / 100
     let figure = tile.insetBy(dx: tile.width * 0.11, dy: tile.height * 0.11).offsetBy(dx: tile.width * 0.01, dy: 0)
     let t = unitTransform(figure)
@@ -299,7 +303,38 @@ private func drawKeeper(_ c: inout GraphicsContext, tile: CGRect, detailed: Bool
     c.fill(Path(ellipseIn: CGRect(x: hole.x - hr, y: hole.y - hr, width: hr * 2, height: hr * 2)), with: .color(Palette.inkDeep))
 
     // The red eye, a little larger than A's: it's the status light.
+    // (Small sizes use drawKeeperSmall.)
     let eye = KeyRaven.eyeCenter.applying(t)
     let r = 3.3 * t.a * (detailed ? 1 : 1.4)
     c.fill(Path(ellipseIn: CGRect(x: eye.x - r, y: eye.y - r, width: r * 2, height: r * 2)), with: .color(Palette.eyeRed))
+}
+
+/// Below 64 px: crop in on what identifies the keeper (head, beak, key, red
+/// eye) instead of shrinking the whole bird, on a solid moon, with heavier shapes.
+private func drawKeeperSmall(_ c: inout GraphicsContext, tile: CGRect) {
+    let u = tile.width / 100
+    let region = CGRect(x: 0, y: 6, width: 62, height: 62)
+    let t = unitTransform(tile.insetBy(dx: tile.width * 0.04, dy: tile.height * 0.04)
+        .offsetBy(dx: tile.width * 0.05, dy: tile.height * 0.05), region: region)
+    // The moon sits behind the head so the beak reads as a silhouette.
+    let moonCenter = CGPoint(x: 30, y: 27).applying(t)
+    let r = 25 * t.a
+    c.fill(Path(ellipseIn: CGRect(x: moonCenter.x - r, y: moonCenter.y - r, width: r * 2, height: r * 2)),
+           with: .color(Palette.bone.opacity(0.9)))
+    let parts = RavenGeometry.parts(.recording, .init(legs: false)).map { $0.applying(t) }
+    for part in parts { c.fill(part, with: .color(Palette.inkDeep)) }
+    // A chunkier key so it survives at 16 px.
+    var key = Path()
+    key.addEllipse(in: CGRect(x: 5, y: 26, width: 15, height: 15))
+    key.addRect(CGRect(x: 9.5, y: 38, width: 6, height: 24))
+    key.addRect(CGRect(x: 2, y: 52, width: 8, height: 5))
+    let keyPath = key.applying(t)
+    c.stroke(keyPath, with: .color(Palette.ink), style: StrokeStyle(lineWidth: u * 3, lineJoin: .round))
+    c.fill(keyPath, with: .color(Palette.bone))
+    let hole = CGPoint(x: 12.5, y: 33.5).applying(t)
+    let hr = 3.2 * t.a
+    c.fill(Path(ellipseIn: CGRect(x: hole.x - hr, y: hole.y - hr, width: hr * 2, height: hr * 2)), with: .color(Palette.inkDeep))
+    let eye = KeyRaven.eyeCenter.applying(t)
+    let er = 4.2 * t.a
+    c.fill(Path(ellipseIn: CGRect(x: eye.x - er, y: eye.y - er, width: er * 2, height: er * 2)), with: .color(Palette.eyeRed))
 }
