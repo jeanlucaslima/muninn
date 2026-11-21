@@ -8,6 +8,9 @@ let package = Package(
         .executable(name: "muninnd", targets: ["muninnd"]),
         .executable(name: "muninn", targets: ["muninn-cli"]),
         .executable(name: "muninn-menubar", targets: ["muninn-menubar"]),
+        // Design gallery: synthetic data only, never bundled (scripts/build-app.sh
+        // builds the three products above). Its UI is compiled in debug builds only.
+        .executable(name: "muninn-gallery", targets: ["muninn-gallery"]),
     ],
     targets: [
         // System module for SQLite
@@ -63,6 +66,11 @@ let package = Package(
             name: "muninn-menubar",
             dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI"],
             path: "apps/muninn-menubar/Sources"
+        ),
+        .executableTarget(
+            name: "muninn-gallery",
+            dependencies: ["MuninnCore", "MuninnUI"],
+            path: "apps/muninn-gallery/Sources"
         ),
 
         // Tests

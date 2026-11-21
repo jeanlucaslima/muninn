@@ -1,0 +1,194 @@
+import AppKit
+import SwiftUI
+
+/// The template image a status item would use, with pixel-exact 1x and 2x reps.
+@MainActor
+func ravenTemplateImage(_ pose: RavenPose, points: CGFloat = 18) -> NSImage {
+    let image = NSImage(size: NSSize(width: points, height: points))
+    for scale in [1.0, 2.0] {
+        let renderer = ImageRenderer(content: RavenMark(pose: pose, color: .black).frame(width: points, height: points))
+        renderer.scale = scale
+        if let cg = renderer.cgImage {
+            let rep = NSBitmapImageRep(cgImage: cg)
+            rep.size = NSSize(width: points, height: points)
+            image.addRepresentation(rep)
+        }
+    }
+    image.isTemplate = true
+    image.accessibilityDescription = pose.accessibilityLabel
+    return image
+}
+
+@MainActor
+func ravenBitmap(_ pose: RavenPose, scale: CGFloat, points: CGFloat = 18) -> CGImage? {
+    let renderer = ImageRenderer(content: RavenMark(pose: pose, color: .black).frame(width: points, height: points))
+    renderer.scale = scale
+    return renderer.cgImage
+}
+
+/// Puts the four states in the real menu bar, rendered by macOS as template images.
+@MainActor
+final class LiveStatusItems: ObservableObject {
+    @Published var isShowing = false {
+        didSet { isShowing ? show() : hide() }
+    }
+    private var items: [NSStatusItem] = []
+
+    private func show() {
+        hide()
+        for pose in RavenPose.allCases.reversed() {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            item.button?.image = ravenTemplateImage(pose)
+            item.button?.toolTip = pose.accessibilityLabel
+            items.append(item)
+        }
+    }
+
+    private func hide() {
+        for item in items { NSStatusBar.system.removeStatusItem(item) }
+        items.removeAll()
+    }
+}
+
+struct AppIconSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            ForEach(IconVariant.allCases) { variant in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(variant.title).font(.headline)
+                    Text(variant.summary).font(.callout).foregroundStyle(.secondary)
+                        .frame(maxWidth: 720, alignment: .leading)
+                    HStack(spacing: 16) {
+                        ForEach([Look.light, Look.dark]) { look in
+                            HStack(alignment: .bottom, spacing: 18) {
+                                AppIconView(variant: variant).frame(width: 192, height: 192)
+                                ForEach([128, 64, 32, 16], id: \.self) { pt in
+                                    VStack(spacing: 6) {
+                                        AppIconView(variant: variant).frame(width: CGFloat(pt), height: CGFloat(pt))
+                                        Text("\(pt) pt").font(.caption2).foregroundStyle(look == .light ? .black.opacity(0.55) : .white.opacity(0.6))
+                                    }
+                                }
+                            }
+                            .padding(18)
+                            .background(look == .light ? Color(white: 0.91) : Color(white: 0.13),
+                                        in: RoundedRectangle(cornerRadius: 12))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// A slice of menu bar with neighbouring system icons, so the raven is judged in context.
+struct MenuBarStrip: View {
+    let look: Look
+    var highlighted: RavenPose? = nil
+
+    private var ink: Color { look == .light ? .black : .white }
+    private var bar: Color { look == .light ? Color(white: 0.95) : Color(white: 0.17) }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(["cloud", "music.note"], id: \.self) { name in
+                Image(systemName: name).font(.system(size: 14)).frame(width: 30, height: 24)
+            }
+            Image(systemName: "doc.on.clipboard").font(.system(size: 14)).frame(width: 30, height: 24)
+                .overlay(alignment: .bottom) { Text("now").font(.system(size: 6)).offset(y: 6) }
+            ForEach(RavenPose.allCases) { pose in
+                RavenMark(pose: pose, color: ink)
+                    .frame(width: 18, height: 18)
+                    .frame(width: 30, height: 24)
+                    .background {
+                        if highlighted == pose {
+                            RoundedRectangle(cornerRadius: 5)
+                                .fill(look == .light ? Color.black.opacity(0.11) : Color.white.opacity(0.22))
+                                .frame(width: 28, height: 22)
+                        }
+                    }
+                    .accessibilityLabel(pose.accessibilityLabel)
+            }
+            ForEach(["wifi", "battery.75percent", "magnifyingglass", "switch.2"], id: \.self) { name in
+                Image(systemName: name).font(.system(size: 14)).frame(width: 30, height: 24)
+            }
+            Text("Sat 21 Nov  16:20").font(.system(size: 13)).padding(.horizontal, 8)
+        }
+        .foregroundStyle(ink)
+        .padding(.horizontal, 8)
+        .background(bar)
+        .clipShape(RoundedRectangle(cornerRadius: 6))
+    }
+}
+
+struct PixelPreview: View {
+    let pose: RavenPose
+    let scale: CGFloat
+    let look: Look
+
+    var body: some View {
+        let magnify: CGFloat = scale == 1 ? 6 : 3
+        ZStack {
+            Rectangle().fill(look == .light ? Color(white: 0.95) : Color(white: 0.17))
+            if let cg = ravenBitmap(pose, scale: scale) {
+                Image(decorative: cg, scale: 1)
+                    .renderingMode(.template)
+                    .interpolation(.none)
+                    .resizable()
+                    .foregroundStyle(look == .light ? Color.black : Color.white)
+            }
+        }
+        .frame(width: 18 * scale * magnify, height: 18 * scale * magnify)
+        .overlay(alignment: .bottomTrailing) {
+            Text(scale == 1 ? "@1x · 18 px" : "@2x · 36 px")
+                .font(.system(size: 9)).padding(3)
+                .foregroundStyle(look == .light ? Color.black.opacity(0.5) : Color.white.opacity(0.6))
+        }
+    }
+}
+
+struct MenuBarSheet: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            Text("In context: 18 pt marks among system icons; \"now\" is today's SF Symbol. The highlighted one shows the clicked state.")
+                .font(.callout).foregroundStyle(.secondary)
+            MenuBarStrip(look: .light, highlighted: .recording)
+            MenuBarStrip(look: .dark, highlighted: .paused)
+            Text("Pixel grid: the bitmaps a template image would carry, magnified without smoothing. The cuts must stay open at @1x on an external display.")
+                .font(.callout).foregroundStyle(.secondary)
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(RavenPose.allCases) { pose in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(pose.title).font(.headline)
+                        Text(pose.pose).font(.caption).foregroundStyle(.secondary)
+                        PixelPreview(pose: pose, scale: 1, look: .light)
+                        PixelPreview(pose: pose, scale: 2, look: .dark)
+                        Text("a11y: \"\(pose.accessibilityLabel)\"").font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct IconLabPage: View {
+    @ObservedObject var live: LiveStatusItems
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Text("Scratched raven").font(.largeTitle.bold())
+                Text("Exploration drawn in code from docs/brand.md: ink, bone and one ember accent; recognizable before it's detailed. Small sizes use a separate reduced drawing, not a downscale. The terminal ASCII raven (muninn.md) isn't part of this.")
+                    .foregroundStyle(.secondary).frame(maxWidth: 760, alignment: .leading)
+
+                Text("App icon").font(.title2.bold())
+                AppIconSheet()
+
+                Text("Menu bar icon").font(.title2.bold())
+                Toggle("Show the four states in the real menu bar (rendered by macOS as template images)", isOn: $live.isShowing)
+                MenuBarSheet()
+            }
+            .padding(24)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
