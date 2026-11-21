@@ -19,6 +19,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 | `apps/muninn-gallery/` | Debug-only design gallery: production UI on synthetic data, plus icon exploration (`swift run muninn-gallery`) |
 | `scripts/check.sh` | Build and test with module import rules enforced; run before committing |
 | `scripts/build-app.sh`, `scripts/e2e-gate-u.sh` | Build the release `Muninn.app`; run its end-to-end check on a temporary home |
+| `scripts/make-app-icon.sh` | Regenerate `apps/muninn-menubar/Resources/AppIcon.icns` from the keeper raven |
 | `muninn.md` | The raven ASCII art. **Never modify, move or delete it.** |
 
 ## Hard rules

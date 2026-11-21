@@ -6,6 +6,27 @@ import MuninnUI
 /// PNG without showing a window, for review and for comparing changes.
 @MainActor
 enum GalleryExport {
+    /// Writes the app icon (D · Keeper) as a macOS .iconset: every size at its
+    /// own pixel count, so sizes below 64 px get the reduced drawing.
+    static func appIconSet(to dir: URL) -> Int {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        var written = 0
+        for points in [16, 32, 128, 256, 512] {
+            for scale in [1, 2] {
+                let pixels = points * scale
+                let renderer = ImageRenderer(content: AppIconView(variant: .keeper)
+                    .frame(width: CGFloat(pixels), height: CGFloat(pixels)))
+                renderer.scale = 1
+                guard let cg = renderer.cgImage,
+                      let png = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:])
+                else { continue }
+                let name = scale == 1 ? "icon_\(points)x\(points).png" : "icon_\(points)x\(points)@2x.png"
+                if (try? png.write(to: dir.appendingPathComponent(name))) != nil { written += 1 }
+            }
+        }
+        return written
+    }
+
     static func run(to dir: URL) async {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         var written = 0

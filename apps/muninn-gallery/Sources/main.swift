@@ -4,6 +4,7 @@
 //
 //   swift run muninn-gallery                   open the gallery
 //   swift run muninn-gallery --export <dir>    write every state as PNG and quit
+//   swift run muninn-gallery --export-app-icon <dir>.iconset   (scripts/make-app-icon.sh)
 
 #if DEBUG
 import AppKit
@@ -69,7 +70,11 @@ final class ExportDelegate: NSObject, NSApplicationDelegate {
 let app = NSApplication.shared
 let arguments = CommandLine.arguments
 let delegate: NSApplicationDelegate
-if let flag = arguments.firstIndex(of: "--export"), flag + 1 < arguments.count {
+if let flag = arguments.firstIndex(of: "--export-app-icon"), flag + 1 < arguments.count {
+    let written = GalleryExport.appIconSet(to: URL(fileURLWithPath: arguments[flag + 1]))
+    print("muninn-gallery: wrote \(written) icon PNG(s)")
+    exit(written == 10 ? 0 : 1)
+} else if let flag = arguments.firstIndex(of: "--export"), flag + 1 < arguments.count {
     app.setActivationPolicy(.accessory)
     delegate = ExportDelegate(directory: URL(fileURLWithPath: arguments[flag + 1]))
 } else {

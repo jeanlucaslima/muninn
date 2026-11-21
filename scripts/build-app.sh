@@ -28,6 +28,10 @@ trap 'rm -rf "$staging"' EXIT
 macos="$staging/Muninn.app/Contents/MacOS"
 mkdir -p "$macos"
 cp "$bin/muninn-menubar" "$bin/muninnd" "$bin/muninn" "$macos/"
+# The app icon (scripts/make-app-icon.sh); Finder, Login Items and
+# Gatekeeper dialogs show it.
+mkdir -p "$staging/Muninn.app/Contents/Resources"
+cp apps/muninn-menubar/Resources/AppIcon.icns "$staging/Muninn.app/Contents/Resources/"
 
 cat > "$staging/Muninn.app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -40,6 +44,8 @@ cat > "$staging/Muninn.app/Contents/Info.plist" <<PLIST
     <string>Muninn</string>
     <key>CFBundleDisplayName</key>
     <string>Muninn</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
     <key>CFBundleExecutable</key>
     <string>muninn-menubar</string>
     <key>CFBundlePackageType</key>
