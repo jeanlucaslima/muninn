@@ -155,6 +155,20 @@ struct PanelActionFailureTests {
     }
 }
 
+@Suite("Menu bar state")
+struct MenuBarStateTests {
+    @Test func recordingPausedAndAttention() {
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 0, isPaused: false) == .recording)
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 0, isPaused: true) == .paused)
+        #expect(MenuBarState.resolve(helperFailed: true, consecutiveMisses: 0, isPaused: false) == .attention)
+    }
+
+    @Test func oneMissedPollIsNotYetAttention() {
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 1, isPaused: false) == .recording)
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: MenuBarState.missesBeforeAttention, isPaused: true) == .attention)
+    }
+}
+
 @Suite("Setup view model")
 @MainActor
 struct SetupViewModelTests {

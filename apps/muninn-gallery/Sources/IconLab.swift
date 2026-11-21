@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MuninnUI
 
 /// The template image a status item would use, with pixel-exact 1x and 2x reps.
 @MainActor
@@ -26,35 +27,6 @@ func ravenBitmap(_ pose: RavenPose, scale: CGFloat, points: CGFloat = 18) -> CGI
     return renderer.cgImage
 }
 
-@MainActor
-func keyRavenImage(_ pose: RavenPose, ink: Color, points: CGFloat = 18) -> NSImage {
-    let image = NSImage(size: NSSize(width: points, height: points))
-    for scale in [1.0, 2.0] {
-        let renderer = ImageRenderer(content: KeyRavenMark(eye: KeyEye.forPose(pose), ink: ink).frame(width: points, height: points))
-        renderer.scale = scale
-        if let cg = renderer.cgImage {
-            let rep = NSBitmapImageRep(cgImage: cg)
-            rep.size = NSSize(width: points, height: points)
-            image.addRepresentation(rep)
-        }
-    }
-    return image
-}
-
-/// The keeper can't be a template image (template images are one colour, and
-/// its eye is red), so the button gets the variant for the menu bar's
-/// current appearance and swaps it when that changes.
-@MainActor
-final class AppearanceSwappingButtonImage {
-    let light: NSImage
-    let dark: NSImage
-    init(light: NSImage, dark: NSImage) { self.light = light; self.dark = dark }
-
-    func image(for appearance: NSAppearance) -> NSImage {
-        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-    }
-}
-
 /// Puts the menu bar states in the real menu bar.
 @MainActor
 final class LiveStatusItems: ObservableObject {
@@ -65,8 +37,7 @@ final class LiveStatusItems: ObservableObject {
         didSet { isShowingKeeper ? showKeeper() : hideKeeper() }
     }
     private var items: [NSStatusItem] = []
-    private var keeperItems: [(NSStatusItem, AppearanceSwappingButtonImage)] = []
-    private var appearanceObservations: [NSKeyValueObservation] = []
+    private var keeperItems: [(NSStatusItem, KeeperStatusIcon)] = []
 
     private func show() {
         hide()
@@ -83,29 +54,17 @@ final class LiveStatusItems: ObservableObject {
         items.removeAll()
     }
 
+    /// The same KeeperStatusIcon the app uses.
     private func showKeeper() {
         hideKeeper()
         for pose in RavenPose.allCases.reversed() {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-            let images = AppearanceSwappingButtonImage(
-                light: keyRavenImage(pose, ink: .black.opacity(0.85)),
-                dark: keyRavenImage(pose, ink: .white))
-            if let button = item.button {
-                button.image = images.image(for: button.effectiveAppearance)
-                button.toolTip = pose.accessibilityLabel
-                button.setAccessibilityLabel(pose.accessibilityLabel)
-                appearanceObservations.append(button.observe(\.effectiveAppearance) { button, _ in
-                    MainActor.assumeIsolated {
-                        button.image = images.image(for: button.effectiveAppearance)
-                    }
-                })
-            }
-            keeperItems.append((item, images))
+            guard let button = item.button else { continue }
+            keeperItems.append((item, KeeperStatusIcon(button: button, state: pose)))
         }
     }
 
     private func hideKeeper() {
-        appearanceObservations.removeAll()
         for (item, _) in keeperItems { NSStatusBar.system.removeStatusItem(item) }
         keeperItems.removeAll()
     }
@@ -266,7 +225,7 @@ struct KeeperPixelPreview: View {
 struct KeeperMenuBarSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("D · Keeper in the menu bar: the same pose in every state; the eye shows the state by colour and shape (open red, shut, empty, wide amber), so it doesn't rely on seeing red. Because the eye is coloured this isn't a template image: Muninn draws a light-bar and a dark-bar version and swaps them.")
+            Text("D · Keeper in the menu bar: the same pose in every state; the eye shows the state by colour and shape (open red, shut, empty, wide amber), so it doesn't rely on seeing red. Because the eye is coloured this isn't a template image: Muninn draws a light-bar and a dark-bar version and swaps them (KeeperStatusIcon in MuninnUI, the same code the app uses).")
                 .font(.callout).foregroundStyle(.secondary).frame(maxWidth: 900, alignment: .leading)
             KeeperMenuBarStrip(look: .light, highlighted: .recording)
             KeeperMenuBarStrip(look: .dark, highlighted: .paused)

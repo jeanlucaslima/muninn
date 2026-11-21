@@ -44,7 +44,7 @@ struct PanelScenario: Identifiable, Hashable {
         PanelScenario(
             id: "paused", title: "Paused",
             summary: "Recording is paused (⇧⌘P).",
-            gap: "The menu bar icon doesn't change yet, so pausing is invisible while the panel is closed (needs the raven state icons).",
+            gap: nil,
             config: SyntheticConfig(items: SyntheticData.history, paused: true)),
         PanelScenario(
             id: "starting", title: "Helper starting",

@@ -8,15 +8,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panelController: PanelController!
     private let hotKeyManager = HotKeyManager()
     private let helperManager = HelperManager()
+    private var statusMonitor: MenuBarStatusMonitor?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let button = statusItem.button {
-            button.image = NSImage(
-                systemSymbolName: "doc.on.clipboard",
-                accessibilityDescription: "Muninn"
-            )
+            // The keeper raven; its eye shows the helper's state (docs/brand.md).
+            statusMonitor = MenuBarStatusMonitor(button: button)
             button.action = #selector(statusItemClicked)
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -35,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         helperManager.start()
+        statusMonitor?.start(helper: helperManager, panel: panelController.panelModel)
 
         if FirstRunManager.isFirstRun {
             // TODO: detect login-item launch vs user-initiated to avoid
@@ -54,6 +54,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        statusMonitor?.stop()
         helperManager.stop()
     }
 
@@ -69,6 +70,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func showMenu() {
         let menu = NSMenu()
+        if let statusMonitor {
+            // Says in words what the icon shows.
+            let state = NSMenuItem(title: statusMonitor.stateDescription, action: nil, keyEquivalent: "")
+            state.isEnabled = false
+            menu.addItem(state)
+            menu.addItem(.separator())
+        }
         let login = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         login.target = self
         login.state = LoginItemManager.isEnabled ? .on : .off

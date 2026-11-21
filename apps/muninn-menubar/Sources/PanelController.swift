@@ -48,6 +48,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     var isVisible: Bool { panel.isVisible }
 
+    /// The panel's model, for the menu bar icon to follow pause changes.
+    var panelModel: PanelViewModel { viewModel }
+
     func toggle() {
         if panel.isVisible {
             close()

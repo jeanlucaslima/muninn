@@ -33,7 +33,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.
 - No sessions, scopes or audit log (D36, PROOF-006), and no screen-lock handling (§4.4).
 - No worker, OCR or processors (gate D).
 - Not a signed or notarized app; no `SMAppService.agent` (gate C).
-- The menu bar icon doesn't show state, and there's no pasteboard-privacy onboarding (§4.16, §4.17).
+- The menu bar keeper shows recording, paused and attention (helper failed or not answering), but not "no clipboard access", and there's no pasteboard-privacy onboarding (§4.16, PROOF-001). Its art is drawn in code until the hand-drawn marks exist (docs/brand.md).
 
 ## Suggested next steps
 
