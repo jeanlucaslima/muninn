@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import MuninnUI
 
 final class KeyablePanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -9,7 +10,7 @@ final class KeyablePanel: NSPanel {
 final class PanelController: NSObject, NSWindowDelegate {
     private let panel: KeyablePanel
     private let statusItem: NSStatusItem
-    private let viewModel = PanelViewModel()
+    private let viewModel = PanelViewModel(backend: DaemonClient())
     private var isShowingSetup = false
 
     init(statusItem: NSStatusItem) {

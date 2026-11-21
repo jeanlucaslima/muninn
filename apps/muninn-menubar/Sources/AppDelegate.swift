@@ -1,4 +1,6 @@
 import AppKit
+import Combine
+import MuninnUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -37,7 +39,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if FirstRunManager.isFirstRun {
             // TODO: detect login-item launch vs user-initiated to avoid
             // showing setup panel unexpectedly on login-item startup.
-            let setupViewModel = SetupViewModel(helperManager: helperManager)
+            let setupViewModel = SetupViewModel(actions: SetupActions(
+                enableLaunchAtLogin: LoginItemManager.enable,
+                installCLI: CLIInstaller.install,
+                markComplete: FirstRunManager.markComplete,
+                retryHelper: { [helperManager] in helperManager.start() },
+                quit: { NSApplication.shared.terminate(nil) }
+            ))
+            helperManager.$status.assign(to: &setupViewModel.$helperStatus)
+            helperManager.$helperLaunched.assign(to: &setupViewModel.$helperLaunched)
             panelController.showSetup(viewModel: setupViewModel)
             panelController.open()
         }

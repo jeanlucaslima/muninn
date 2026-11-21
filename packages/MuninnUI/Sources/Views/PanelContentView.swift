@@ -1,10 +1,14 @@
 import SwiftUI
 import MuninnCore
 
-struct PanelContentView: View {
+public struct PanelContentView: View {
     @ObservedObject var viewModel: PanelViewModel
 
-    var body: some View {
+    public init(viewModel: PanelViewModel) {
+        self.viewModel = viewModel
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             SearchField(text: $viewModel.searchText, keyDelegate: viewModel)
                 .frame(height: 32)
@@ -26,8 +30,7 @@ struct PanelContentView: View {
                             ForEach(Array(viewModel.entries.enumerated()), id: \.element.id) { index, entry in
                                 Button {
                                     viewModel.selectedIndex = index
-                                    viewModel.copySelected()
-                                    viewModel.requestClose?()
+                                    viewModel.copySelectedAndClose()
                                 } label: {
                                     EntryRowView(
                                         entry: entry,
@@ -51,7 +54,9 @@ struct PanelContentView: View {
 
             StatusFooterView(
                 totalCount: viewModel.totalCount,
-                daemonStatus: viewModel.daemonStatus
+                matchCount: viewModel.matchCount,
+                daemonStatus: viewModel.daemonStatus,
+                actionError: viewModel.actionError
             )
         }
         .frame(width: 380, height: 420)

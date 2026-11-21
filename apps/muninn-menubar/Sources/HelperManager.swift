@@ -1,12 +1,7 @@
 import Foundation
 import MuninnCore
 import MuninnIPC
-
-enum HelperStatus: Sendable {
-    case starting
-    case running
-    case failed
-}
+import MuninnUI
 
 /// Runs `muninnd` as a child process and keeps it running (gate U, D40):
 /// any exit the app didn't ask for is followed by a relaunch, with backoff

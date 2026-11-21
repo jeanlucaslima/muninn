@@ -41,6 +41,11 @@ let package = Package(
             dependencies: ["MuninnCore"],
             path: "packages/MuninnIPC/Sources"
         ),
+        .target(
+            name: "MuninnUI",
+            dependencies: ["MuninnCore"],
+            path: "packages/MuninnUI/Sources"
+        ),
 
         // Executables
         .executableTarget(
@@ -56,7 +61,7 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-menubar",
-            dependencies: ["MuninnCore", "MuninnIPC"],
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI"],
             path: "apps/muninn-menubar/Sources"
         ),
 
@@ -85,6 +90,11 @@ let package = Package(
             name: "MuninnIPCTests",
             dependencies: ["MuninnIPC", "MuninnCore"],
             path: "packages/MuninnIPC/Tests"
+        ),
+        .testTarget(
+            name: "MuninnUITests",
+            dependencies: ["MuninnUI", "MuninnCore"],
+            path: "packages/MuninnUI/Tests"
         ),
         .testTarget(
             name: "MuninnMenubarTests",

@@ -7,6 +7,13 @@ struct EntryRowView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
+            Image(systemName: symbol)
+                .font(.system(size: 12))
+                .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                .frame(width: 16, height: 16)
+                .padding(.top, 1)
+                .accessibilityHidden(true)
+
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.system(size: 13))
@@ -32,6 +39,19 @@ struct EntryRowView: View {
         .contentShape(Rectangle())
     }
 
+    /// Tells the kinds apart at a glance (images and PDFs have no text preview).
+    private var symbol: String {
+        switch entry.kind {
+        case .text: "text.alignleft"
+        case .richText: "textformat"
+        case .html: "globe"
+        case .image: "photo"
+        case .pdf: "doc.richtext"
+        case .file: "doc"
+        case .other: "square.dashed"
+        }
+    }
+
     private var title: String {
         if let preview = entry.preview, !preview.isEmpty {
             return normalizePreview(preview)
@@ -42,7 +62,8 @@ struct EntryRowView: View {
         case .richText: return "Rich text"
         case .html: return "Web content"
         case .file: return "File"
-        case .text, .other: return "(empty)"
+        case .other: return "Other content"
+        case .text: return "(empty)"
         }
     }
 

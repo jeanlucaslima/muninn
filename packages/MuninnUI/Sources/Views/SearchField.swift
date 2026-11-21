@@ -17,6 +17,9 @@ final class MuninnSearchField: NSTextField {
     weak var keyDelegate: SearchFieldDelegate?
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        // Key equivalents go to every view in the window; act only while this
+        // field is being edited (it always is in the panel).
+        guard currentEditor() != nil else { return super.performKeyEquivalent(with: event) }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
 
         switch event.keyCode {

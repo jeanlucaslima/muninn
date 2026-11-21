@@ -1,9 +1,13 @@
 import SwiftUI
 
-struct SetupView: View {
+public struct SetupView: View {
     @ObservedObject var viewModel: SetupViewModel
 
-    var body: some View {
+    public init(viewModel: SetupViewModel) {
+        self.viewModel = viewModel
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             Spacer()
                 .frame(height: 40)
@@ -36,11 +40,11 @@ struct SetupView: View {
                     .foregroundStyle(.primary)
                     .multilineTextAlignment(.center)
 
-                Text("Try quitting and reopening the app.")
+                Text("Try again. If it keeps failing, quit and reopen Muninn.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             } else {
-                Text(viewModel.helperManager.status == .running
+                Text(viewModel.helperStatus == .running
                      ? "Muninn is running."
                      : "Starting up\u{2026}")
                     .font(.system(size: 14, weight: .medium))
@@ -49,6 +53,16 @@ struct SetupView: View {
                 Text("Your clipboard history is stored locally on this Mac.")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Open it with ⌥⌘V or the menu bar icon.", systemImage: "keyboard")
+                    Label("Copies that apps mark as private, like passwords, aren't recorded.", systemImage: "lock")
+                    Label("Pause recording any time with ⇧⌘P.", systemImage: "pause.circle")
+                }
+                .font(.system(size: 12))
+                .foregroundStyle(.secondary)
+                .padding(.top, 12)
             }
         }
         .padding(.horizontal, 32)
@@ -94,8 +108,15 @@ struct SetupView: View {
     private var buttonSection: some View {
         Group {
             if viewModel.helperFailed {
-                Button("Quit") {
-                    viewModel.quit()
+                HStack(spacing: 12) {
+                    Button("Quit") {
+                        viewModel.quit()
+                    }
+                    .buttonStyle(.bordered)
+                    Button("Try Again") {
+                        viewModel.retryHelper()
+                    }
+                    .keyboardShortcut(.defaultAction)
                 }
             } else {
                 Button("Done") {

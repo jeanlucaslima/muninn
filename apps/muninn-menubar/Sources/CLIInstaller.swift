@@ -1,10 +1,6 @@
 import Foundation
 import MuninnCore
-
-enum CLIInstallResult {
-    case installed(String)
-    case failed(String)
-}
+import MuninnUI
 
 enum CLIInstaller {
     private static let targetPaths = [
