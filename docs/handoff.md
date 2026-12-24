@@ -28,7 +28,8 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 2. **Daily use.** The 2026-12-24 build is installed in `~/Applications` but hasn't been opened: starting it on real data is the maintainer's step. There is history from a run on 2026-11-21 (60 items); on a temporary copy, this build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
 3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
 4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
-5. **The 2026-12-24 panel changes haven't been driven by hand:** the pinned filter, text editing keys, loading older items, and placement on a second display.
+5. **Placement on a second display** has only unit tests.
+6. **A helper can be orphaned** if the app dies within moments of starting it: the helper notices a missing parent only if it had one when it checked. Seen only when a test process quit at once.
 
 ## Known limitations (accepted for gate U, on the roadmap in D40)
 
@@ -53,6 +54,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 scripts/check.sh                          # build + test with import rules; must pass before every commit
 scripts/build-app.sh                      # release Muninn.app → ~/Applications (refuses if running)
 scripts/build-app.sh /tmp/x/apps          # build somewhere else
+scripts/e2e-panel.sh                      # drive the real panel window on a temporary home (shows it for a few seconds)
 scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (26 checks)
 open ~/Applications/Muninn.app            # start using it
 ```

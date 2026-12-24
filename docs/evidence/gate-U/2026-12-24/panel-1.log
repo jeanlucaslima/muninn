@@ -1,0 +1,10 @@
+Building for debugging...
+Build complete! (0,57 secs)
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Panel end to end" started.
+◇ Test aSessionAtTheKeyboard() started.
+✔ Test aSessionAtTheKeyboard() passed after 11.998 seconds.
+✔ Suite "Panel end to end" passed after 11.998 seconds.
+✔ Test run with 1 test in 1 suite passed after 11.998 seconds.
