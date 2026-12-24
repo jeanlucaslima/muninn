@@ -99,6 +99,7 @@ public final class IPCServer: @unchecked Sendable {
 
     private func handleConnection(_ fd: Int32) {
         defer { close(fd) }
+        SocketOptions.disableSIGPIPE(fd)
 
         let response: Data
         switch readLine(from: fd) {

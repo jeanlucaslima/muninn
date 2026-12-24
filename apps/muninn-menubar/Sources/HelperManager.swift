@@ -55,9 +55,10 @@ final class HelperManager: ObservableObject {
 
     // MARK: - Private
 
-    /// A refused connection fails immediately, so this doesn't stall the main actor.
+    /// A refused connection fails immediately, and a hung helper costs the
+    /// main actor at most the timeout.
     private func helperAnswers() -> Bool {
-        let client = IPCClient(socketPath: MuninnPaths.socketPath)
+        let client = IPCClient(socketPath: MuninnPaths.socketPath, timeout: .milliseconds(500))
         return (try? client.call(.hello, NoParams(), as: HelloInfo.self).get()) != nil
     }
 

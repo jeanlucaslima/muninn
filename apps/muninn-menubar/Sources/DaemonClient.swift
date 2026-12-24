@@ -6,7 +6,7 @@ import MuninnUI
 /// The panel's connection to the helper. Requests are short local-socket
 /// round trips; the actor keeps them off the main actor.
 actor DaemonClient: PanelBackend {
-    private let ipc = IPCClient(socketPath: MuninnPaths.socketPath)
+    private let ipc = IPCClient(socketPath: MuninnPaths.socketPath, timeout: .seconds(5))
 
     func list(limit: Int = 50) throws -> ItemPage {
         try call(.list, SearchRequest(limit: limit), as: ItemPage.self)

@@ -85,6 +85,39 @@ struct IPCTransportTests {
         #expect(ContinuousClock.now - start < .milliseconds(1200), "five 300 ms requests shouldn't run one after another")
     }
 
+    /// Ctrl-C during a command: the helper's write finds nobody there. That
+    /// must fail the write, not raise SIGPIPE and kill the process.
+    @Test func aClientThatLeavesBeforeTheReplyDoesNotKillTheServer() async throws {
+        let path = tempSocketPath()
+        let big = Data(repeating: UInt8(ascii: "x"), count: 4 * 1024 * 1024)
+        let server = IPCServer(socketPath: path) { data in
+            if String(decoding: data, as: UTF8.self) == "leave" {
+                try? await Task.sleep(for: .milliseconds(300))
+                return big
+            }
+            return Data("still here".utf8)
+        }
+        try server.start()
+        defer { server.stop() }
+
+        #expect(throws: IPCError.self) {
+            _ = try IPCClient(socketPath: path, timeout: .milliseconds(100)).send(Data("leave".utf8))
+        }
+        try await Task.sleep(for: .milliseconds(600)) // the late reply is written, to nobody
+        #expect(try IPCClient(socketPath: path).send(Data("hi".utf8)) == Data("still here".utf8))
+    }
+
+    @Test func aHungHelperTimesOutInsteadOfBlocking() throws {
+        let path = tempSocketPath()
+        let server = try startServer(path, delay: .seconds(3))
+        defer { server.stop() }
+        let start = ContinuousClock.now
+        #expect(throws: IPCError.self) {
+            _ = try IPCClient(socketPath: path, timeout: .milliseconds(200)).call(.hello, NoParams(), as: HelloInfo.self)
+        }
+        #expect(ContinuousClock.now - start < .seconds(2))
+    }
+
     @Test func undecodableResponseIsReportedAsIncompatible() throws {
         let path = tempSocketPath()
         let server = IPCServer(socketPath: path) { _ in Data("{\"something\":\"else\"}".utf8) }

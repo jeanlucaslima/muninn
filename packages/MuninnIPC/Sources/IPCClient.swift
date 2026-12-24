@@ -8,9 +8,14 @@ import Darwin
 /// Blocking client for the v1 socket transport: one request per connection.
 public struct IPCClient: Sendable {
     private let socketPath: String
+    private let timeout: Duration?
 
-    public init(socketPath: String) {
+    /// `timeout` bounds each wait for the helper; past it the call throws.
+    /// nil waits as long as it takes (the CLI: `doctor` or `--all` on a big
+    /// history can be slow, and Ctrl-C works there).
+    public init(socketPath: String, timeout: Duration? = nil) {
         self.socketPath = socketPath
+        self.timeout = timeout
     }
 
     /// Sends one request and decodes the response envelope. Transport
@@ -34,6 +39,8 @@ public struct IPCClient: Sendable {
             throw IPCError.socketCreationFailed(String(cString: strerror(errno)))
         }
         defer { close(fd) }
+        SocketOptions.disableSIGPIPE(fd)
+        if let timeout { SocketOptions.setTimeout(fd, timeout) }
 
         var addr = sockaddr_un()
         addr.sun_family = sa_family_t(AF_UNIX)
@@ -78,7 +85,11 @@ public struct IPCClient: Sendable {
         var buffer = [UInt8](repeating: 0, count: 65536)
         while true {
             let bytesRead = read(fd, &buffer, buffer.count)
-            if bytesRead <= 0 { break }
+            if bytesRead < 0 {
+                if errno == EINTR { continue }
+                throw IPCError.receiveFailed // includes a timeout (EAGAIN)
+            }
+            if bytesRead == 0 { break }
             response.append(contentsOf: buffer[..<bytesRead])
         }
         guard !response.isEmpty else { throw IPCError.receiveFailed }
