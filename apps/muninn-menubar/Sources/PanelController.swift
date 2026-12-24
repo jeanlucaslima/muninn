@@ -93,7 +93,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     nonisolated func windowDidResignKey(_ notification: Notification) {
         Task { @MainActor in
-            if !isShowingSetup {
+            // This runs a moment later: if the panel was reopened in the
+            // meantime and is key again, leave it open.
+            if !isShowingSetup, !panel.isKeyWindow {
                 close()
             }
         }
@@ -109,17 +111,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     private func positionPanel() {
         guard let buttonFrame = statusItem.button?.window?.frame else { return }
-        guard let screen = NSScreen.main else { return }
-
-        let panelWidth = panel.frame.width
-        let panelHeight = panel.frame.height
-
-        var x = buttonFrame.midX - panelWidth / 2
-        let y = buttonFrame.minY - panelHeight
-
-        let visibleFrame = screen.visibleFrame
-        x = max(visibleFrame.minX, min(x, visibleFrame.maxX - panelWidth))
-
-        panel.setFrameOrigin(NSPoint(x: x, y: y))
+        // The icon's display, which isn't always the one with the key window.
+        guard let screen = statusItem.button?.window?.screen ?? NSScreen.main else { return }
+        panel.setFrameOrigin(PanelPlacement.origin(
+            panel: panel.frame.size, icon: buttonFrame, visible: screen.visibleFrame))
     }
 }

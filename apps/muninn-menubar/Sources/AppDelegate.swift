@@ -9,6 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let hotKeyManager = HotKeyManager()
     private let helperManager = HelperManager()
     private var statusMonitor: MenuBarStatusMonitor?
+    private var hotKeyRegistered = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -29,7 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        if hotKeyStatus != noErr {
+        hotKeyRegistered = hotKeyStatus == noErr
+        if !hotKeyRegistered {
             print("muninn: couldn't register ⌘⌥V (OSStatus \(hotKeyStatus)); open the panel from the menu bar")
         }
 
@@ -75,6 +77,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let state = NSMenuItem(title: statusMonitor.stateDescription, action: nil, keyEquivalent: "")
             state.isEnabled = false
             menu.addItem(state)
+            if !hotKeyRegistered {
+                let hotKey = NSMenuItem(title: "⌥⌘V isn't available; click the icon instead", action: nil, keyEquivalent: "")
+                hotKey.isEnabled = false
+                menu.addItem(hotKey)
+            }
             menu.addItem(.separator())
         }
         let login = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
