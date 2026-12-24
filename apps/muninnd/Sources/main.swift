@@ -49,13 +49,26 @@ let monitor = CaptureMonitor()
 @MainActor
 final class SystemCaptureControl: CaptureControl {
     let monitor: CaptureMonitor
+    let pauseMarker: PauseMarker
 
-    init(monitor: CaptureMonitor) {
+    init(monitor: CaptureMonitor, pauseMarker: PauseMarker) {
         self.monitor = monitor
+        self.pauseMarker = pauseMarker
     }
 
-    func pause() { monitor.pause() }
-    func resume() { monitor.resume() }
+    func pause() {
+        monitor.pause()
+        do { try pauseMarker.set() } catch {
+            log.error("couldn't save the paused state; a restart would resume")
+        }
+    }
+
+    func resume() {
+        monitor.resume()
+        do { try pauseMarker.clear() } catch {
+            log.error("couldn't clear the paused state; a restart would pause again")
+        }
+    }
     func state() -> (isPaused: Bool, counters: CaptureCounters) { (monitor.isPaused, monitor.counters) }
 
     func restore(itemID: Int64, representations: [RepresentationInput]) {
@@ -64,11 +77,17 @@ final class SystemCaptureControl: CaptureControl {
     }
 }
 
+// Still paused from before this start: stay paused until the user resumes.
+let pauseMarker = PauseMarker(directory: MuninnPaths.applicationSupportDir)
+if pauseMarker.isSet {
+    monitor.pause()
+}
+
 let router = RequestRouter(
     writer: writer,
     readers: readers,
     search: SearchService(pool: readers),
-    capture: SystemCaptureControl(monitor: monitor),
+    capture: SystemCaptureControl(monitor: monitor, pauseMarker: pauseMarker),
     startedAt: Date(),
     dataDirectory: MuninnPaths.applicationSupportDir,
     databasePath: MuninnPaths.databasePath,

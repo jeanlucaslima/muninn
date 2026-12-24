@@ -131,6 +131,27 @@ check "image bytes intact after restart" sh -c "$macos/muninn paste $image_id | 
 printf 'muninn e2e after restart %s' "$$" | pbcopy
 check "capture works after restart" wait_for 5 sh -c "[ -n \"\$($macos/muninn search 'after restart' --json | grep '\"id\"')\" ]"
 
+step "pause survives a helper restart"
+cli pause
+kill -9 "$pid2"
+check "a new helper answers within 10 s" wait_for 10 sh -c "[ -n \"\$(pgrep -f '^$macos/muninnd')\" ] && [ \"\$(pgrep -f '^$macos/muninnd' | head -1)\" != $pid2 ] && $macos/muninn status >/dev/null 2>&1"
+check "still paused" sh -c "$macos/muninn status --json | grep -q '\"isPaused\" *: *true'"
+printf 'muninn e2e paused restart %s' "$$" | pbcopy
+sleep 1.5
+check "nothing captured while still paused" test -z "$(cli search 'paused restart' --json | grep '"id"')"
+cli resume
+
+step "a command interrupted mid-reply doesn't take the helper down"
+pid3=$(helper_pid)
+/usr/bin/python3 -I - "$data/muninn.sock" <<'PY'
+import socket, sys
+for _ in range(20):
+    s = socket.socket(socket.AF_UNIX); s.connect(sys.argv[1])
+    s.sendall(b'{"version":2,"method":"diagnostics","params":{}}\n'); s.close()
+PY
+sleep 1
+check "same helper still answers" sh -c "[ \"\$(pgrep -f '^$macos/muninnd' | head -1)\" = $pid3 ] && $macos/muninn status >/dev/null"
+
 step "quit the menu bar app; it stops the helper"
 kill -TERM "$app_pid"
 check "helper stopped within 5 s" wait_for 5 sh -c "[ -z \"\$(pgrep -f '^$macos/muninnd')\" ]"
