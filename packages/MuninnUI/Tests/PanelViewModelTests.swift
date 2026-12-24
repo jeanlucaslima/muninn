@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Testing
 import MuninnCore
 @testable import MuninnUI
@@ -15,30 +15,35 @@ private actor FakeBackend: PanelBackend {
 
     init(texts: [String], failing: Bool = false, actionsFail: Bool = false) {
         self.actionsFail = actionsFail
-        let now = Date()
-        items = texts.enumerated().map { index, text in
-            ItemSummary(id: Int64(index + 1), kind: .text, preview: text, byteSize: Int64(text.utf8.count),
-                        firstCapturedAt: now, lastCapturedAt: now, captureCount: 1,
-                        isPinned: false, isProtected: false, sourceBundleID: nil, sourceAppName: nil)
-        }
+        items = texts.enumerated().map { index, text in Self.item(Int64(index + 1), text) }
         self.failing = failing
     }
 
     private func check() throws { if failing { throw Down() } }
     private func act() throws { try check(); if actionsFail { throw Down() } }
 
-    func list(limit: Int) throws -> ItemPage {
+    func items(query: String, pinnedOnly: Bool, limit: Int) throws -> ItemPage {
         try check()
-        return ItemPage(items: Array(items.prefix(limit)), total: items.count, hasMore: items.count > limit)
+        let hits = items.filter { (!pinnedOnly || $0.isPinned)
+            && (query.isEmpty || $0.preview?.localizedCaseInsensitiveContains(query) == true) }
+        return ItemPage(items: Array(hits.prefix(limit)), total: hits.count, hasMore: hits.count > limit)
     }
-    func search(query: String, limit: Int) throws -> ItemPage {
-        try check()
-        let hits = items.filter { $0.preview?.localizedCaseInsensitiveContains(query) == true }
-        return ItemPage(items: hits, total: hits.count, hasMore: false)
+    /// A new copy arrives at the top while the panel is open.
+    func prepend(id: Int64, _ text: String) {
+        items.insert(Self.item(id, text), at: 0)
+    }
+    private static func item(_ id: Int64, _ text: String, pinned: Bool = false) -> ItemSummary {
+        let now = Date()
+        return ItemSummary(id: id, kind: .text, preview: text, byteSize: Int64(text.utf8.count),
+                           firstCapturedAt: now, lastCapturedAt: now, captureCount: 1,
+                           isPinned: pinned, isProtected: false, sourceBundleID: nil, sourceAppName: nil)
     }
     func copy(id: Int64) throws { try act(); copied.append(id) }
     func delete(id: Int64) throws { try act(); items.removeAll { $0.id == id } }
-    func setPinned(id: Int64, _ pinned: Bool) throws { try act() }
+    func setPinned(id: Int64, _ pinned: Bool) throws {
+        try act()
+        items = items.map { $0.id == id ? Self.item(id, $0.preview ?? "", pinned: pinned) : $0 }
+    }
     func setPaused(_ paused: Bool) throws -> Bool { try act(); self.paused = paused; return paused }
     func status() throws -> StatusInfo {
         try check()
@@ -102,6 +107,87 @@ struct PanelViewModelTests {
         model.deleteSelected()
         #expect(model.entries.map(\.preview) == ["alpha"])
         #expect(model.selectedIndex == 0)
+        await settle { model.totalCount == 1 }
+        #expect(model.totalCount == 1, "the footer count follows")
+    }
+
+    @Test func olderItemsLoadWhenTheSelectionNearsTheEnd() async {
+        let model = PanelViewModel(backend: FakeBackend(texts: (1...120).map { "item \($0)" }))
+        model.onPanelOpen()
+        await settle { model.entries.count == PanelViewModel.pageSize }
+        for _ in 0..<45 { model.moveSelectionDown() }
+        await settle { model.entries.count == 100 }
+        #expect(model.entries.count == 100)
+        #expect(model.selectedEntry?.preview == "item 46")
+        model.loadMoreIfNeeded(at: 99)
+        await settle { model.entries.count == 120 }
+        #expect(model.entries.count == 120)
+        model.loadMoreIfNeeded(at: 119)
+        #expect(model.entries.count == 120, "nothing more to load")
+    }
+
+    @Test func theSelectionFollowsItsItemWhenANewCopyArrives() async {
+        let backend = FakeBackend(texts: ["alpha", "beta", "gamma"])
+        let model = PanelViewModel(backend: backend)
+        model.onPanelOpen()
+        await settle { model.entries.count == 3 }
+        model.selectedIndex = 1
+        await backend.prepend(id: 99, "just copied")
+        model.togglePinSelected() // reloads the list
+        await settle { model.entries.count == 4 }
+        #expect(model.selectedEntry?.preview == "beta", "Return must not copy a different item")
+    }
+
+    @Test func pinnedOnlyFiltersAndResetsWhenThePanelReopens() async {
+        let model = PanelViewModel(backend: FakeBackend(texts: ["alpha", "beta", "gamma"]))
+        model.onPanelOpen()
+        await settle { model.entries.count == 3 }
+        model.selectedIndex = 2
+        model.togglePinSelected()
+        await settle { model.selectedEntry?.isPinned == true }
+        model.togglePinnedOnly()
+        await settle { model.entries.count == 1 }
+        #expect(model.entries.map(\.preview) == ["gamma"])
+        #expect(model.matchCount == 1)
+        #expect(model.totalCount == 3)
+        model.onPanelOpen()
+        await settle { model.entries.count == 3 }
+        #expect(!model.pinnedOnly)
+        #expect(model.entries.count == 3)
+    }
+}
+
+@Suite("Panel shortcuts")
+@MainActor
+struct PanelShortcutTests {
+    @Test func lettersFollowTheLayoutNotTheKeyPosition() {
+        // On AZERTY the key at QWERTY's Q position types "a": select all, not quit.
+        #expect(PanelShortcut(keyCode: 0x0C, characters: "a", modifiers: .command) == .edit(#selector(NSText.selectAll(_:))))
+        #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: .command) == .quit)
+        #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: .command) == .togglePin)
+        #expect(PanelShortcut(keyCode: 0x23, characters: "P", modifiers: [.command, .shift]) == .togglePause)
+        #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: [.command, .option]) == .togglePinnedOnly)
+        #expect(PanelShortcut(keyCode: 0x33, characters: "\u{7F}", modifiers: .command) == .deleteEntry)
+        #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: []) == nil)
+        #expect(PanelShortcut(keyCode: 0x09, characters: "v", modifiers: .command) == .edit(#selector(NSText.paste(_:))))
+    }
+
+    @Test func selectAllReachesTheSearchTextWithoutAnEditMenu() throws {
+        _ = NSApplication.shared
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 200, height: 40), styleMask: [.titled],
+                              backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        let field = MuninnSearchField(frame: NSRect(x: 0, y: 0, width: 200, height: 24))
+        field.stringValue = "raven"
+        window.contentView?.addSubview(field)
+        #expect(window.makeFirstResponder(field))
+        let editor = try #require(field.currentEditor())
+        editor.selectedRange = NSRange(location: 5, length: 0)
+        let event = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0, context: nil,
+            characters: "a", charactersIgnoringModifiers: "a", isARepeat: false, keyCode: 0))
+        #expect(field.performKeyEquivalent(with: event))
+        #expect(editor.selectedRange == NSRange(location: 0, length: 5))
     }
 }
 

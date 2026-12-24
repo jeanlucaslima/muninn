@@ -9,6 +9,7 @@ protocol SearchFieldDelegate: AnyObject {
     func searchFieldCancel()
     func searchFieldDeleteEntry()
     func searchFieldTogglePin()
+    func searchFieldTogglePinnedOnly()
     func searchFieldTogglePause()
     func searchFieldQuit()
 }
@@ -20,23 +21,47 @@ final class MuninnSearchField: NSTextField {
         // Key equivalents go to every view in the window; act only while this
         // field is being edited (it always is in the panel).
         guard currentEditor() != nil else { return super.performKeyEquivalent(with: event) }
-        let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        switch PanelShortcut(event) {
+        case .deleteEntry: keyDelegate?.searchFieldDeleteEntry()
+        case .togglePause: keyDelegate?.searchFieldTogglePause()
+        case .togglePin: keyDelegate?.searchFieldTogglePin()
+        case .togglePinnedOnly: keyDelegate?.searchFieldTogglePinnedOnly()
+        case .quit: keyDelegate?.searchFieldQuit()
+        case .edit(let action): NSApp.sendAction(action, to: currentEditor(), from: self)
+        case nil: return super.performKeyEquivalent(with: event)
+        }
+        return true
+    }
+}
 
-        switch event.keyCode {
-        case 0x33 where flags.contains(.command): // Cmd+Delete
-            keyDelegate?.searchFieldDeleteEntry()
-            return true
-        case 0x23 where flags == [.command, .shift]: // Cmd+Shift+P
-            keyDelegate?.searchFieldTogglePause()
-            return true
-        case 0x23 where flags == .command: // Cmd+P
-            keyDelegate?.searchFieldTogglePin()
-            return true
-        case 0x0C where flags == .command: // Cmd+Q
-            keyDelegate?.searchFieldQuit()
-            return true
-        default:
-            return super.performKeyEquivalent(with: event)
+/// The panel's ⌘ shortcuts. Letters are matched by the character typed, not
+/// the key's position, so they follow the keyboard layout.
+enum PanelShortcut: Equatable {
+    case deleteEntry, togglePin, togglePinnedOnly, togglePause, quit
+    /// Standard editing. A menu bar app has no Edit menu to provide these.
+    case edit(Selector)
+
+    init?(_ event: NSEvent) {
+        self.init(keyCode: event.keyCode, characters: event.charactersIgnoringModifiers ?? "",
+                  modifiers: event.modifierFlags)
+    }
+
+    init?(keyCode: UInt16, characters: String, modifiers: NSEvent.ModifierFlags) {
+        let flags = modifiers.intersection([.command, .shift, .option, .control])
+        if keyCode == 0x33, flags == .command { // ⌘⌫
+            self = .deleteEntry
+            return
+        }
+        switch (characters.lowercased(), flags) {
+        case ("p", .command): self = .togglePin
+        case ("p", [.command, .option]): self = .togglePinnedOnly
+        case ("p", [.command, .shift]): self = .togglePause
+        case ("q", .command): self = .quit
+        case ("a", .command): self = .edit(#selector(NSText.selectAll(_:)))
+        case ("c", .command): self = .edit(#selector(NSText.copy(_:)))
+        case ("x", .command): self = .edit(#selector(NSText.cut(_:)))
+        case ("v", .command): self = .edit(#selector(NSText.paste(_:)))
+        default: return nil
         }
     }
 }

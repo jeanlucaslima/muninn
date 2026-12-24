@@ -49,16 +49,10 @@ actor SyntheticBackend: PanelBackend {
         if config.actionsFail { throw Rejected() }
     }
 
-    func list(limit: Int) async throws -> ItemPage {
+    func items(query: String, pinnedOnly: Bool, limit: Int) async throws -> ItemPage {
         try await answer()
-        let items = config.items
-        return ItemPage(items: Array(items.prefix(limit)), total: items.count, hasMore: items.count > limit)
-    }
-
-    func search(query: String, limit: Int) async throws -> ItemPage {
-        try await answer()
-        let hits = config.items.filter {
-            ($0.preview ?? "").localizedCaseInsensitiveContains(query)
+        let hits = config.items.filter { !pinnedOnly || $0.isPinned }.filter {
+            query.isEmpty || ($0.preview ?? "").localizedCaseInsensitiveContains(query)
                 || ($0.sourceAppName ?? "").localizedCaseInsensitiveContains(query)
         }
         return ItemPage(items: Array(hits.prefix(limit)), total: hits.count, hasMore: hits.count > limit)

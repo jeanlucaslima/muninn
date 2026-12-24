@@ -8,12 +8,8 @@ import MuninnUI
 actor DaemonClient: PanelBackend {
     private let ipc = IPCClient(socketPath: MuninnPaths.socketPath, timeout: .seconds(5))
 
-    func list(limit: Int = 50) throws -> ItemPage {
-        try call(.list, SearchRequest(limit: limit), as: ItemPage.self)
-    }
-
-    func search(query: String, limit: Int = 50) throws -> ItemPage {
-        try call(.search, SearchRequest(query: query, limit: limit), as: ItemPage.self)
+    func items(query: String, pinnedOnly: Bool, limit: Int) throws -> ItemPage {
+        try call(.search, SearchRequest(query: query, pinned: pinnedOnly ? true : nil, limit: limit), as: ItemPage.self)
     }
 
     func copy(id: Int64) throws {

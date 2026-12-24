@@ -3,6 +3,7 @@ import SwiftUI
 struct EmptyStateView: View {
     let daemonStatus: DaemonStatus
     let searchText: String
+    let pinnedOnly: Bool
     let entryCount: Int
 
     var body: some View {
@@ -25,6 +26,13 @@ struct EmptyStateView: View {
                     Text("No matches for \u{201C}\(searchText)\u{201D}")
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
+                } else if pinnedOnly {
+                    Text("No pinned items")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(.secondary)
+                    Text("Select an item and press ⌘P to pin it.")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.tertiary)
                 } else {
                     Text("No clipboard history yet")
                         .font(.system(size: 13, weight: .medium))

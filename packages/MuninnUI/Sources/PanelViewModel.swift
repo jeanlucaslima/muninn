@@ -16,14 +16,20 @@ public final class PanelViewModel: ObservableObject {
     @Published public var selectedIndex: Int = 0
     @Published public var daemonStatus: DaemonStatus = .unknown
     @Published public var totalCount: Int = 0
-    /// Matches for the current search; nil when not searching.
+    /// Matches for the current search or filter; nil when showing everything.
     @Published public var matchCount: Int?
+    /// Show only pinned items (⌥⌘P); resets each time the panel opens.
+    @Published public private(set) var pinnedOnly = false
     /// The last action that failed, shown in the footer until the next action.
     @Published public var actionError: String?
 
     public var requestClose: (() -> Void)?
 
     private let daemon: any PanelBackend
+    /// How many items to ask for; grows as the user reaches the end.
+    static let pageSize = 50
+    private var limit = pageSize
+    private var hasMore = false
     /// The in-flight load; a newer keystroke cancels it (§4.7 cancellation).
     private var loadTask: Task<Void, Never>?
     private var actionTask: Task<Void, Never>?
@@ -37,15 +43,32 @@ public final class PanelViewModel: ObservableObject {
         actionError = nil
         matchCount = nil
         searchText = ""
+        pinnedOnly = false
         selectedIndex = 0
         entries = []
+        limit = Self.pageSize
         reload(debounce: false)
         actionTask = Task { await fetchStatus() }
     }
 
     public func onSearchTextChanged(_ newValue: String) {
         searchText = newValue
+        limit = Self.pageSize
         reload(debounce: !newValue.isEmpty)
+    }
+
+    public func togglePinnedOnly() {
+        pinnedOnly.toggle()
+        limit = Self.pageSize
+        reload(debounce: false)
+    }
+
+    /// Loads older items once the row at `index` is close to the end.
+    public func loadMoreIfNeeded(at index: Int) {
+        // limit > entries.count means a bigger page is already on its way.
+        guard hasMore, limit <= entries.count, index >= entries.count - 10 else { return }
+        limit += Self.pageSize
+        reload(debounce: false, keepSelection: true)
     }
 
     /// Copies the selected entry and closes the panel only if the copy worked;
@@ -72,6 +95,8 @@ public final class PanelViewModel: ObservableObject {
         actionTask = Task {
             do {
                 try await daemon.delete(id: entry.id)
+                totalCount = max(totalCount - 1, 0)
+                matchCount = matchCount.map { max($0 - 1, 0) }
             } catch {
                 // Put the row back where it was.
                 entries.insert(entry, at: min(index, entries.count))
@@ -115,6 +140,7 @@ public final class PanelViewModel: ObservableObject {
     public func moveSelectionDown() {
         guard !entries.isEmpty else { return }
         selectedIndex = min(selectedIndex + 1, entries.count - 1)
+        loadMoreIfNeeded(at: selectedIndex)
     }
 
     public var selectedEntry: ItemSummary? {
@@ -126,25 +152,29 @@ public final class PanelViewModel: ObservableObject {
 
     private func reload(debounce: Bool, keepSelection: Bool = false) {
         loadTask?.cancel()
-        let query = searchText
+        let query = searchText, pinnedOnly = pinnedOnly, limit = limit
         loadTask = Task {
             if debounce {
                 try? await Task.sleep(for: .milliseconds(150))
             }
             guard !Task.isCancelled else { return }
             do {
-                let page = query.isEmpty
-                    ? try await daemon.list(limit: 50)
-                    : try await daemon.search(query: query, limit: 50)
+                let page = try await daemon.items(query: query, pinnedOnly: pinnedOnly, limit: limit)
                 guard !Task.isCancelled else { return }
+                // Follow the selected item, not its position: a new copy may
+                // have pushed everything down one row.
+                let selectedID = keepSelection ? selectedEntry?.id : nil
                 entries = page.items
-                if query.isEmpty {
+                hasMore = page.hasMore
+                if query.isEmpty && !pinnedOnly {
                     totalCount = page.total
                     matchCount = nil
                 } else {
                     matchCount = page.total
                 }
-                selectedIndex = keepSelection ? min(selectedIndex, max(entries.count - 1, 0)) : 0
+                selectedIndex = keepSelection
+                    ? entries.firstIndex { $0.id == selectedID } ?? min(selectedIndex, max(entries.count - 1, 0))
+                    : 0
                 if daemonStatus == .unavailable || daemonStatus == .unknown {
                     daemonStatus = .connected
                 }
@@ -191,6 +221,9 @@ extension PanelViewModel: SearchFieldDelegate {
     }
     nonisolated func searchFieldTogglePin() {
         Task { @MainActor in togglePinSelected() }
+    }
+    nonisolated func searchFieldTogglePinnedOnly() {
+        Task { @MainActor in togglePinnedOnly() }
     }
     nonisolated func searchFieldTogglePause() {
         Task { @MainActor in togglePause() }

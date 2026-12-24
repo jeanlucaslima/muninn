@@ -10,10 +10,25 @@ public struct PanelContentView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            SearchField(text: $viewModel.searchText, keyDelegate: viewModel)
-                .frame(height: 32)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
+            HStack(spacing: 4) {
+                SearchField(text: $viewModel.searchText, keyDelegate: viewModel)
+                    .frame(height: 32)
+                Button {
+                    viewModel.togglePinnedOnly()
+                } label: {
+                    Image(systemName: viewModel.pinnedOnly ? "pin.fill" : "pin")
+                        .font(.system(size: 12))
+                        .foregroundStyle(viewModel.pinnedOnly ? Color.accentColor : .secondary)
+                        .frame(width: 24, height: 24)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help("Show only pinned items (⌥⌘P)")
+                .accessibilityLabel("Show only pinned items")
+                .accessibilityAddTraits(viewModel.pinnedOnly ? .isSelected : [])
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
 
             Divider()
 
@@ -21,6 +36,7 @@ public struct PanelContentView: View {
                 EmptyStateView(
                     daemonStatus: viewModel.daemonStatus,
                     searchText: viewModel.searchText,
+                    pinnedOnly: viewModel.pinnedOnly,
                     entryCount: viewModel.totalCount
                 )
             } else {
@@ -38,6 +54,8 @@ public struct PanelContentView: View {
                                     )
                                 }
                                 .buttonStyle(.plain)
+                                .help(entry.preview ?? "")
+                                .onAppear { viewModel.loadMoreIfNeeded(at: index) }
                                 .id(entry.id)
                             }
                         }
