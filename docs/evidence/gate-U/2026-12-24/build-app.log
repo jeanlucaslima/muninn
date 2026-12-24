@@ -1,0 +1,19 @@
+Building for production...
+[1 / 8]
+[2 / 5] MuninnIPC
+[3 / 6] MuninnIPC
+[9 / 9] muninn-menubar-product
+[10 / 11] muninn-menubar-product
+Build complete! (1,83 secs)
+Building for production...
+[2 / 2] muninnd-product
+[3 / 4] muninnd-product
+Build complete! (0,66 secs)
+Building for production...
+[2 / 3] muninn-product
+Build complete! (0,45 secs)
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.9a2cSC/Muninn.app/Contents/MacOS/muninnd: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.9a2cSC/Muninn.app/Contents/MacOS/muninn: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.9a2cSC/Muninn.app/Contents/MacOS/muninn-menubar: replacing existing signature
+/var/folders/nr/sfpsnmzs3ddfhvyrctv9bp0h0000gn/T//muninn-app.9a2cSC/Muninn.app: replacing existing signature
+build-app: built /tmp/muninn-b.7III/apps/Muninn.app (2.0.0-dev)

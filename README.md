@@ -45,11 +45,14 @@ The menu bar panel is the primary interface.
 
 - `Cmd + Option + V` to open
 - Type to search
-- Arrow keys to navigate
-- `Enter` to copy the selected entry
-- `Escape` to close
+- Arrow keys to navigate; older entries load as you reach the end
+- `Enter` or a click to copy the selected entry, then paste it where you want
+- `Cmd + P` to pin or unpin, `Cmd + Option + P` to show only pinned entries
+- `Cmd + Delete` to delete the selected entry
+- `Cmd + Shift + P` to pause or resume recording; a pause lasts until you resume, even across restarts
+- `Escape` to close, `Cmd + Q` to quit
 
-Click the menu bar icon to toggle the panel.
+Click the menu bar icon to toggle the panel. Right-click it for Launch at Login and Quit.
 
 ---
 

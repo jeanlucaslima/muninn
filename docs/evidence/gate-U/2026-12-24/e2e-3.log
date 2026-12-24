@@ -1,0 +1,95 @@
+macOS 27.2.1 (26B131), arm64
+app: /tmp/muninn-b.7III/apps/Muninn.app
+temporary home: /tmp/muninn-e2e.6YZI
+muninn 2.0.0-dev
+
+== launch the menu bar app; it starts the helper
+PASS helper answers within 10 s
+menu bar pid 19284, helper pid 19329
+PASS data directory is the temporary one
+PASS fresh history is empty
+
+== capture text, rich text, an image and a file reference
+PASS text captured
+PASS rich text captured
+PASS image captured
+PASS file reference captured
+#4  24/12/2026, 17:43  [file] e2e-file.txt
+#3  24/12/2026, 17:43  [image 73 bytes]
+#2  24/12/2026, 17:43  [rich_text 38 bytes]
+#1  24/12/2026, 17:43  muninn e2e plain text 19250
+
+== search, get, history
+#1  24/12/2026, 17:43  muninn e2e plain text 19250
+muninn e2e plain text 19250
+24/12/2026, 17:43  Ghostty (low)
+[image 73 bytes]
+  public.png  primary  73 bytes
+PASS get of an image exits 0
+PASS history of the text item exits 0
+
+== paste writes stored bytes to stdout
+PASS paste returns the text
+PASS paste returns the exact image bytes
+
+== copy back to the clipboard
+copied #1
+PASS clipboard holds the copied text
+PASS copy-back recorded once, not as a new item
+
+== pin, unpin
+pinned #1
+PASS pinned filter finds it
+unpinned #1
+
+== pause, resume
+capture paused
+PASS nothing captured while paused
+capture resumed
+PASS captured after resume
+
+== delete
+deleted #4
+PASS deleted item is gone
+
+== status and doctor
+helper:    2.0.0-dev, up 6s, 6 MB memory
+cli:       2.0.0-dev, protocol 2
+capture:   active, last capture 24/12/2026, 17:43
+items:     5
+data:      /tmp/muninn-e2e.6YZI/Library/Application Support/Muninn (111 KB)
+counters:  observed 7, missed 0, dropped 0, too large 0, unsupported 0, self-copies 1, store errors 0
+– CLI inside a signed Muninn.app: not checked yet: Muninn isn't packaged as a signed app until gate C
+– Helper registered with SMAppService: not checked yet: the app still launches the helper as a child process (gate C)
+✓ Helper reachable: socket /tmp/muninn-e2e.6YZI/Library/Application Support/Muninn/muninn.sock; caller identity isn't checked yet (D21, PROOF-002)
+✓ CLI and helper versions compatible: protocol version 2
+✓ Database opens and passes its integrity check: quick_check ok; not encrypted yet (PROOF-004)
+✓ Search index is sound and current: integrity-check ok, every item indexed
+– No failed or quarantined processing jobs: not checked yet: there's no processing pipeline until gate D
+✓ Capture is active: last capture 24/12/2026, 17:43; observed 7, missed 0, dropped 0, store errors 0
+– Storage within limits: database 111 KB, 14,07 GB free; no thresholds defined yet (§4.14)
+✓ Memory: helper 6,5 MB; the app's memory isn't reported yet
+items before the crash: 5
+
+== kill -9 the helper; the menu bar app restarts it
+PASS a new helper answers within 10 s
+helper pid after restart: 20156
+PASS history intact after restart
+PASS image bytes intact after restart
+PASS capture works after restart
+
+== pause survives a helper restart
+capture paused
+PASS a new helper answers within 10 s
+PASS still paused
+PASS nothing captured while still paused
+capture resumed
+
+== a command interrupted mid-reply doesn't take the helper down
+PASS same helper still answers
+
+== quit the menu bar app; it stops the helper
+scripts/e2e-gate-u.sh: line 27: 19284 Terminated: 15          "$macos/muninn-menubar" > /dev/null 2>&1
+PASS helper stopped within 5 s
+
+== result: 0 failure(s)

@@ -1,6 +1,6 @@
 # Handoff: where v2 stands and how to continue
 
-Last updated: 2026-11-14. All work happens on `main`; `v2/design` was merged into it and deleted. There are no releases yet.
+Last updated: 2026-12-24. All work happens on `main`; `v2/design` was merged into it and deleted. There are no releases yet.
 
 Read this first when you resume. It records state and next steps, not design: the design is `docs/designs/muninn-v2.md`, and the decisions are in `docs/decisions.md`.
 
@@ -8,13 +8,15 @@ Read this first when you resume. It records state and next steps, not design: th
 
 **Gate U (Usable, D40) is built and verified, except two things only the maintainer can do** (see *Open*). Gates A–D come after it and haven't started; every proof in `docs/proofs.md` is still *Proposed*.
 
-What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.md`:
+What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and 2026-12-24 for the daily-use fixes):
 - **Release build:** `scripts/build-app.sh` produces `Muninn.app` (ad-hoc signed, no Xcode project).
 - **Process model:** the menu bar app starts `muninnd` with `Process()`. It restarts the helper with backoff after any unexpected exit, and the helper exits when the app goes away.
+- **Pause** is remembered in the data directory (a `paused` file), so a helper restart or a new login stays paused.
 - **Capture:** text, rich text, HTML, PDF, images and file references go into the v2 store (plain SQLite, FTS5 trigram search).
 - **Panel:**
   - ⌘⌥V or a click on the menu bar icon opens it; search is type-ahead; Return or a click copies.
-  - Shortcuts: ⌘P pin/unpin, ⌘⌫ delete, ⇧⌘P pause/resume, Esc close, ⌘Q quit.
+  - Shortcuts: ⌘P pin/unpin, ⌥⌘P show only pinned, ⌘⌫ delete, ⇧⌘P pause/resume, Esc close, ⌘Q quit. ⌘A/C/X/V edit the search text.
+  - Older items load as you reach the end of the list.
   - Right-clicking the icon gives Launch at Login and Quit.
 - **CLI:** `list`, `search` (with filters), `get`, `history`, `copy`, `paste`, `pin`, `unpin`, `delete`, `pause`, `resume`, `status [--limits]`, `doctor` and `debug send`, plus `--json` with schemas in `docs/cli-schemas/`.
 - **First-run setup:** installs the CLI symlink and registers launch at login (`SMAppService.mainApp`).
@@ -23,8 +25,10 @@ What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.
 ## Open
 
 1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login.
-2. **Daily use.** The maintainer hasn't switched yet. Install it, use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
-3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, check the registration result: the app now prints it when registration fails.
+2. **Daily use.** The 2026-12-24 build is installed in `~/Applications` but hasn't been opened: starting it on real data is the maintainer's step. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
+3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
+4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
+5. **The 2026-12-24 panel changes haven't been driven by hand:** the pinned filter, text editing keys, loading older items, and placement on a second display.
 
 ## Known limitations (accepted for gate U, on the roadmap in D40)
 
@@ -33,7 +37,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.
 - No sessions, scopes or audit log (D36, PROOF-006), and no screen-lock handling (§4.4).
 - No worker, OCR or processors (gate D).
 - Not a signed or notarized app; no `SMAppService.agent` (gate C).
-- The menu bar keeper shows recording, paused and attention (helper failed or not answering), but not "no clipboard access", and there's no pasteboard-privacy onboarding (§4.16, PROOF-001). Its art is drawn in code until the hand-drawn marks exist (docs/brand.md).
+- The menu bar keeper shows recording, paused and attention (helper failed or not answering), and "no clipboard access" when macOS reports *Always Deny*. There's no pasteboard-privacy onboarding yet (§4.16, PROOF-001). Its art is drawn in code until the hand-drawn marks exist (docs/brand.md).
 
 ## Suggested next steps
 
@@ -49,7 +53,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/2026-11-14/README.
 scripts/check.sh                          # build + test with import rules; must pass before every commit
 scripts/build-app.sh                      # release Muninn.app → ~/Applications (refuses if running)
 scripts/build-app.sh /tmp/x/apps          # build somewhere else
-scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (22 checks)
+scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (26 checks)
 open ~/Applications/Muninn.app            # start using it
 ```
 
