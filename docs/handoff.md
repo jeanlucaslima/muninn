@@ -25,7 +25,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 ## Open
 
 1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login.
-2. **Daily use.** The 2026-12-24 build is installed in `~/Applications` but hasn't been opened: starting it on real data is the maintainer's step. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
+2. **Daily use.** The 2026-12-24 build is installed in `~/Applications` but hasn't been opened: starting it on real data is the maintainer's step. There is history from a run on 2026-11-21 (60 items); on a temporary copy, this build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
 3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
 4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
 5. **The 2026-12-24 panel changes haven't been driven by hand:** the pinned filter, text editing keys, loading older items, and placement on a second display.
