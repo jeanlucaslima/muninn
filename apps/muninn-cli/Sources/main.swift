@@ -309,7 +309,7 @@ case "status":
     print("""
         helper:    \(status.helperVersion)\(status.isDevBuild ? " (dev build)" : ""), up \(status.uptimeSeconds)s\(memory)
         cli:       \(MuninnProtocol.productVersion), protocol \(MuninnProtocol.version)
-        capture:   \(status.isPaused ? "paused" : "active")\(last)
+        capture:   \(status.isPaused ? "paused" : status.clipboardAccess == .denied ? "no clipboard access" : "active")\(last)
         items:     \(status.itemCount)
         data:      \(status.dataDirectory) (\(bytes(status.databaseBytes)))
         counters:  observed \(c.observedChanges), missed \(c.missedChanges), dropped \(c.droppedBackpressure), \
@@ -500,6 +500,9 @@ func runDoctor() -> Never {
         let counters = "observed \(c.observedChanges), missed \(c.missedChanges), dropped \(c.droppedBackpressure), store errors \(c.storeErrors)"
         if d.isPaused {
             add("capture", titles[3].1, .fail, "capture is paused; \(last)", fix: "muninn resume")
+        } else if d.clipboardAccess == .denied {
+            add("capture", titles[3].1, .fail, "macOS denies Muninn access to the clipboard; \(last)",
+                fix: "allow Muninn in System Settings → Privacy & Security")
         } else if c.storeErrors > 0 {
             add("capture", titles[3].1, .fail, "\(last); \(counters)",
                 fix: "the helper couldn't save some captures; check its log (subsystem com.muninn)")

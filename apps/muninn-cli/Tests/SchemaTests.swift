@@ -41,7 +41,7 @@ struct SchemaTests {
         case .status:
             ok(StatusInfo(protocolVersion: 2, itemCount: 3, isPaused: false, uptimeSeconds: 9, dataDirectory: "/tmp/x",
                           isDevBuild: true, counters: counters, lastCaptureAt: rich ? at : nil, databaseBytes: 100,
-                          helperMemoryBytes: rich ? 5 : nil))
+                          helperMemoryBytes: rich ? 5 : nil, clipboardAccess: rich ? .denied : nil))
         case .list, .search:
             ok(ItemPage(items: rich ? [richItem, sparseItem] : [], total: rich ? 9 : 0, hasMore: rich))
         case .history:

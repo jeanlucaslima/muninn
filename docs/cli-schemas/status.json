@@ -44,6 +44,15 @@
     "helperMemoryBytes": {
       "type": "integer",
       "minimum": 0
+    },
+    "clipboardAccess": {
+      "description": "What macOS lets Muninn do with the clipboard; denied means nothing is captured.",
+      "enum": [
+        "default",
+        "ask",
+        "allowed",
+        "denied"
+      ]
     }
   },
   "required": [

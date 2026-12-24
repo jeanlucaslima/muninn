@@ -22,6 +22,9 @@ struct StatusFooterView: View {
                     Text("·").foregroundStyle(.tertiary)
                     Label("Paused", systemImage: "pause.circle.fill")
                         .foregroundStyle(.orange)
+                case .noAccess:
+                    Label("No clipboard access", systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.orange)
                 case .connected:
                     Text(countText).foregroundStyle(.secondary)
                 case .unknown:

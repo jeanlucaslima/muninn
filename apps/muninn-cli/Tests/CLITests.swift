@@ -493,6 +493,18 @@ struct DoctorTests {
         #expect(try statuses(await helper.run(["doctor", "--json"]).stdout)[failing] == "fail")
     }
 
+    @Test func deniedClipboardAccessFailsTheCaptureCheck() async throws {
+        let d = DiagnosticsInfo(protocolVersion: MuninnProtocol.version, isDevBuild: true, databaseCheck: ["ok"],
+                                searchIndexError: nil, staleIndexItems: 0, isPaused: false, lastCaptureAt: nil,
+                                counters: CaptureCounters(), databaseBytes: 1, freeDiskBytes: nil, helperMemoryBytes: nil,
+                                clipboardAccess: .denied)
+        let helper = try MockHelper([.hello: ok(HelloInfo(protocolVersion: MuninnProtocol.version)), .diagnostics: ok(d)])
+        let result = await helper.run(["doctor"])
+        #expect(result.exitCode == 5)
+        #expect(result.stdout.contains("denies Muninn access"))
+        #expect(result.stdout.contains("Privacy & Security"))
+    }
+
     @Test func unreachableHelperIsAFailedCheckNotExit3() async throws {
         let result = await runCLI(["doctor", "--json"])
         #expect(result.exitCode == 5)

@@ -69,7 +69,9 @@ final class SystemCaptureControl: CaptureControl {
             log.error("couldn't clear the paused state; a restart would pause again")
         }
     }
-    func state() -> (isPaused: Bool, counters: CaptureCounters) { (monitor.isPaused, monitor.counters) }
+    func state() -> CaptureState {
+        CaptureState(isPaused: monitor.isPaused, counters: monitor.counters, access: monitor.access)
+    }
 
     func restore(itemID: Int64, representations: [RepresentationInput]) {
         let changeCount = PasteboardWriter.write(itemID: itemID, representations: representations)

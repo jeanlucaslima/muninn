@@ -8,9 +8,10 @@ public enum MenuBarState {
     /// one miss is usually a restart in progress.
     public static let missesBeforeAttention = 2
 
-    public static func resolve(helperFailed: Bool, consecutiveMisses: Int, isPaused: Bool) -> RavenPose {
+    public static func resolve(helperFailed: Bool, consecutiveMisses: Int, isPaused: Bool, accessDenied: Bool = false) -> RavenPose {
         if helperFailed || consecutiveMisses >= missesBeforeAttention { return .attention }
-        return isPaused ? .paused : .recording
+        if isPaused { return .paused }
+        return accessDenied ? .noAccess : .recording
     }
 
     /// The menu line that says what the icon means, so it never carries meaning alone.

@@ -58,9 +58,9 @@ struct PanelScenario: Identifiable, Hashable {
             config: SyntheticConfig(items: SyntheticData.history, helper: .down)),
         PanelScenario(
             id: "permission", title: "Clipboard access denied",
-            summary: "macOS clipboard access was denied (§4.16). Simulated as a running helper that captures nothing.",
-            gap: "Not representable today: the helper doesn't check accessBehavior, so the panel says \"No clipboard history yet\" forever. This needs a real state from the helper before the UI can show it.",
-            config: SyntheticConfig(items: [])),
+            summary: "macOS clipboard access was denied (§4.16), before anything was recorded.",
+            gap: "No button to open the right System Settings pane: whether a deep link exists is for PROOF-001.",
+            config: SyntheticConfig(items: [], accessDenied: true)),
         PanelScenario(
             id: "action-error", title: "Action fails",
             summary: "The helper rejects copy, pin, delete and pause. Try Return, ⌘P or ⇧⌘P.",

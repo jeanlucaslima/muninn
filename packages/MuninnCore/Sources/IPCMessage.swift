@@ -169,6 +169,17 @@ public struct CaptureCounters: Codable, Sendable, Equatable {
     public init() {}
 }
 
+/// macOS's answer to "may Muninn read the clipboard?" (`NSPasteboard.accessBehavior`, §4.16).
+public enum ClipboardAccess: String, Codable, Sendable {
+    /// Never asked, or no restriction applies.
+    case `default`
+    /// macOS asks the user on each read.
+    case ask
+    case allowed
+    /// The user chose "Always Deny": Muninn reads nothing.
+    case denied
+}
+
 public struct StatusInfo: Codable, Sendable, Equatable {
     public let helperVersion: String
     public let protocolVersion: Int
@@ -183,13 +194,16 @@ public struct StatusInfo: Codable, Sendable, Equatable {
     public let databaseBytes: Int64
     /// The helper's physical footprint; nil if unknown.
     public let helperMemoryBytes: Int64?
+    public let clipboardAccess: ClipboardAccess?
 
     public init(
         helperVersion: String = MuninnProtocol.productVersion,
         protocolVersion: Int, itemCount: Int, isPaused: Bool, uptimeSeconds: Int,
         dataDirectory: String, isDevBuild: Bool, counters: CaptureCounters,
-        lastCaptureAt: Date? = nil, databaseBytes: Int64 = 0, helperMemoryBytes: Int64? = nil
+        lastCaptureAt: Date? = nil, databaseBytes: Int64 = 0, helperMemoryBytes: Int64? = nil,
+        clipboardAccess: ClipboardAccess? = nil
     ) {
+        self.clipboardAccess = clipboardAccess
         self.helperVersion = helperVersion
         self.lastCaptureAt = lastCaptureAt
         self.databaseBytes = databaseBytes
@@ -278,12 +292,15 @@ public struct DiagnosticsInfo: Codable, Sendable, Equatable {
     public let freeDiskBytes: Int64?
     /// The helper's physical footprint; nil if unknown.
     public let helperMemoryBytes: Int64?
+    public let clipboardAccess: ClipboardAccess?
 
     public init(
         protocolVersion: Int, isDevBuild: Bool, databaseCheck: [String], searchIndexError: String?,
         staleIndexItems: Int, isPaused: Bool, lastCaptureAt: Date?, counters: CaptureCounters,
-        databaseBytes: Int64, freeDiskBytes: Int64?, helperMemoryBytes: Int64?
+        databaseBytes: Int64, freeDiskBytes: Int64?, helperMemoryBytes: Int64?,
+        clipboardAccess: ClipboardAccess? = nil
     ) {
+        self.clipboardAccess = clipboardAccess
         self.protocolVersion = protocolVersion
         self.isDevBuild = isDevBuild
         self.databaseCheck = databaseCheck

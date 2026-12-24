@@ -21,7 +21,8 @@ public struct CaptureLimits: Sendable {
 /// what it keeps and emits `ObservedChange`s. Lives on the main actor because
 /// NSPasteboard does.
 ///
-/// Not done yet: the `accessBehavior` onboarding (§4.16, PROOF-001), flood
+/// Reads nothing while macOS denies clipboard access. Not done yet: the
+/// `accessBehavior` onboarding for the other states (§4.16, PROOF-001), flood
 /// limits and repeat coalescing (§4.14), read timeouts.
 @MainActor
 public final class CaptureMonitor {
@@ -32,13 +33,19 @@ public final class CaptureMonitor {
     private let continuation: AsyncStream<ObservedChange>.Continuation
     private let pasteboard: NSPasteboard
     private let limits: CaptureLimits
+    private let readAccess: @MainActor (NSPasteboard) -> ClipboardAccess
     private var lastChangeCount: Int
     /// changeCounts produced by Muninn's own writes, not yet observed.
     private var ownWrites: Set<Int> = []
     private var pending = 0
     private var pollTask: Task<Void, Never>?
 
-    public init(pasteboard: NSPasteboard = .general, limits: CaptureLimits = CaptureLimits()) {
+    /// `access` is a test seam; the default asks macOS.
+    public init(
+        pasteboard: NSPasteboard = .general, limits: CaptureLimits = CaptureLimits(),
+        access: @escaping @MainActor (NSPasteboard) -> ClipboardAccess = CaptureMonitor.systemAccess
+    ) {
+        readAccess = access
         self.pasteboard = pasteboard
         self.limits = limits
         lastChangeCount = pasteboard.changeCount
@@ -59,6 +66,19 @@ public final class CaptureMonitor {
         pollTask?.cancel()
         pollTask = nil
         continuation.finish()
+    }
+
+    /// Whether macOS lets this process read the clipboard, right now.
+    public var access: ClipboardAccess { readAccess(pasteboard) }
+
+    public static func systemAccess(_ pasteboard: NSPasteboard) -> ClipboardAccess {
+        switch pasteboard.accessBehavior {
+        case .default: .default
+        case .ask: .ask
+        case .alwaysAllow: .allowed
+        case .alwaysDeny: .denied
+        @unknown default: .default
+        }
     }
 
     public func pause() {
@@ -93,6 +113,12 @@ public final class CaptureMonitor {
         guard !isPaused else { return }
         let count = pasteboard.changeCount
         guard count != lastChangeCount else { return }
+        // Like a pause: neither read nor counted, and not captured later.
+        guard access != .denied else {
+            lastChangeCount = count
+            ownWrites.removeAll()
+            return
+        }
 
         // Gap detection: changes between two polls that weren't our own writes.
         let intermediateOwn = ownWrites.filter { $0 > lastChangeCount && $0 < count }.count

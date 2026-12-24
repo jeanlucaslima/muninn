@@ -8,9 +8,15 @@ import MuninnSearch
 protocol CaptureControl: Sendable {
     func pause() async
     func resume() async
-    func state() async -> (isPaused: Bool, counters: CaptureCounters)
+    func state() async -> CaptureState
     /// Puts an item's representations back on the pasteboard, marked as Muninn's own write.
     func restore(itemID: Int64, representations: [RepresentationInput]) async
+}
+
+struct CaptureState: Sendable {
+    var isPaused: Bool
+    var counters: CaptureCounters
+    var access: ClipboardAccess
 }
 
 /// Decodes one IPC request, runs it against the store and search, and
@@ -74,7 +80,8 @@ struct RequestRouter: Sendable {
                 counters: state.counters,
                 lastCaptureAt: lastCapture,
                 databaseBytes: databaseBytes(),
-                helperMemoryBytes: memoryFootprint()
+                helperMemoryBytes: memoryFootprint(),
+                clipboardAccess: state.access
             ))
 
         case .diagnostics:
@@ -97,7 +104,8 @@ struct RequestRouter: Sendable {
                 counters: state.counters,
                 databaseBytes: databaseBytes(),
                 freeDiskBytes: free,
-                helperMemoryBytes: memoryFootprint()
+                helperMemoryBytes: memoryFootprint(),
+                clipboardAccess: state.access
             ))
 
         case .list:

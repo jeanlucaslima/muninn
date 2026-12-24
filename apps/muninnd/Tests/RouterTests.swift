@@ -14,10 +14,10 @@ actor ScriptedCapture: CaptureControl {
 
     func pause() { isPaused = true }
     func resume() { isPaused = false }
-    func state() -> (isPaused: Bool, counters: CaptureCounters) {
+    func state() -> CaptureState {
         var counters = CaptureCounters()
         counters.observedChanges = 3
-        return (isPaused, counters)
+        return CaptureState(isPaused: isPaused, counters: counters, access: .denied)
     }
     func restore(itemID: Int64, representations: [RepresentationInput]) {
         restored.append((itemID, representations))
@@ -82,6 +82,7 @@ struct RouterTests {
         #expect(status.lastCaptureAt != nil)
         #expect(status.databaseBytes > 0)
         #expect(status.helperMemoryBytes == 42)
+        #expect(status.clipboardAccess == .denied)
     }
 
     @Test func listAndSearchGoThroughSearchService() async throws {
@@ -224,5 +225,6 @@ struct RouterTests {
         #expect(d.counters.observedChanges == 3)
         #expect(d.databaseBytes > 0)
         #expect(d.helperMemoryBytes == 42)
+        #expect(d.clipboardAccess == .denied)
     }
 }

@@ -18,6 +18,7 @@ struct SyntheticConfig: Sendable {
     var helper: HelperMode = .up
     /// Copy, pin, delete and pause fail, as when the helper rejects a request.
     var actionsFail = false
+    var accessDenied = false
 }
 
 /// The panel's backend for the gallery: an in-memory list. It never starts
@@ -90,6 +91,7 @@ actor SyntheticBackend: PanelBackend {
         return StatusInfo(
             protocolVersion: 1, itemCount: config.items.count, isPaused: config.paused,
             uptimeSeconds: 3600, dataDirectory: "(synthetic)", isDevBuild: true,
-            counters: CaptureCounters())
+            counters: CaptureCounters(),
+            clipboardAccess: config.accessDenied ? .denied : .default)
     }
 }

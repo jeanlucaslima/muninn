@@ -5,6 +5,8 @@ import MuninnCore
 public enum DaemonStatus: Sendable {
     case connected
     case paused
+    /// Running, but macOS denies it the clipboard.
+    case noAccess
     case unavailable
     case unknown
 }
@@ -126,6 +128,8 @@ public final class PanelViewModel: ObservableObject {
             do {
                 let isPaused = try await daemon.setPaused(pause)
                 daemonStatus = isPaused ? .paused : .connected
+                // Resumed: recording only if macOS still allows it.
+                if !isPaused { await fetchStatus() }
             } catch {
                 actionError = pause ? "Couldn't pause recording." : "Couldn't resume recording."
             }
@@ -190,7 +194,7 @@ public final class PanelViewModel: ObservableObject {
     private func fetchStatus() async {
         do {
             let status = try await daemon.status()
-            daemonStatus = status.isPaused ? .paused : .connected
+            daemonStatus = status.isPaused ? .paused : status.clipboardAccess == .denied ? .noAccess : .connected
             totalCount = status.itemCount
         } catch {
             daemonStatus = .unavailable

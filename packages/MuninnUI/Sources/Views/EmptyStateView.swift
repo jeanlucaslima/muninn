@@ -21,6 +21,13 @@ struct EmptyStateView: View {
                 Text("It restarts on its own. Your history is safe.")
                     .font(.system(size: 12))
                     .foregroundStyle(.tertiary)
+            case .noAccess where searchText.isEmpty && !pinnedOnly:
+                Text("Muninn can't read the clipboard")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(.secondary)
+                Text("Allow Muninn in System Settings → Privacy & Security.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(.tertiary)
             default:
                 if !searchText.isEmpty {
                     Text("No matches for \u{201C}\(searchText)\u{201D}")

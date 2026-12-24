@@ -165,6 +165,22 @@ final class CaptureMonitorTests {
         #expect(monitor.counters == CaptureCounters())
     }
 
+    @Test func nothingIsReadWhileMacOSDeniesAccess() async {
+        var access = ClipboardAccess.denied
+        let monitor = CaptureMonitor(pasteboard: pasteboard, access: { _ in access })
+        put([plain: "while denied"])
+        monitor.poll()
+        #expect(monitor.access == .denied)
+        #expect(monitor.counters == CaptureCounters())
+
+        access = .allowed
+        monitor.poll() // the old content isn't picked up afterwards
+        put([plain: "after allowing"])
+        let captured = input(await pollOnce(monitor))
+        #expect(captured?.representations.first?.payload == .text("after allowing"))
+        #expect(monitor.counters.observedChanges == 1)
+    }
+
     @Test func fileReferencesAreKeptWithoutTouchingFiles() async throws {
         let monitor = CaptureMonitor(pasteboard: pasteboard)
         pasteboard.clearContents()

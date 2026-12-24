@@ -249,6 +249,11 @@ struct MenuBarStateTests {
         #expect(MenuBarState.resolve(helperFailed: true, consecutiveMisses: 0, isPaused: false) == .attention)
     }
 
+    @Test func deniedClipboardAccessShowsUnlessPaused() {
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 0, isPaused: false, accessDenied: true) == .noAccess)
+        #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 0, isPaused: true, accessDenied: true) == .paused)
+    }
+
     @Test func oneMissedPollIsNotYetAttention() {
         #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: 1, isPaused: false) == .recording)
         #expect(MenuBarState.resolve(helperFailed: false, consecutiveMisses: MenuBarState.missesBeforeAttention, isPaused: true) == .attention)
