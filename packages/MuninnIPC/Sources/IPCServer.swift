@@ -26,7 +26,11 @@ public final class IPCServer: @unchecked Sendable {
         self.handler = handler
     }
 
+    /// Also makes the process ignore SIGPIPE: a client may be gone by the time
+    /// its reply is written, or even before `accept` returns, when
+    /// SO_NOSIGPIPE can no longer be set. The write then fails with EPIPE.
     public func start() throws {
+        signal(SIGPIPE, SIG_IGN)
         cleanupStaleSocket()
 
         serverFd = socket(AF_UNIX, SOCK_STREAM, 0)
@@ -99,7 +103,6 @@ public final class IPCServer: @unchecked Sendable {
 
     private func handleConnection(_ fd: Int32) {
         defer { close(fd) }
-        SocketOptions.disableSIGPIPE(fd)
 
         let response: Data
         switch readLine(from: fd) {

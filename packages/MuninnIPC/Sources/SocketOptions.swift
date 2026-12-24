@@ -1,6 +1,7 @@
 import Darwin
 
-/// Socket options shared by the client and the server.
+/// Options for the client's socket. (The server ignores SIGPIPE process-wide;
+/// the CLI can't, or `muninn list | head` would stop ending quietly.)
 enum SocketOptions {
     /// Writing to a peer that has gone returns EPIPE instead of raising
     /// SIGPIPE, whose default action kills the process.
