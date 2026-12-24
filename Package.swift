@@ -106,7 +106,7 @@ let package = Package(
         ),
         .testTarget(
             name: "MuninnMenubarTests",
-            dependencies: ["muninn-menubar"],
+            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI"],
             path: "apps/muninn-menubar/Tests"
         ),
         .testTarget(

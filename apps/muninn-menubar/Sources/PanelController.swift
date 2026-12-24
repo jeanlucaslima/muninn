@@ -42,8 +42,15 @@ final class PanelController: NSObject, NSWindowDelegate {
         panel.backgroundColor = .windowBackgroundColor
         panel.acceptsMouseMovedEvents = true
 
-        let hostingView = NSHostingView(rootView: PanelContentView(viewModel: viewModel))
-        panel.contentView = hostingView
+        panel.contentView = Self.hosting(PanelContentView(viewModel: viewModel))
+    }
+
+    /// The panel keeps a hidden title bar for its rounded corners; without
+    /// this, SwiftUI leaves an empty strip the height of that bar on top.
+    private static func hosting(_ view: some View) -> NSView {
+        let hostingView = NSHostingView(rootView: view)
+        hostingView.safeAreaRegions = []
+        return hostingView
     }
 
     var isVisible: Bool { panel.isVisible }
@@ -81,14 +88,12 @@ final class PanelController: NSObject, NSWindowDelegate {
             self?.showMain()
             self?.close()
         }
-        let hostingView = NSHostingView(rootView: SetupView(viewModel: setupViewModel))
-        panel.contentView = hostingView
+        panel.contentView = Self.hosting(SetupView(viewModel: setupViewModel))
     }
 
     func showMain() {
         isShowingSetup = false
-        let hostingView = NSHostingView(rootView: PanelContentView(viewModel: viewModel))
-        panel.contentView = hostingView
+        panel.contentView = Self.hosting(PanelContentView(viewModel: viewModel))
     }
 
     nonisolated func windowDidResignKey(_ notification: Notification) {
