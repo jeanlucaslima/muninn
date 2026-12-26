@@ -4,7 +4,7 @@
 //
 //   swift run muninn-gallery                   open the gallery
 //   swift run muninn-gallery --export <dir>    write every state as PNG and quit
-//   swift run muninn-gallery --export-app-icon <dir>.iconset   (scripts/make-app-icon.sh)
+//   swift run muninn-gallery --export-app-icon <dir>.iconset   export the code-drawn keeper iconset
 
 #if DEBUG
 import AppKit

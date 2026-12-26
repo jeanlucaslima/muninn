@@ -28,8 +28,8 @@ trap 'rm -rf "$staging"' EXIT
 macos="$staging/Muninn.app/Contents/MacOS"
 mkdir -p "$macos"
 cp "$bin/muninn-menubar" "$bin/muninnd" "$bin/muninn" "$macos/"
-# The app icon (scripts/make-app-icon.sh); Finder, Login Items and
-# Gatekeeper dialogs show it.
+# The app icon (committed asset, derived from the banner art); Finder,
+# Login Items and Gatekeeper dialogs show it.
 mkdir -p "$staging/Muninn.app/Contents/Resources"
 cp apps/muninn-menubar/Resources/AppIcon.icns "$staging/Muninn.app/Contents/Resources/"
 
