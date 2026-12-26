@@ -42,6 +42,11 @@ public struct LedgerWindowView: View {
                 systemImage: "tray",
                 title: "Nothing recorded yet",
                 detail: "When the keeper captures something, it will appear here.")
+        case .unavailable:
+            LedgerMessageView(
+                systemImage: "hourglass",
+                title: "Waiting for the keeper",
+                detail: LedgerSourceError.helperUnavailable.description, tint: Ledger.ember)
         case .failed(let message):
             LedgerMessageView(
                 systemImage: "exclamationmark.triangle",
@@ -53,7 +58,8 @@ public struct LedgerWindowView: View {
                     .frame(minWidth: 420, maxWidth: .infinity)
                 if model.readerOpen {
                     Rectangle().fill(Ledger.border).frame(width: 1)
-                    ReaderPaneView(entry: model.selectedEntry)
+                    ReaderPaneView(selected: model.selectedEntry, entry: model.readerEntry, error: model.readingError)
+                        .task(id: model.selection) { await model.readSelection() }
                         .frame(width: 360)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }

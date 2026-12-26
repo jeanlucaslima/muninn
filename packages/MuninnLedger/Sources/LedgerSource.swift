@@ -1,12 +1,45 @@
 import Foundation
 import MuninnCore
 
-/// Where the Ledger gets its sightings. The slice runs on `SyntheticLedgerSource`;
-/// production would add a store-backed source that returns the same
-/// `[LedgerEntry]` from a read-only query (see `StoreLedgerSource` in the
-/// executable). The grouping and the views never know which one they got.
+/// Where the Ledger gets its sightings: the app asks the helper
+/// (`HelperLedgerSource`), and the debug `muninn-ledger` uses synthetic data or
+/// a copy of a database. The grouping and the views never know which one.
 public protocol LedgerSource: Sendable {
-    func load() async throws -> [LedgerEntry]
+    /// Up to `limit` sightings older than `before` (nil: from the newest), newest first.
+    func page(before: TimelineCursor?, limit: Int) async throws -> LedgerPage
+    /// An item's whole plain text; nil if it has none.
+    func fullText(itemID: Int64) async throws -> String?
+}
+
+public struct LedgerPage: Sendable, Equatable {
+    public let entries: [LedgerEntry]
+    /// True when older sightings exist past the last one here.
+    public let hasMore: Bool
+
+    public init(entries: [LedgerEntry], hasMore: Bool) {
+        self.entries = entries
+        self.hasMore = hasMore
+    }
+
+    public init(_ page: TimelinePage) {
+        self.init(entries: page.events.map(LedgerEntry.init), hasMore: page.hasMore)
+    }
+}
+
+public enum LedgerSourceError: Error, Equatable, CustomStringConvertible {
+    /// The helper isn't answering: starting, restarting or stopped.
+    case helperUnavailable
+    /// The item was deleted since the timeline was read.
+    case itemGone
+    case failed(String)
+
+    public var description: String {
+        switch self {
+        case .helperUnavailable: "Muninn's helper isn't answering."
+        case .itemGone: "This clip was deleted."
+        case .failed(let message): message
+        }
+    }
 }
 
 /// Made-up clipboard history with *realistic timestamps*, built so the episode
@@ -19,8 +52,15 @@ public protocol LedgerSource: Sendable {
 public struct SyntheticLedgerSource: LedgerSource {
     public init() {}
 
-    public func load() async throws -> [LedgerEntry] {
-        Self.entries
+    public func page(before: TimelineCursor?, limit: Int) async throws -> LedgerPage {
+        let older = Self.entries
+            .sorted { ($0.capturedAt, $0.id) > ($1.capturedAt, $1.id) }
+            .filter { entry in before.map { (entry.capturedAt, entry.id) < ($0.capturedAt, $0.eventID) } ?? true }
+        return LedgerPage(entries: Array(older.prefix(limit)), hasMore: older.count > limit)
+    }
+
+    public func fullText(itemID: Int64) async throws -> String? {
+        Self.entries.first { $0.itemID == itemID }?.text
     }
 
     private static var cal: Calendar { .current }
@@ -98,7 +138,7 @@ public struct SyntheticLedgerSource: LedgerSource {
         // elsewhere). (The 3-hour `maxSpan` cut is exercised in the unit tests,
         // where rapid-fire timestamps are cheap to generate.)
         LedgerEntry(id: 301, itemID: 60, capturedAt: at(3, 13, 0), app: "Finder", kind: .file,
-                    fileName: "invoice-2026-11.pdf"),
+                    url: "file:///Users/synthetic/invoice-2026-11.pdf", fileName: "invoice-2026-11.pdf"),
         LedgerEntry(id: 302, itemID: 61, capturedAt: at(3, 13, 55), app: "Numbers", kind: .text,
                     text: "=SUMIF(Sheet1!B:B, \">0\", Sheet1!C:C)"),
         LedgerEntry(id: 303, itemID: 62, capturedAt: at(3, 14, 50), app: "Numbers", kind: .text,

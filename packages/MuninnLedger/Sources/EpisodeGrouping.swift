@@ -17,16 +17,22 @@ public enum EpisodeGrouping {
 
     /// Groups entries into days, newest day first; within a day, episodes
     /// newest first; within an episode, entries oldest first.
+    ///
+    /// `hasOlder` says the log goes on before the oldest entry here. The oldest
+    /// run may then be cut short, so its episodes are marked partial.
     public static func days(
         from entries: [LedgerEntry],
         config: EpisodeConfig = .default,
         calendar: Calendar = .current,
-        now: Date = Date()
+        now: Date = Date(),
+        hasOlder: Bool = false
     ) -> [LedgerDay] {
         let byDay = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.capturedAt) }
+        let oldestDay = byDay.keys.min()
         return byDay.keys.sorted(by: >).map { day in
             let dayEntries = byDay[day] ?? []
-            let eps = episodes(from: dayEntries, config: config, calendar: calendar)
+            var eps = episodes(from: dayEntries, config: config, calendar: calendar)
+            if hasOlder, day == oldestDay { markPartial(&eps, config: config, calendar: calendar) }
             return LedgerDay(
                 date: day,
                 heading: LedgerText.heading(for: day, calendar: calendar, now: now),
@@ -64,9 +70,21 @@ public enum EpisodeGrouping {
         return runs.map { episode(from: $0, calendar: calendar) }
     }
 
-    private static func episode(from entries: [LedgerEntry], calendar: Calendar) -> Episode {
+    private static func episode(from entries: [LedgerEntry], calendar: Calendar, isPartial: Bool = false) -> Episode {
         let apps = distinctApps(entries)
-        return Episode(entries: entries, apps: apps, header: header(for: entries, apps: apps, calendar: calendar))
+        return Episode(
+            entries: entries, apps: apps,
+            header: header(for: entries, apps: apps, calendar: calendar, isPartial: isPartial), isPartial: isPartial)
+    }
+
+    /// Marks the oldest episode, and those joined to it without a silence:
+    /// `maxSpan` cuts are counted from the run's start, so older entries can
+    /// move them.
+    private static func markPartial(_ episodes: inout [Episode], config: EpisodeConfig, calendar: Calendar) {
+        for i in episodes.indices {
+            if i > 0, episodes[i].start.timeIntervalSince(episodes[i - 1].end) > config.gap { return }
+            episodes[i] = episode(from: episodes[i].entries, calendar: calendar, isPartial: true)
+        }
     }
 
     /// Distinct app names in order of first appearance; unknown apps dropped.
@@ -82,12 +100,13 @@ public enum EpisodeGrouping {
     /// The never-generated episode header (§2):
     /// `14:01–14:19 · Safari, Xcode, Terminal · 7 seen`. You recognise an
     /// episode by its apps and its hour.
-    static func header(for entries: [LedgerEntry], apps: [String], calendar: Calendar) -> String {
+    /// A partial one leaves its start open: `…–14:19 · Safari · 3+ seen`.
+    static func header(for entries: [LedgerEntry], apps: [String], calendar: Calendar, isPartial: Bool = false) -> String {
         guard let first = entries.first, let last = entries.last else { return "" }
         let start = LedgerText.hm(first.capturedAt, calendar: calendar)
         let end = LedgerText.hm(last.capturedAt, calendar: calendar)
-        let span = entries.count == 1 ? start : "\(start)–\(end)"
-        let count = "\(entries.count) seen"
+        let span = isPartial ? "…–\(end)" : entries.count == 1 ? start : "\(start)–\(end)"
+        let count = "\(entries.count)\(isPartial ? "+" : "") seen"
         return apps.isEmpty ? "\(span) · \(count)" : "\(span) · \(apps.joined(separator: ", ")) · \(count)"
     }
 }

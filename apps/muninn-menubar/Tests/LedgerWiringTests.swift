@@ -2,29 +2,20 @@ import Testing
 import Foundation
 import AppKit
 import MuninnLedger
-import MuninnLedgerStore
 @testable import muninn_menubar
 
-// The Ledger is wired into the menu bar app in-process: the menu item opens a
-// window whose model reads the app's own store read-only (`AppLedgerSource`).
-//
-// These run headlessly (no window). In a test/dev build `MuninnPaths` points at
-// the isolated dev store, which doesn't exist here, so `AppLedgerSource` reads
-// no entries — and, importantly, does **not** substitute synthetic data. The
-// real-store query path is validated separately in `MuninnLedgerStoreTests`.
+// The Ledger is wired into the menu bar app in-process and reads history only
+// through the helper. These run headlessly and touch no data directory: the
+// socket path below leads nowhere. scripts/e2e-ledger.sh uses a real helper.
 
 @MainActor
 @Suite struct LedgerWiringTests {
 
-    @Test func appSourceReturnsNoEntriesWhenNoStoreIsPresentNeverSynthetic() async throws {
-        let entries = try await AppLedgerSource().load()
-        #expect(entries.isEmpty)   // honest empty, not a fake session
-    }
-
-    @Test func aMissingStoreRendersAnExplicitEmptyState() async {
-        let model = LedgerModel(source: AppLedgerSource())
+    @Test func withoutAHelperTheLedgerSaysSoAndShowsNothing() async {
+        let client = DaemonClient(socketPath: "/tmp/muninn-no-such-helper-\(UUID().uuidString.prefix(8)).sock")
+        let model = LedgerModel(source: HelperLedgerSource(client: client))
         await model.load()
-        #expect(model.loadState == .empty)
+        #expect(model.loadState == .unavailable)   // not "empty", and never synthetic
         #expect(model.days.isEmpty)
     }
 

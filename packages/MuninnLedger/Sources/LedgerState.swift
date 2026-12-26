@@ -11,6 +11,8 @@ public enum LedgerLoadState: Sendable, Equatable {
     case loaded
     /// The store opened but holds nothing yet.
     case empty
+    /// The helper isn't answering, so there's nothing to read yet.
+    case unavailable
     /// The read threw; the message is shown as-is.
     case failed(String)
 }

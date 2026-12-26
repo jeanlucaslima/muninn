@@ -5,9 +5,8 @@ import MuninnStore
 import MuninnLedger
 @testable import MuninnLedgerStore
 
-// The store-backed sources: a real read-only store maps to ledger entries
-// through the bounded-query read, the live data directories are refused, and no
-// path ever falls back to synthetic data. Each test uses its own temp store.
+// The debug tool's source: a copy of a store is read read-only, and the live
+// data directories are refused. Each test uses its own temp store.
 
 private final class TempStore {
     let directory: URL
@@ -33,10 +32,15 @@ private final class TempStore {
             representations: [RepresentationInput(uti: "public.utf8-plain-text", role: .primary, payload: .text("hello"))]))
 
         let source = try StoreLedgerSource(path: tmp.path)
-        let entries = try await source.load()
+        let entries = try await source.page(before: nil, limit: 50).entries
         #expect(entries.count == 1)
         #expect(entries.first?.text == "hello")
         #expect(entries.first?.app == "Xcode")
+        let id = try #require(entries.first?.itemID)
+        #expect(try await source.fullText(itemID: id) == "hello")
+
+        _ = try await store.setProtected(id, true)
+        await #expect(throws: LedgerSourceError.itemGone) { try await source.fullText(itemID: id) }
     }
 
     @Test func refusesTheLiveDataDirectory() {
@@ -51,44 +55,7 @@ private final class TempStore {
         let tmp = try TempStore()
         _ = try StoreWriter(path: tmp.path)
         let source = try StoreLedgerSource(path: tmp.path)
-        let entries = try await source.load()
+        let entries = try await source.page(before: nil, limit: 50).entries
         #expect(entries.isEmpty)   // explicit empty; the model renders an empty state
-    }
-}
-
-@Suite struct LedgerEntryMappingTests {
-
-    @Test func fileRowDerivesItsNameFromTheURL() {
-        let row = LedgerEventRow(
-            eventID: 1, itemID: 1, capturedAt: Date(), appName: "Finder", kind: .file,
-            text: nil, url: "file:///Users/x/invoice-2026.pdf", byteSize: 1024, isPinned: false, seenCount: 1)
-        let entry = ledgerEntry(from: row)
-        #expect(entry.fileName == "invoice-2026.pdf")
-        #expect(entry.kind == .file)
-    }
-
-    @Test func textRowCarriesTextAndSeenCount() {
-        let row = LedgerEventRow(
-            eventID: 2, itemID: 2, capturedAt: Date(), appName: "Notes", kind: .text,
-            text: "note body", url: nil, byteSize: nil, isPinned: true, seenCount: 4)
-        let entry = ledgerEntry(from: row)
-        #expect(entry.text == "note body")
-        #expect(entry.fileName == nil)
-        #expect(entry.isPinned)
-        #expect(entry.seenCount == 4)
-    }
-}
-
-@Suite struct UserDefaultsGapStoreTests {
-
-    @Test func roundTripsThroughUserDefaults() {
-        let suite = "ledger-gap-test-\(UUID().uuidString)"
-        let defaults = UserDefaults(suiteName: suite)!
-        defer { defaults.removePersistentDomain(forName: suite) }
-        let store = UserDefaultsGapStore(suiteName: suite)
-
-        #expect(store.loadGap() == nil)         // nothing saved yet
-        store.saveGap(TimeInterval(14 * 60))
-        #expect(store.loadGap() == TimeInterval(14 * 60))
     }
 }

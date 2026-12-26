@@ -27,8 +27,8 @@ public final class LedgerModel {
     public var readerOpen: Bool = true
     public private(set) var config: EpisodeConfig
 
-    /// Where the one load stands; the window renders each case (loading / empty /
-    /// failed / loaded) rather than ever synthesising a fake session.
+    /// Where the first load stands; the window renders each case rather than
+    /// ever synthesising a fake session.
     public private(set) var loadState: LedgerLoadState = .loading
     /// The live recording state for the eye; `.unknown` until the first poll.
     public private(set) var recording: RecordingState = .unknown
@@ -41,7 +41,19 @@ public final class LedgerModel {
     private let calendar: Calendar
     private let gapStore: GapStore?
     private let statusProvider: (any RecordingStatusProviding)?
+    /// Newest first, with no gaps: everything from the newest sighting to the last one here.
     private var entries: [LedgerEntry] = []
+    /// True while the log goes on before the oldest loaded entry.
+    public private(set) var hasOlder = false
+    /// Why the last `loadOlder` failed; nil once one works.
+    public private(set) var olderError: String?
+    private var isLoadingOlder = false
+    /// The selected clip with its whole text, once read.
+    private var fullEntry: LedgerEntry?
+    /// Why the selected clip's whole text couldn't be read.
+    public private(set) var readingError: String?
+    /// The last queued read of the source; each waits for the one before.
+    private var lastRead: Task<Void, Never>?
 
     public init(
         source: LedgerSource,
@@ -65,18 +77,79 @@ public final class LedgerModel {
         self.config = config
     }
 
+    public var loadedCount: Int { entries.count }
+
     public func load() async {
-        loadState = .loading
+        await inTurn { [self] in
+            loadState = .loading
+            do {
+                let page = try await source.page(before: nil, limit: MuninnLimits.timelinePageEvents)
+                entries = page.entries
+                hasOlder = page.hasMore
+                regroup()
+                if selection == nil { selection = displayOrder.first }
+                loadState = entries.isEmpty ? .empty : .loaded
+            } catch {
+                entries = []
+                hasOlder = false
+                regroup()
+                loadState = error as? LedgerSourceError == .helperUnavailable ? .unavailable : .failed(Self.message(for: error))
+            }
+        }
+    }
+
+    /// Adds the next page of older sightings, when the timeline's end is in sight.
+    public func loadOlder() async {
+        guard hasOlder, !isLoadingOlder else { return }
+        isLoadingOlder = true
+        await inTurn { [self] in
+            defer { isLoadingOlder = false }
+            guard hasOlder, let oldest = entries.last else { return }
+            do {
+                let page = try await source.page(before: oldest.cursor, limit: MuninnLimits.timelinePageEvents)
+                entries += page.entries
+                hasOlder = page.hasMore
+                olderError = nil
+                regroup()
+            } catch {
+                olderError = Self.message(for: error)
+            }
+        }
+    }
+
+    /// Runs reads one at a time, so none merges into a timeline that changed under it.
+    private func inTurn(_ read: @escaping @MainActor () async -> Void) async {
+        let previous = lastRead
+        let task = Task {
+            await previous?.value
+            await read()
+        }
+        lastRead = task
+        await task.value
+    }
+
+    // MARK: - Reader
+
+    /// What the reader shows: the selected clip with its whole text, or nil
+    /// while that is still being read. If reading failed it's the cut text,
+    /// and `readingError` says so.
+    public var readerEntry: LedgerEntry? {
+        guard let entry = selectedEntry else { return nil }
+        if entry.hasFullText || readingError != nil { return entry }
+        return fullEntry?.itemID == entry.itemID ? entry.with(text: fullEntry?.text) : nil
+    }
+
+    /// Reads the selected clip's whole text if the timeline only has its start.
+    public func readSelection() async {
+        readingError = nil
+        guard let entry = selectedEntry, !entry.hasFullText, fullEntry?.itemID != entry.itemID else { return }
         do {
-            let loaded = try await source.load()
-            entries = loaded
-            regroup()
-            if selection == nil { selection = displayOrder.first }
-            loadState = loaded.isEmpty ? .empty : .loaded
+            let text = try await source.fullText(itemID: entry.itemID)
+            guard selectedEntry?.itemID == entry.itemID else { return }
+            fullEntry = entry.with(text: text)
         } catch {
-            entries = []
-            regroup()
-            loadState = .failed(Self.message(for: error))
+            guard selectedEntry?.itemID == entry.itemID, !Task.isCancelled else { return }
+            readingError = Self.message(for: error)
         }
     }
 
@@ -88,7 +161,7 @@ public final class LedgerModel {
     }
 
     private func regroup() {
-        days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar)
+        days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar, hasOlder: hasOlder)
     }
 
     // MARK: - Recording status

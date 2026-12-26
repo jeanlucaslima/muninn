@@ -23,6 +23,11 @@ struct TimelineView: View {
                         DayHeadingView(text: day.heading)
                     }
                 }
+                if model.hasOlder {
+                    OlderEntriesRow(model: model)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
@@ -33,6 +38,30 @@ struct TimelineView: View {
             }
         }
         .background(Ledger.ink)
+    }
+}
+
+/// The last row while older entries exist. Coming into view loads them, and
+/// again after each page for as long as it stays in view.
+private struct OlderEntriesRow: View {
+    let model: LedgerModel
+
+    var body: some View {
+        Group {
+            if let error = model.olderError {
+                HStack(spacing: 10) {
+                    Text("Older entries couldn't be loaded. \(error)")
+                    Button("Try Again") { Task { await model.loadOlder() } }
+                }
+            } else {
+                Text("Loading older entries…")
+            }
+        }
+        .font(.system(size: 11.5))
+        .foregroundStyle(Ledger.boneDim)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .task(id: model.loadedCount) { await model.loadOlder() }
     }
 }
 

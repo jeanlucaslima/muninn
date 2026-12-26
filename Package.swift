@@ -57,8 +57,8 @@ let package = Package(
             dependencies: ["MuninnCore"],
             path: "packages/MuninnLedger/Sources"
         ),
-        // Store-backed Ledger sources + gap persistence: the non-pure layer that
-        // joins the pure MuninnLedger models to a real read-only store.
+        // Reads a copy of a database for the debug muninn-ledger. Muninn.app must
+        // never depend on it: only the helper opens the store (scripts/check.sh).
         .target(
             name: "MuninnLedgerStore",
             dependencies: ["MuninnCore", "MuninnStore", "MuninnLedger"],
@@ -79,7 +79,7 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-menubar",
-            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger", "MuninnStore", "MuninnLedgerStore"],
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger"],
             path: "apps/muninn-menubar/Sources"
         ),
         .executableTarget(
@@ -90,7 +90,7 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-ledger",
-            dependencies: ["MuninnCore", "MuninnLedger", "MuninnStore", "MuninnLedgerStore"],
+            dependencies: ["MuninnCore", "MuninnLedger", "MuninnLedgerStore"],
             path: "apps/muninn-ledger/Sources"
         ),
 
@@ -137,7 +137,7 @@ let package = Package(
         ),
         .testTarget(
             name: "MuninnMenubarTests",
-            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger", "MuninnLedgerStore"],
+            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger"],
             path: "apps/muninn-menubar/Tests"
         ),
         .testTarget(

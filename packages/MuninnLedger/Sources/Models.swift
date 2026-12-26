@@ -10,8 +10,7 @@ import MuninnCore
 // can be unit-tested and lifted into production unchanged.
 
 /// One sighting: a single `capture_events` row with just enough of its item to
-/// render a timeline row and a reader pane. In production each field maps to a
-/// column; here the synthetic source fills them directly.
+/// render a timeline row. The reader asks its source for the full text.
 public struct LedgerEntry: Identifiable, Sendable, Equatable {
     /// The capture event id — unique per sighting, so a clip seen three times
     /// is three entries (§2, "the same snippet in three scenes is three memories").
@@ -22,8 +21,8 @@ public struct LedgerEntry: Identifiable, Sendable, Equatable {
     /// `capture_events.source_app_name`; nil when unknown.
     public let app: String?
     public let kind: ItemKind
-    /// Full plain text for text/code/html clips (the reader shows all of it);
-    /// nil for images, PDFs and bare file references.
+    /// Plain text for text/code/html clips; nil for images, PDFs and file
+    /// references. In the timeline it's cut to `MuninnLimits.previewCharacters`.
     public let text: String?
     /// A link's URL, when the clip is a link.
     public let url: String?
@@ -53,10 +52,22 @@ public struct LedgerEntry: Identifiable, Sendable, Equatable {
         self.seenCount = seenCount
     }
 
+    /// Where this sighting sits in the capture log.
+    public var cursor: TimelineCursor { TimelineCursor(capturedAt: capturedAt, eventID: id) }
+
+    /// False when `text` may have been cut. SQLite cuts by code point, so
+    /// count those, not Swift characters.
+    var hasFullText: Bool { (text?.unicodeScalars.count ?? 0) < MuninnLimits.previewCharacters }
+
+    func with(text: String?) -> LedgerEntry {
+        LedgerEntry(id: id, itemID: itemID, capturedAt: capturedAt, app: app, kind: kind, text: text, url: url,
+                    fileName: fileName, byteSize: byteSize, isPinned: isPinned, seenCount: seenCount)
+    }
+
     /// A one-line, whitespace-collapsed preview for a timeline row.
     public var preview: String {
-        if let url { return LedgerText.collapse(url) }
         if let fileName { return fileName }
+        if let url { return LedgerText.collapse(url) }
         if let text {
             let p = LedgerText.collapse(text)
             return p.isEmpty ? Self.placeholder(kind) : p
@@ -105,13 +116,16 @@ public struct Episode: Identifiable, Sendable, Equatable {
     public let apps: [String]
     /// The never-generated header, e.g. `14:01–14:19 · Safari, Xcode · 7 seen`.
     public let header: String
+    /// True while older sightings that could belong here haven't been loaded.
+    public let isPartial: Bool
 
     public var id: Int64 { entries.first?.id ?? 0 }
     public var start: Date { entries.first?.capturedAt ?? .distantPast }
     public var end: Date { entries.last?.capturedAt ?? .distantPast }
-    public var isStray: Bool { entries.count == 1 }
+    public var isStray: Bool { entries.count == 1 && !isPartial }
 
-    public init(entries: [LedgerEntry], apps: [String], header: String) {
+    public init(entries: [LedgerEntry], apps: [String], header: String, isPartial: Bool = false) {
+        self.isPartial = isPartial
         self.entries = entries
         self.apps = apps
         self.header = header
@@ -181,6 +195,17 @@ public enum ReaderKind: Sendable, Equatable {
 }
 
 public extension LedgerEntry {
+    /// A timeline event as the helper (or a store copy) reports it. For a file
+    /// reference the item's preview is the file name, as in the panel.
+    init(_ event: TimelineEvent) {
+        let item = event.item
+        let isFile = item.kind == .file
+        self.init(
+            id: event.id, itemID: item.id, capturedAt: event.capturedAt, app: event.sourceAppName, kind: item.kind,
+            text: isFile ? nil : item.preview, fileName: isFile ? item.preview : nil,
+            byteSize: item.byteSize, isPinned: item.isPinned, seenCount: item.captureCount)
+    }
+
     /// The reader's header title, or **nil when it would merely repeat the body**
     /// — so a short text or code clip is never printed as both title and body
     /// (the reader shows the full text underneath). Links, files and media keep a

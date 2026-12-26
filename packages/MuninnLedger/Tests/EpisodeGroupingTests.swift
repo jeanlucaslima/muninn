@@ -129,6 +129,35 @@ private func episodes(_ entries: [LedgerEntry], gap: TimeInterval = 600, maxSpan
         #expect(days.allSatisfy { $0.episodes.count == 1 && $0.episodes[0].isStray })
     }
 
+    // While older sightings exist, the oldest run may be cut: say so.
+    @Test func theOldestRunIsPartialWhileOlderEntriesExist() {
+        let entries = [
+            entry(date(2026, 12, 24, 9, 0)), entry(date(2026, 12, 24, 9, 5)),
+            entry(date(2026, 12, 24, 14, 0)), entry(date(2026, 12, 24, 14, 5)),
+        ]
+        let now = date(2026, 12, 24, 23, 0)
+        let cut = EpisodeGrouping.days(from: entries, calendar: utc, now: now, hasOlder: true)[0].episodes
+        #expect(cut.map(\.isPartial) == [false, true])
+        #expect(cut[1].header == "…–09:05 · App · 2+ seen")
+        let whole = EpisodeGrouping.days(from: entries, calendar: utc, now: now)[0].episodes
+        #expect(whole.map(\.isPartial) == [false, false])
+    }
+
+    @Test func aCutLoneEntryIsNotCalledAStray() {
+        let day = EpisodeGrouping.days(from: [entry(date(2026, 12, 24, 9, 0))], calendar: utc,
+                                       now: date(2026, 12, 24, 23, 0), hasOlder: true)[0]
+        #expect(!day.episodes[0].isStray)
+    }
+
+    // maxSpan cuts count from the run's start, so every piece of the run may move.
+    @Test func everyPieceOfACutRunIsPartial() {
+        let base = date(2026, 12, 24, 13, 0)
+        let run = (0...25).map { entry(base.addingTimeInterval(Double($0) * 480)) }
+        let later = entry(date(2026, 12, 24, 20, 0))
+        let eps = EpisodeGrouping.days(from: run + [later], calendar: utc, now: later.capturedAt, hasOlder: true)[0].episodes
+        #expect(eps.map(\.isPartial) == [false, true, true])
+    }
+
     @Test func todayAndYesterdayGetDiaryHeadings() {
         let now = date(2026, 12, 24, 12, 0)
         let days = EpisodeGrouping.days(from: [
@@ -144,11 +173,6 @@ private func episodes(_ entries: [LedgerEntry], gap: TimeInterval = 600, maxSpan
 
 // Navigation over the derived order (↑↓ by entry, ⌥↑↓ by episode).
 
-private struct FixedSource: LedgerSource {
-    let entries: [LedgerEntry]
-    func load() async throws -> [LedgerEntry] { entries }
-}
-
 @MainActor
 @Suite struct LedgerNavigationTests {
 
@@ -161,7 +185,7 @@ private struct FixedSource: LedgerSource {
             entry(date(2026, 12, 24, 9, 4), app: "B"),
             entry(date(2026, 12, 23, 11, 0), app: "C"),   // yesterday, stray
         ]
-        let model = LedgerModel(source: FixedSource(entries: entries), calendar: utc)
+        let model = LedgerModel(source: FakeSource(entries), calendar: utc)
         await model.load()
         return model
     }
@@ -212,7 +236,7 @@ private struct FixedSource: LedgerSource {
             entry(date(2026, 12, 24, 10, 52), app: "Slack"),
             entry(date(2026, 12, 24, 11, 3), app: "Safari"),
         ]
-        let model = LedgerModel(source: FixedSource(entries: entries), calendar: utc)
+        let model = LedgerModel(source: FakeSource(entries), calendar: utc)
         await model.load()
         #expect(model.episodeAnchors.count == 2)   // two strays at 10 min
         model.adjustGap(byMinutes: 2)              // 12 min

@@ -5,13 +5,21 @@ import MuninnCore
 /// and PDFs show kind/size/app/time only — decoding is gated (§7), so this
 /// slice never decodes.
 struct ReaderPaneView: View {
+    let selected: LedgerEntry?
+    /// The selected clip with its whole text; nil while that is being read.
     let entry: LedgerEntry?
+    /// Why the whole text couldn't be read; `entry` then holds only its start.
+    let error: String?
 
     var body: some View {
         ZStack {
             Ledger.surface
             if let entry {
                 content(entry)
+            } else if selected != nil {
+                Text("Reading…")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Ledger.boneFaint)
             } else {
                 Text("Select an entry")
                     .font(.system(size: 13))
@@ -25,6 +33,13 @@ struct ReaderPaneView: View {
         return VStack(alignment: .leading, spacing: 0) {
             ReaderHeader(entry: entry, kind: kind)
             Rectangle().fill(Ledger.border).frame(height: 1)
+            if let error {
+                Text("Only the start of this clip is shown. \(error)")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Ledger.ember)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 12)
+            }
             ReaderBody(entry: entry, kind: kind)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }

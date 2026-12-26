@@ -134,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
     }
 
-    /// Opens the Ledger window in this process, reading the app's own store.
+    /// Opens the Ledger window in this process.
     @objc private func openLedger() {
         ledgerWindowController.open()
     }

@@ -1,14 +1,12 @@
 import AppKit
 import SwiftUI
 import MuninnCore
-import MuninnStore
 import MuninnLedger
-import MuninnLedgerStore
 import MuninnUI
 
 /// The Keeper's Ledger, opened in-process from the menu bar app
-/// (docs/designs/keepers-ledger.md). One window over the store that already
-/// exists, read-only.
+/// (docs/designs/keepers-ledger.md). One window over the history the helper
+/// serves, read-only.
 ///
 /// D43 (resolved, Dock-while-open): while a Ledger window is open, Muninn is a
 /// regular Dock app with an app menu; when the last Ledger window closes it
@@ -36,7 +34,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         }
 
         let model = LedgerModel(
-            source: AppLedgerSource(),
+            source: HelperLedgerSource(client: DaemonClient()),
             gapStore: gapStore,
             statusProvider: statusProvider)
         self.model = model
