@@ -64,6 +64,11 @@ let package = Package(
             dependencies: ["MuninnCore", "MuninnStore", "MuninnLedger"],
             path: "packages/MuninnLedgerStore/Sources"
         ),
+        // The plan board's model and page (docs/plan/README.md). Foundation only.
+        .target(
+            name: "MuninnBoard",
+            path: "packages/MuninnBoard/Sources"
+        ),
 
         // Executables
         .executableTarget(
@@ -139,6 +144,11 @@ let package = Package(
             name: "MuninnMenubarTests",
             dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger"],
             path: "apps/muninn-menubar/Tests"
+        ),
+        .testTarget(
+            name: "MuninnBoardTests",
+            dependencies: ["MuninnBoard"],
+            path: "packages/MuninnBoard/Tests"
         ),
         .testTarget(
             name: "MuninnCLITests",
