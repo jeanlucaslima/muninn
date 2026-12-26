@@ -4,3 +4,6 @@
 xcuserdata/
 DerivedData/
 .DS_Store
+
+# Full-res banner archive (kept out of the repo; display copy is docs/assets/banner.png)
+docs/assets/banner-4k.png
