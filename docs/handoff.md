@@ -1,6 +1,6 @@
 # Handoff: where v2 stands and how to continue
 
-Last updated: 2026-12-24. All work happens on `main`; `v2/design` was merged into it and deleted. There are no releases yet.
+Last updated: 2026-12-26. The Ledger rework is on the branch `ledger-through-helper`, not yet merged; everything else is on `main` (`v2/design` was merged into it and deleted). There are no releases yet.
 
 Read this first when you resume. It records state and next steps, not design: the design is `docs/designs/muninn-v2.md`, and the decisions are in `docs/decisions.md`.
 
