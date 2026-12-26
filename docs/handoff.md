@@ -24,7 +24,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 
 ## Open
 
-1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login.
+1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login. It must also start without opening the Ledger window.
 2. **Daily use.** The 2026-12-24 build is installed in `~/Applications` but hasn't been opened: starting it on real data is the maintainer's step. There is history from a run on 2026-11-21 (60 items); on a temporary copy, this build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
 3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
 4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
@@ -40,29 +40,36 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 - Not a signed or notarized app; no `SMAppService.agent` (gate C).
 - The menu bar keeper shows recording, paused and attention (helper failed or not answering), and "no clipboard access" when macOS reports *Always Deny*. There's no pasteboard-privacy onboarding yet (§4.16, PROOF-001). Its art is drawn in code until the hand-drawn marks exist (docs/brand.md).
 
-## The Keeper's Ledger prototype
+## The Keeper's Ledger (under development)
 
-A runnable vertical slice of `docs/designs/keepers-ledger.md` lives in
-`apps/muninn-ledger/` (notes and findings in `apps/muninn-ledger/NOTES.md`). It
-is a debug-only, never-bundled window that renders history as a day-grouped,
-episode-ruled timeline with a reader pane, on synthetic data by default. The
-episode boundary is a pure, unit-tested library (`packages/MuninnLedger/`), built
-to graduate into production unchanged.
+Muninn is moving from a menu bar utility to a window application, and isn't there
+yet (D42, D43). The design is `docs/designs/keepers-ledger.md`; notes and findings
+are in `apps/muninn-ledger/NOTES.md`.
 
-- **In Muninn:** right-click the menu bar icon → "Open the Ledger…", or **⌘⌥L**.
-  It opens in-process and reads the app's own store read-only (`AppLedgerSource`);
-  the release app shows real history, a dev build the dev/synthetic store.
-- `swift run muninn-ledger` — standalone, synthetic data.
-- `scripts/ledger.sh` — the real history on a read-only copy (AGENTS.md rule 1).
+- **Open it:** launch Muninn, right-click the menu bar icon → "Open the Ledger…",
+  or press **⌘⌥L**. Launch at Login starts in the menu bar only.
+- **It reads through the helper** (D44; evidence `docs/evidence/D44/2026-12-26/`).
+- **Without the app:** `swift run muninn-ledger` shows synthetic data, and
+  `scripts/ledger.sh` a read-only copy of the real history.
 
-**D43 is accepted (2026-12-26, maintainer-directed; proof
-`docs/evidence/D43/2026-12-26/`):** Dock-while-open — Muninn becomes a regular
-Dock app while a Ledger window is open and returns to the menu bar when it
-closes; ⌘Q closes the book, ⌥⌘Q quits Muninn; closing never stops recording. The
-menu bar app now links `MuninnStore` + `MuninnLedger`. Still open: a Goldfish
-review and formal adoption as a second interface (D42), the ⌘↩ panel bridge, and
-a "Keep in Dock" setting. Episode-gap finding: 10 min is a sound default but sits
-on the edge of a common human pause; tune on real history (§9).
+**Not verified yet, needs someone at the screen:**
+
+- [ ] A manual launch opens the window, with a Dock icon and Muninn in ⌘Tab.
+- [ ] Closing it (red button, ⌘W, ⌘Q) removes the Dock icon; the raven stays and
+      recording goes on. Opening Muninn again brings the window back.
+- [ ] ⌘Q never quits: not in the window, its Settings sheet or the panel, nor with
+      nothing open. ⌥⌘Q and the menu bar icon's Quit do.
+- [ ] The menu bar icon's menu shows ⌥⌘Q next to Quit, and the panel's footer says
+      ⌥⌘Q quit.
+- [ ] With the window scrolled down, a new copy doesn't move the text. At the top,
+      the new copy shows within about 2 s.
+- [ ] Scrolling to the end loads older entries smoothly (needs more than 200 copies).
+- [ ] Settings, Reload, Copy and Select All work from the menu bar's menus.
+- [ ] After a real logout and login with Launch at Login on: the raven is there, and
+      no window or Dock icon.
+
+Next for the Ledger: the Goldfish review (D42), the ⌘↩ bridge from the panel, and
+tuning the episode gap on real history (10 min sits on the edge of a common pause).
 
 ## Suggested next steps
 
@@ -79,7 +86,8 @@ scripts/check.sh                          # build + test with import rules; must
 scripts/build-app.sh                      # release Muninn.app → ~/Applications (refuses if running)
 scripts/build-app.sh /tmp/x/apps          # build somewhere else
 scripts/e2e-panel.sh                      # drive the real panel window on a temporary home (shows it for a few seconds)
-scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (26 checks)
+scripts/e2e-ledger.sh                     # a real copy through a real helper to the Ledger, on a temporary home (no window)
+scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (28 checks; pass a /tmp path, not /private/tmp)
 open ~/Applications/Muninn.app            # start using it
 ```
 

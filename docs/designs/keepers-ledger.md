@@ -1,6 +1,8 @@
 # The Keeper's Ledger — Design
 
-Status: **Proposed** · Started 2026-12-25 · Not yet reviewed (needs a Goldfish review and the maintainer's acceptance; nothing here is built yet)
+Status: **Under development** (maintainer-directed 2026-12-26) · Started 2026-12-25 · Not yet reviewed: a Goldfish review is still required before adoption (D42)
+
+Muninn is moving from a menu bar utility to a full window application, and isn't there yet. **Built:** the day and episode timeline (§2), the reader for text, code and file references (§4), the episode gap setting, and the window's launch and quit behavior (§8). **Everything else here is a plan.**
 
 A windowed companion to the menu bar panel. This document is **what a windowed Muninn would be and why**. It works with:
 
@@ -8,9 +10,9 @@ A windowed companion to the menu bar panel. This document is **what a windowed M
 |---|---|
 | `docs/designs/muninn-v2.md` | the system: architecture, invariants, interfaces, gates |
 | `docs/brand.md` | the ravens and the palette this window uses |
-| `docs/decisions.md` | D42 (this interface) and D43 (Dock / activation policy) |
+| `docs/decisions.md` | D42 (this interface), D43 (Dock / activation policy) and D44 (reads through the helper) |
 
-This is a **product and UI** direction, not new platform work. It adds a second reader over the store that already exists; it does not change capture, the helper, or the security model. Where it would touch those (the Dock, image decoding), it stops at a decision and a proof.
+This is a **product and UI** direction, not new platform work. It adds a second reader over the history that already exists. It does not change capture or the security model: like the panel, it sees data only through the helper (§3.1). Where it would touch those (the Dock, image decoding), it stops at a decision and a proof.
 
 ---
 
@@ -49,7 +51,7 @@ The central idea. You rarely remember the clip; you remember what you were doing
 | `episodeMaxSpan` | 3 h | A hard cut, so an all-day trickle isn't one episode. |
 | stray | 1 event | A lone copy is not an episode; it renders as a plain row with no frame. |
 
-Because episodes are derived, changing `episodeGap` in Settings re-rules the whole book instantly and loses nothing. **This is built:** a Settings pane (⌘,) carries a labelled gap control (1–30 min) that persists across launches and re-rules the live timeline; the slice injects persistence through a small `GapStore` protocol (`UserDefaultsGapStore` in the app layer), so `MuninnLedger` stays pure. **App-focus signals stay out of v1**: `capture_events` records the app copied *from* (`source_app_name`), and the time gap alone is honest and explainable. The default must be tuned against the maintainer's real history before anything is built on top of it (§9).
+Because episodes are derived, changing `episodeGap` in Settings re-rules the whole book instantly and loses nothing. **This is built:** a Settings pane (⌘,) carries a labelled gap control (1–30 min) that persists across launches and re-rules the live timeline; the hosts inject persistence through a small `GapStore` protocol (`UserDefaultsGapStore`). **App-focus signals stay out of v1**: `capture_events` records the app copied *from* (`source_app_name`), and the time gap alone is honest and explainable. The default must be tuned against the maintainer's real history before anything is built on top of it (§9).
 
 **Display.** Inside a day, an episode is a ruled block: a hairline rule down the left, a one-line derived header, then its rows. The header is never generated:
 
@@ -80,6 +82,16 @@ One finding shapes the whole design: **the store is already an append-only log.*
 **Why capture is never blocked.** Organizing writes go to their own tables (or a single flag), never to `capture_events`. The Ledger is a reader. If the window crashes or a tag write fails, the helper keeps appending.
 
 **The one honest exception: Forget.** Forgetting truly erases the content and its events — it is not a tombstone that keeps the text (`ON DELETE CASCADE` already does this). "Append-only" describes *capture*, not a promise that nothing can be removed; the immutable-log framing must never weaken deletion. Stated here because D42 leans on the framing.
+
+### 3.1 Reading (D44)
+
+The window reads through the helper and never opens the database.
+
+- **`timeline`** returns one page of capture events, newest first, each with its item's preview. The next page starts at the last event's cursor. Paging by event means no sighting is skipped.
+- **`get`** returns the full text when a clip is selected and its preview was cut.
+- **Older entries** load as the end of the timeline comes into view. While older ones exist, an episode they could still extend is marked partial: `…–14:19 · Safari · 3+ seen`.
+- **New captures** appear within about 2 s while the window is open. ⌘R, and coming back to the window, re-read everything loaded. A refresh keeps the scroll position and the selection, or moves the selection to its nearest neighbour if the clip is gone.
+- **No helper** is its own state, not an empty ledger: the window waits and fills in when the helper answers. If the helper goes away later, the page stays and says it may be out of date.
 
 ---
 
@@ -238,9 +250,14 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 ## 8. Dock and activation policy
 
-**Muninn is a window application** (D43, accepted and revised 2026-12-26, maintainer-directed; proof `docs/evidence/D43/2026-12-26/`). Launching it **opens the Ledger window** as a regular Dock app; closing the window drops to **menu-bar mode** (`.accessory`, no Dock tile) with the keeper still running; the **menu-bar raven is always present** in both modes; relaunching (Spotlight/Dock) reopens the window (`applicationShouldHandleReopen`). It is never a windowless background daemon, and never a window with no menu-bar presence.
+**Under development** (D43, maintainer-directed 2026-12-26).
 
-**⌘Q closes the book, never quits — app-wide.** ⌘Q closes the Ledger window, or the panel, or is a no-op when nothing is open; it is handled in the window's own responder (`LedgerWindow.performKeyEquivalent` → the pure `LedgerCommand.forKey` map), in the panel's shortcut map, and in a main menu that stays set even in menu-bar mode — so it can never reach `terminate` by way of menu, panel or activation timing. **⌥⌘Q and the menu bar menu quit Muninn.** Closing never stops recording. A "Keep in Dock" setting is deferred. The executed proof confirmed the policy transitions on macOS 27.2.1; the mappings are covered by `LedgerCommandTests`, `PanelShortcutTests` and `LedgerWiringTests`.
+- **A manual launch opens the Ledger window**, and Muninn is a regular Dock app while it's open. **Launch at Login starts in the menu bar only.**
+- Closing the window drops to **menu-bar mode** (`.accessory`, no Dock tile) with the keeper still running. Relaunching reopens it. The menu bar raven is always present.
+- **⌘Q never quits.** It closes the Ledger window or the panel, or does nothing when neither is open. **⌥⌘Q and the menu bar menu quit Muninn.** Closing never stops recording.
+- A "Keep in Dock" setting is deferred.
+
+The proof in `docs/evidence/D43/2026-12-26/` covers an earlier model (in the Dock only while a window is open, never opened by launching) and the activation-policy calls. The shortcut mappings and login detection have unit tests; the on-screen behavior still needs the checks in `docs/handoff.md`.
 
 ---
 
@@ -248,9 +265,9 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 **Get the episode boundary right.** If episodes match how a session of work actually felt, the strip, the margin, search expansion and *since you last looked* all work. If they are wrong — ten fragments for one task, or a whole afternoon in one block — every feature on top looks arbitrary. **Tune `episodeGap` against real history before building anything on it.**
 
-**Settings exposes `episodeGap` (resolved).** It is a labelled, persisted control in the Settings pane (⌘,), not a fixed constant — the maintainer tunes it against real history and the value sticks. The live `[` / `]` nudge stays as an undocumented accelerator. Persistence is injected via `GapStore` so the pure library owns none of it.
+**Settings exposes `episodeGap` (resolved).** It is a labelled, persisted control in the Settings pane (⌘,), not a fixed constant — the maintainer tunes it against real history and the value sticks. The live `[` / `]` nudge stays as an undocumented accelerator. Persistence is injected via `GapStore`.
 
 Open for the maintainer (→ Goldfish review, then decisions):
 - **D42** — adopt the Ledger as a second interface, and the scope line Kept / Tags / Collections (intersects D1).
-- **D43** — Dock / activation policy and ⌘Q semantics — **accepted** (2026-12-26); ⌘Q now closes the book from the window's own responder (`LedgerWindow.performKeyEquivalent`), so it can never reach `terminate`.
+- **D43** — Dock / activation policy and ⌘Q semantics: under development with D42; what's left is on-screen verification.
 - The *last looked* watermark is the only new stored state in phase 1 — where it lives (a small key-value row vs. app preferences).

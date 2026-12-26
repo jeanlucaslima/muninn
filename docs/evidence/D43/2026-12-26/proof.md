@@ -2,6 +2,12 @@
 
 Date: 2026-12-26 · macOS 27.2.1 (build 26B131) · maintainer-directed acceptance.
 
+> **This proof covers the earlier model**, in which the Dock icon came and went
+> with a Ledger window opened on demand. D43 was revised later the same day: a
+> manual launch opens the window, and Launch at Login stays in the menu bar. That
+> isn't covered here, and none of the on-screen checks below were ticked. The
+> current checklist is in `docs/handoff.md`.
+
 **Decision enacted:** while a Ledger window is open, Muninn is a regular Dock app
 (Dock icon + app menu); when the last Ledger window closes it returns to a
 menu-bar-only accessory. Closing the book never stops the keeper. ⌘Q closes the

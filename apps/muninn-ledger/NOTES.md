@@ -5,13 +5,13 @@ a window that renders clipboard history as a **day-grouped, episode-ruled
 timeline with a reader pane**. Built to *feel* whether the chronological spine
 reads right, and structured so the good parts graduate without a rewrite.
 
-Debug-only, synthetic data, never bundled (not built by `scripts/build-app.sh`).
+Debug-only, synthetic data by default, never bundled (not built by `scripts/build-app.sh`).
 
 ## Run it
 
 ```bash
 swift run muninn-ledger                   # window on synthetic data (10-min gap)
-swift run muninn-ledger --gap 12          # start with a different episode gap
+swift run muninn-ledger --gap 12          # use another episode gap for this run
 swift run muninn-ledger --export out.png  # render the window to PNG and quit
 ```
 
@@ -31,69 +31,35 @@ rendered through `StoreLedgerSource` with no change to the episode math.
 
 ### From Muninn itself
 
-**Right-click the menu bar icon → "Open the Ledger…"**, or press **⌘⌥L**. The
-window opens **in-process**, inside Muninn, and reads the app's own store
-**read-only** (`AppLedgerSource`, `LedgerWindowController`) — so the installed
-release app shows your real history, and a dev build shows the dev store (or
-synthetic when empty).
+Launch Muninn, **right-click the menu bar icon → "Open the Ledger…"**, or press
+**⌘⌥L**. The window opens in Muninn's own process and reads history **through the
+helper** (`HelperLedgerSource`, D44); it never opens the database. For the window,
+Dock and ⌘Q behavior see `docs/designs/keepers-ledger.md` §8.
 
-While the Ledger is open Muninn is a **regular Dock app** (D43, Dock-while-open);
-closing the last Ledger window returns it to a menu-bar-only accessory. **⌘Q
-closes the book**, **⌘W** closes the window, **⌥⌘Q** (and the menu bar menu →
-Quit Muninn) quits Muninn. Closing the book never stops recording. Covered by
-`LedgerWiringTests`; D43 proof in `docs/evidence/D43/2026-12-26/`.
-
-The standalone `muninn-ledger` executable and `scripts/ledger.sh` stay for
-synthetic iteration and for viewing a read-only copy without opening the live
-store.
+This executable and `scripts/ledger.sh` stay for synthetic iteration and for
+viewing a copy of a database.
 
 In the window: **↑↓** move by entry, **⌥↑↓** by episode, **Space** toggles the
 reader, **⌘,** opens Settings, **⌘R** reloads, and **`[` / `]`** nudge the
 episode gap live (an undocumented accelerator; Settings is the real control).
 The reader never decodes images or PDFs — gated (design §7).
 
-## Hardened for daily use (2026-12-26)
+## State (2026-12-26)
 
-The slice was taken from a prototype to something trustworthy to run daily. What
-changed, by the flaw it fixes:
+**Under development** (D42, D43). What works is in `docs/designs/keepers-ledger.md`:
+§2 (episodes and the gap setting), §3.1 (reading, refreshing, older entries), §4
+(reader) and §8 (window and ⌘Q). Three things worth knowing here:
 
-- **Muninn is a window app.** Launching it opens the Ledger window (a regular
-  Dock app); closing it drops to menu-bar mode (raven always present) without
-  stopping the keeper; relaunching reopens the window.
-- **⌘Q closes the book, the keeper lives — app-wide.** ⌘Q and ⌘W close the
-  window; the **panel** closes on ⌘Q too (was: quit); with nothing open ⌘Q is a
-  no-op. Recording keeps running; **⌥⌘Q** (and menu bar → Quit) quits. Enforced
-  in the window's own responder (`LedgerWindow.performKeyEquivalent` → the pure
-  `LedgerCommand.forKey` map), the panel's shortcut map, and a main menu that
-  stays set even in menu-bar mode — so ⌘Q can never reach `terminate`.
-- **Never silently synthesize.** `AppLedgerSource` / `StoreLedgerSource` no longer
-  fall back to synthetic data. A missing or empty store shows an explicit **empty**
-  state; a read error shows an explicit **error** state with the message; the model
-  carries a `LedgerLoadState` the window renders. Standalone uses synthetic only
-  when chosen, and the window labels it **"Synthetic data"**.
-- **The N+1 is gone.** The timeline loads with a **bounded number of queries**
-  (`ItemQueries.ledgerEvents`, five statements per batch of items) instead of
-  `detail` + `history` per item (~2500 for 500 items). Covered by `LedgerReadTests`.
-- **Settings (⌘,).** A real pane with a labelled `episodeGap` control (1–30 min),
-  persisted across launches (`GapStore` protocol in the pure library,
-  `UserDefaultsGapStore` in the app layer) and re-ruling the timeline live.
-- **Honest recording eye.** Wired to the helper's real state (the same one the
-  menu bar resolves, via `MenuBarStatusMonitor.pose`), injected as a
-  `RecordingStatusProviding`. Red only while actually recording; standalone shows
-  "Not recording".
-- **Honest chrome.** The toolbar dropped the duplicated window title and the
-  permanent "[ / ] to tune" note; it keeps the gap readout next to a Settings
-  button. The app menu is standard (About, Settings…, Hide, Close ⌘Q, Quit ⌥⌘Q)
-  with no Cut/Paste into a read-only window.
-- **Reader stops echoing itself.** A short text/code clip is the body alone (no
-  title repeating it); a link's host is the header title, not repeated in the body.
+- **Never silently synthesize.** Loading, waiting for the helper, empty and failed
+  are separate states. Synthetic data is only ever shown under a "Synthetic data"
+  label.
+- **The timeline is a lazy stack, not a `List`.** A `List` keeps its offset when
+  rows arrive above, so the text slides away while you read. `LedgerScrollTests`
+  compares the pixels.
+- **`--gap`** applies to one run and leaves the saved gap alone.
 
-Structure note: the store-backed sources and gap persistence moved into a new
-`MuninnLedgerStore` target (MuninnStore + MuninnLedger), so the read lives in one
-place and `MuninnLedger` stays MuninnCore-only and pure.
-
-Still deferred (unchanged): live auto-refresh (⌘R is manual), `readerOpen`
-persistence per window, and everything in the list below.
+Known gap: capture stores a copied web address as text, so the reader's link view
+only ever shows on synthetic data.
 
 A read-only store path is proven but off by default:
 
@@ -103,45 +69,16 @@ MUNINN_LEDGER_DB=/path/to/a/COPY.db swift run muninn-ledger
 
 It refuses Muninn's own data directory (AGENTS.md rule 1). Point it at a copy.
 
-## How it's structured to graduate
+## Structure
 
-The episode math and view models are a **pure library** (`MuninnLedger`), with
-no I/O and no store coupling. One `LedgerEntry` is one `capture_events` row
-joined to its `content_items` row; `EpisodeGrouping.days(...)` is a pure
-function with 14 unit tests. The executable is a thin window host plus a
-`LedgerSource` (synthetic here; `StoreLedgerSource` shows the production read).
-Production lifts `MuninnLedger` whole and swaps the source.
+- `packages/MuninnLedger`: the episode math, model, views, window and shared menu
+  items. Depends only on `MuninnCore`; history comes in through `LedgerSource`.
+- `apps/muninn-menubar/Sources/HelperLedgerSource.swift`: the app's source.
+- `packages/MuninnLedgerStore`: `StoreLedgerSource`, a copy of a database, for
+  this executable only. `scripts/check.sh` fails if the app depends on it.
 
-- `packages/MuninnLedger/Sources/EpisodeGrouping.swift` — the boundary (pure)
-- `packages/MuninnLedger/Sources/Models.swift` — entry / episode / day models
-- `packages/MuninnLedger/Tests/EpisodeGroupingTests.swift` — the boundary, nailed down
-- `packages/MuninnLedgerStore/Sources/LedgerStoreSources.swift` — the graduation path (`AppLedgerSource`, `StoreLedgerSource`)
-
-## What's wired, and what's deferred
-
-Wired now:
-
-- **In-process, inside Muninn** — the menu item opens the Ledger window in the
-  menu bar app's own process (`LedgerWindowController`), not a subprocess.
-- **Real data** — `AppLedgerSource` reads the app's own store read-only via the
-  existing queries (WAL lets this run while the helper writes, §4.2). The menu
-  bar app now links `MuninnStore` and `MuninnLedger`. Capture is never affected:
-  it only reads. `scripts/ledger.sh` covers the same on a copy.
-
-- **Dock while open (D43, accepted 2026-12-26).** Opening a Ledger window puts
-  Muninn in the Dock with an app menu; closing the last one returns it to the
-  menu bar. ⌘Q closes the book, ⌥⌘Q quits. Proof in
-  `docs/evidence/D43/2026-12-26/`.
-
-Still **not** done, left for the maintainer:
-
-- **A Goldfish review and formal adoption of the Ledger as a second interface
-  (D42)**, and the **⌘↩ bridge from the panel** to a clip's episode.
-- A **"Keep in Dock" setting** (deferred; the Dock currently only shows while a
-  window is open).
-- Choosing, for the long term, read-only `StoreReader` vs. a new IPC query for
-  the in-app read; the prototype uses the direct read-only reader, which gate U
-  already permits (any user process can read the plaintext store today).
+Not done: the Goldfish review and adoption (D42), the ⌘↩ bridge from the panel, a
+"Keep in Dock" setting, and remembering `readerOpen` per window.
 
 ## Findings
 
@@ -189,5 +126,4 @@ pause, and it must be tuned on real history (§9).**
 ## Deliberately out of scope (deferred, per the design)
 
 Density strip, the margin block, search, Kept/Tags/Collections, *since you last
-looked*, the Dock/activation-policy switch (D43), light mode, image/PDF
-decoding. This slice is only the spine.
+looked*, light mode, image/PDF decoding. This slice is only the spine.

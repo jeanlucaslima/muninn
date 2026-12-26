@@ -18,6 +18,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 | `spikes/` | Throwaway proof code, never production |
 | `apps/muninn-gallery/` | Debug-only design gallery: production UI on synthetic data, plus icon exploration (`swift run muninn-gallery`) |
 | `scripts/check.sh` | Build and test with module import rules enforced; run before committing |
+| `scripts/e2e-ledger.sh` | A real copy through a real helper to the Ledger's model, on a temporary home |
 | `scripts/build-app.sh`, `scripts/e2e-gate-u.sh` | Build the release `Muninn.app`; run its end-to-end check on a temporary home |
 | `muninn.md` | The raven ASCII art. **Never modify, move or delete it.** |
 

@@ -1,0 +1,21 @@
+Building for debugging...
+[Computing dependencies]
+[1 / 2] muninnd-product
+Build complete! (0,54 secs)
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Ledger end to end" started.
+◇ Test aCopyReachesTheLedger() started.
+e2e: data directory /tmp/muninn-l.dQx7/Library/Application Support/Muninn-Dev
+e2e: no helper yet: the Ledger waits (24 ms)
+e2e: helper started: an empty Ledger, with no reload (1.982 ms)
+e2e: a copied text appeared (2.039 ms)
+e2e: timeline has 200 characters, the reader 1018
+e2e: a copied file appeared (1.999 ms)
+e2e: file row reads my invoice.txt
+e2e: helper stopped: the page stays, marked out of date (2.008 ms)
+e2e: helper back: up to date again (2.002 ms)
+✔ Test aCopyReachesTheLedger() passed after 10.083 seconds.
+✔ Suite "Ledger end to end" passed after 10.083 seconds.
+✔ Test run with 1 test in 1 suite passed after 10.084 seconds.
