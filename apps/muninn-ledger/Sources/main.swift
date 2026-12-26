@@ -61,20 +61,7 @@ final class LedgerDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         let model = makeModel()
         NSApp.mainMenu = makeMenu()
-        let window = LedgerWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1120, height: 720),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-            backing: .buffered, defer: false)
-        window.ledgerModel = model
-        window.title = "The Keeper's Ledger"
-        window.identifier = ledgerWindowIdentifier
-        window.titlebarAppearsTransparent = true
-        window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(red: 0x17 / 255, green: 0x17 / 255, blue: 0x16 / 255, alpha: 1)
-        window.setContentSize(NSSize(width: 1120, height: 720))
-        window.contentMinSize = NSSize(width: 760, height: 480)
-        window.contentView = NSHostingView(rootView: LedgerWindowView(model: model))
-        window.center()
+        let window = LedgerWindow(model: model)
         window.makeKeyAndOrderFront(nil)
         self.window = window
         self.model = model
@@ -83,38 +70,17 @@ final class LedgerDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    @objc private func showSettings() { model?.settingsOpen = true }
-    @objc private func reloadLedger() {
-        guard let model else { return }
-        Task { await model.reload() }
-    }
-
     private func makeMenu() -> NSMenu {
         let main = NSMenu()
         let appItem = NSMenuItem()
         let appMenu = NSMenu()
-        let settings = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
-        settings.target = self
-        appMenu.addItem(settings)
+        appMenu.addItem(LedgerMenus.settingsItem())
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         appItem.submenu = appMenu
         main.addItem(appItem)
-        let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        editItem.submenu = edit
-        main.addItem(editItem)
-        let windowItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        windowMenu.addItem(.separator())
-        let reload = NSMenuItem(title: "Reload", action: #selector(reloadLedger), keyEquivalent: "r")
-        reload.target = self
-        windowMenu.addItem(reload)
-        windowItem.submenu = windowMenu
-        main.addItem(windowItem)
+        main.addItem(LedgerMenus.editItem())
+        main.addItem(LedgerMenus.windowItem())
         return main
     }
 }

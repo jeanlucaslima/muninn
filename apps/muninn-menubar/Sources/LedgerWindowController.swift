@@ -1,5 +1,4 @@
 import AppKit
-import SwiftUI
 import MuninnCore
 import MuninnLedger
 import MuninnUI
@@ -39,20 +38,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
             statusProvider: statusProvider)
         self.model = model
 
-        let win = LedgerWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1120, height: 720),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-            backing: .buffered, defer: false)
-        win.ledgerModel = model
-        win.title = "The Keeper's Ledger"
-        win.identifier = ledgerWindowIdentifier
-        win.titlebarAppearsTransparent = true
-        win.appearance = NSAppearance(named: .darkAqua)
-        win.backgroundColor = NSColor(red: CGFloat(0x17) / 255, green: CGFloat(0x17) / 255, blue: CGFloat(0x16) / 255, alpha: 1)
-        win.contentMinSize = NSSize(width: 760, height: 480)
-        win.contentView = NSHostingView(rootView: LedgerWindowView(model: model))
-        win.center()
-        win.isReleasedWhenClosed = false
+        let win = LedgerWindow(model: model)
         win.delegate = self
 
         enterLedgerMode()
@@ -62,7 +48,10 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
     }
 
     /// Coming back to the window re-reads all of it, not just the newest part.
-    func windowDidBecomeKey(_ notification: Notification) { reloadLedger() }
+    func windowDidBecomeKey(_ notification: Notification) {
+        guard let model else { return }
+        Task { await model.reload() }
+    }
 
     func windowWillClose(_ notification: Notification) {
         // Closing the book never stops the keeper; drop the window and return to
@@ -70,15 +59,6 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         window = nil
         model = nil
         leaveLedgerMode()
-    }
-
-    // MARK: - Menu actions
-
-    @objc private func showSettings() { model?.settingsOpen = true }
-
-    @objc private func reloadLedger() {
-        guard let model else { return }
-        Task { await model.reload() }
     }
 
     // MARK: - D43 activation policy
@@ -115,9 +95,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         let appMenu = NSMenu()
         appMenu.addItem(withTitle: "About Muninn", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        let settings = NSMenuItem(title: "Settings…", action: #selector(showSettings), keyEquivalent: ",")
-        settings.target = self
-        appMenu.addItem(settings)
+        appMenu.addItem(LedgerMenus.settingsItem())
         appMenu.addItem(.separator())
         let services = NSMenuItem(title: "Services", action: nil, keyEquivalent: "")
         let servicesMenu = NSMenu(title: "Services")
@@ -137,26 +115,8 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         appItem.submenu = appMenu
         main.addItem(appItem)
 
-        // Edit menu — read-only window: Copy and Select All only.
-        let editItem = NSMenuItem()
-        let edit = NSMenu(title: "Edit")
-        edit.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        editItem.submenu = edit
-        main.addItem(editItem)
-
-        // Window menu
-        let windowItem = NSMenuItem()
-        let windowMenu = NSMenu(title: "Window")
-        windowMenu.addItem(withTitle: "Close", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-        windowMenu.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        windowMenu.addItem(.separator())
-        let reload = NSMenuItem(title: "Reload", action: #selector(reloadLedger), keyEquivalent: "r")
-        reload.target = self
-        windowMenu.addItem(reload)
-        windowItem.submenu = windowMenu
-        main.addItem(windowItem)
-
+        main.addItem(LedgerMenus.editItem())
+        main.addItem(LedgerMenus.windowItem())
         return main
     }
 }
