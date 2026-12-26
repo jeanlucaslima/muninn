@@ -1,0 +1,130 @@
+import SwiftUI
+import MuninnCore
+
+/// The spine (§5.1): day running heads, episode blocks ruled down the left,
+/// strays as plain rows. One selectable element per sighting.
+struct TimelineView: View {
+    let model: LedgerModel
+
+    var body: some View {
+        ScrollViewReader { proxy in
+            List {
+                ForEach(model.days) { day in
+                    Section {
+                        ForEach(model.rows(in: day)) { row in
+                            TimelineRowView(row: row, selected: row.id == model.selection)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .id(row.id)
+                                .onTapGesture { model.selection = row.id }
+                        }
+                    } header: {
+                        DayHeadingView(text: day.heading)
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .environment(\.defaultMinListRowHeight, 1)
+            .onChange(of: model.selection) { _, new in
+                guard let new else { return }
+                withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(new, anchor: .center) }
+            }
+        }
+        .background(Ledger.ink)
+    }
+}
+
+private struct DayHeadingView: View {
+    let text: String
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11.5, weight: .semibold))
+            .tracking(1.4)
+            .foregroundStyle(Ledger.boneDim)
+            .padding(.horizontal, 18)
+            .padding(.top, 18)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Ledger.ink)
+            .textCase(nil)
+    }
+}
+
+/// One sighting. The episode header, when present, rides on top of this row so
+/// the list has no non-entry rows to step through.
+struct TimelineRowView: View {
+    let row: TimelineRow
+    let selected: Bool
+
+    private var entry: LedgerEntry { row.entry }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            // Leading gutter: the episode rule, and the selection bar over it.
+            ZStack(alignment: .leading) {
+                if row.ruled {
+                    Rectangle().fill(Ledger.border).frame(width: 1.5)
+                }
+                if selected {
+                    Rectangle().fill(Ledger.bone).frame(width: 2.5)
+                }
+            }
+            .frame(width: 18)
+
+            VStack(alignment: .leading, spacing: 3) {
+                if let header = row.episodeHeader {
+                    Text(header)
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Ledger.boneDim)
+                        .lineLimit(1)
+                        .padding(.top, 12)
+                        .padding(.bottom, 2)
+                }
+                entryLine
+            }
+            .padding(.trailing, 14)
+        }
+        .padding(.top, row.isFirstInEpisode && row.episodeHeader == nil ? 6 : 0)
+        .padding(.bottom, row.isLastInEpisode ? 4 : 0)
+        .background(selected ? Ledger.surface : Color.clear)
+        .contentShape(Rectangle())
+    }
+
+    private var entryLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text(LedgerText.hm(entry.capturedAt))
+                .font(.system(size: 12, design: .monospaced))
+                .foregroundStyle(Ledger.boneFaint)
+                .frame(width: 42, alignment: .leading)
+
+            Text(entry.app ?? "—")
+                .font(.system(size: 12))
+                .foregroundStyle(Ledger.boneDim)
+                .frame(width: 74, alignment: .leading)
+                .lineLimit(1)
+
+            Text(entry.preview)
+                .font(.system(size: 13))
+                .foregroundStyle(selected ? Ledger.bone : Ledger.bone.opacity(0.88))
+                .lineLimit(1)
+                .truncationMode(.tail)
+
+            Spacer(minLength: 6)
+
+            if entry.seenCount > 1 {
+                Text("×\(entry.seenCount)")
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(Ledger.boneFaint)
+            }
+            if entry.isPinned {
+                Image(systemName: "diamond.fill")
+                    .font(.system(size: 8))
+                    .foregroundStyle(Ledger.boneDim)
+                    .accessibilityLabel("Kept")
+            }
+        }
+        .padding(.vertical, 3)
+    }
+}

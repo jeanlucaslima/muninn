@@ -236,9 +236,9 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 ## 8. Dock and activation policy
 
-The app is a menu bar accessory today (`NSApplication.setActivationPolicy(.accessory)`, `apps/muninn-menubar/Sources/main.swift`). A window in the Dock is a behaviour change to the process model, so it is **D43** and needs a small executed proof on macOS 27.
+The app is a menu bar accessory by default (`NSApplication.setActivationPolicy(.accessory)`, `apps/muninn-menubar/Sources/main.swift`). A window in the Dock is a behaviour change to the process model — **D43**, now **accepted** (2026-12-26; proof `docs/evidence/D43/2026-12-26/`).
 
-**Leaning: Dock only while a Ledger window is open**, with a "Keep in Dock" setting defaulting off. The app switches to `.regular` when the Ledger opens and back to `.accessory` when the last window closes. Closing the window never stops recording; ⌘Q in the Ledger closes the book, not the keeper (decide explicitly in D43). The proof must check that policy switching behaves (menu bar appears, ⌘Tab timing) on macOS 27.
+**Dock only while a Ledger window is open.** The app switches to `.regular` when a Ledger window opens and back to `.accessory` when the last one closes (`apps/muninn-menubar/Sources/LedgerWindowController.swift`). Closing the window never stops recording; **⌘Q closes the book** (the window), **⌥⌘Q and the menu bar menu quit Muninn**. A "Keep in Dock" setting is deferred. The executed proof confirmed the policy transitions on macOS 27.2.1; the ⌘Q/⌥⌘Q/⌘W wiring is covered by `LedgerWiringTests`.
 
 ---
 

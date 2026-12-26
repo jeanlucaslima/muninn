@@ -1,0 +1,139 @@
+import Foundation
+import MuninnCore
+
+/// One row of the timeline as the view draws it: an entry plus the episode
+/// decoration it carries. Only entries are rows; day and episode headers ride
+/// on top of the first entry of their group, so the SwiftUI `List` has exactly
+/// one selectable element per sighting.
+public struct TimelineRow: Identifiable, Sendable, Equatable {
+    public let entry: LedgerEntry
+    /// Non-nil only on the first row of a non-stray episode.
+    public let episodeHeader: String?
+    /// True for every row inside a non-stray episode (draws the left rule).
+    public let ruled: Bool
+    public let isFirstInEpisode: Bool
+    public let isLastInEpisode: Bool
+    public var id: Int64 { entry.id }
+}
+
+/// The Ledger's view state. `@MainActor`, so it is `Sendable` and safe to
+/// capture in the key-event monitor. Navigation is written as plain functions
+/// over the derived order, so it can be unit-tested without a window.
+@MainActor
+@Observable
+public final class LedgerModel {
+    public private(set) var days: [LedgerDay] = []
+    public var selection: Int64?
+    public var readerOpen: Bool = true
+    public private(set) var config: EpisodeConfig
+
+    private let source: LedgerSource
+    private let calendar: Calendar
+    private var entries: [LedgerEntry] = []
+
+    public init(source: LedgerSource, config: EpisodeConfig = .default, calendar: Calendar = .current) {
+        self.source = source
+        self.config = config
+        self.calendar = calendar
+    }
+
+    public func load() async {
+        let loaded = (try? await source.load()) ?? []
+        entries = loaded
+        regroup()
+        if selection == nil { selection = displayOrder.first }
+    }
+
+    private func regroup() {
+        days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar)
+    }
+
+    // MARK: - Tuning the one number (for feeling out episodeGap)
+
+    public var gapMinutes: Int { Int((config.gap / 60).rounded()) }
+
+    /// Nudge the gap and re-rule the whole book instantly, keeping the selection.
+    public func adjustGap(byMinutes delta: Int) {
+        let minutes = max(1, min(60, gapMinutes + delta))
+        config.gap = TimeInterval(minutes * 60)
+        regroup()
+    }
+
+    // MARK: - Derived order
+
+    /// The selectable rows of one day, top to bottom: episodes newest first,
+    /// entries within an episode oldest first.
+    public func rows(in day: LedgerDay) -> [TimelineRow] {
+        var rows: [TimelineRow] = []
+        for episode in day.episodes {
+            let ruled = !episode.isStray
+            for (i, entry) in episode.entries.enumerated() {
+                rows.append(TimelineRow(
+                    entry: entry,
+                    episodeHeader: (ruled && i == 0) ? episode.header : nil,
+                    ruled: ruled,
+                    isFirstInEpisode: i == 0,
+                    isLastInEpisode: i == episode.entries.count - 1))
+            }
+        }
+        return rows
+    }
+
+    /// Every selectable row in the exact top-to-bottom order the timeline draws:
+    /// days newest first, episodes newest first, entries oldest first.
+    public var timelineRows: [TimelineRow] { days.flatMap { rows(in: $0) } }
+
+    public var displayOrder: [Int64] { timelineRows.map(\.id) }
+
+    /// The leading entry id of each episode, in display order — the ⌥↑/⌥↓ stops.
+    public var episodeAnchors: [Int64] {
+        days.flatMap { $0.episodes.map { $0.entries.first!.id } }
+    }
+
+    public func entry(_ id: Int64?) -> LedgerEntry? {
+        guard let id else { return nil }
+        return entries.first { $0.id == id }
+    }
+
+    public var selectedEntry: LedgerEntry? { entry(selection) }
+
+    // MARK: - Navigation
+
+    public func selectNextEntry() { move(in: displayOrder, by: 1) }
+    public func selectPreviousEntry() { move(in: displayOrder, by: -1) }
+
+    /// ⌥↓ / ⌥↑ — jump to the first entry of the next / previous episode.
+    public func selectNextEpisode() { moveEpisode(by: 1) }
+    public func selectPreviousEpisode() { moveEpisode(by: -1) }
+
+    public func toggleReader() { readerOpen.toggle() }
+
+    private func move(in order: [Int64], by delta: Int) {
+        guard !order.isEmpty else { return }
+        guard let current = selection, let idx = order.firstIndex(of: current) else {
+            selection = delta > 0 ? order.first : order.last
+            return
+        }
+        let next = idx + delta
+        guard next >= 0, next < order.count else { return }
+        selection = order[next]
+    }
+
+    private func moveEpisode(by delta: Int) {
+        let anchors = episodeAnchors
+        guard !anchors.isEmpty else { return }
+        guard let current = selection else {
+            selection = anchors.first
+            return
+        }
+        // The episode the selection is in = the last anchor at or before it in
+        // display order.
+        let order = displayOrder
+        guard let here = order.firstIndex(of: current) else { selection = anchors.first; return }
+        let currentAnchor = anchors.last { (order.firstIndex(of: $0) ?? .max) <= here } ?? anchors[0]
+        guard let anchorIdx = anchors.firstIndex(of: currentAnchor) else { return }
+        let target = anchorIdx + delta
+        guard target >= 0, target < anchors.count else { return }
+        selection = anchors[target]
+    }
+}

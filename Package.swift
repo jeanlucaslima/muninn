@@ -11,6 +11,9 @@ let package = Package(
         // Design gallery: synthetic data only, never bundled (scripts/build-app.sh
         // builds the three products above). Its UI is compiled in debug builds only.
         .executable(name: "muninn-gallery", targets: ["muninn-gallery"]),
+        // Keeper's Ledger slice: a windowed timeline on synthetic data, debug-only,
+        // never bundled. Prototype of docs/designs/keepers-ledger.md.
+        .executable(name: "muninn-ledger", targets: ["muninn-ledger"]),
     ],
     targets: [
         // System module for SQLite
@@ -49,6 +52,11 @@ let package = Package(
             dependencies: ["MuninnCore"],
             path: "packages/MuninnUI/Sources"
         ),
+        .target(
+            name: "MuninnLedger",
+            dependencies: ["MuninnCore"],
+            path: "packages/MuninnLedger/Sources"
+        ),
 
         // Executables
         .executableTarget(
@@ -64,13 +72,19 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-menubar",
-            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI"],
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger", "MuninnStore"],
             path: "apps/muninn-menubar/Sources"
         ),
         .executableTarget(
             name: "muninn-gallery",
             dependencies: ["MuninnCore", "MuninnUI"],
             path: "apps/muninn-gallery/Sources"
+        ),
+
+        .executableTarget(
+            name: "muninn-ledger",
+            dependencies: ["MuninnCore", "MuninnLedger", "MuninnStore"],
+            path: "apps/muninn-ledger/Sources"
         ),
 
         // Tests
@@ -105,8 +119,13 @@ let package = Package(
             path: "packages/MuninnUI/Tests"
         ),
         .testTarget(
+            name: "MuninnLedgerTests",
+            dependencies: ["MuninnLedger", "MuninnCore"],
+            path: "packages/MuninnLedger/Tests"
+        ),
+        .testTarget(
             name: "MuninnMenubarTests",
-            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI"],
+            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger"],
             path: "apps/muninn-menubar/Tests"
         ),
         .testTarget(

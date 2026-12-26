@@ -40,6 +40,30 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 - Not a signed or notarized app; no `SMAppService.agent` (gate C).
 - The menu bar keeper shows recording, paused and attention (helper failed or not answering), and "no clipboard access" when macOS reports *Always Deny*. There's no pasteboard-privacy onboarding yet (§4.16, PROOF-001). Its art is drawn in code until the hand-drawn marks exist (docs/brand.md).
 
+## The Keeper's Ledger prototype
+
+A runnable vertical slice of `docs/designs/keepers-ledger.md` lives in
+`apps/muninn-ledger/` (notes and findings in `apps/muninn-ledger/NOTES.md`). It
+is a debug-only, never-bundled window that renders history as a day-grouped,
+episode-ruled timeline with a reader pane, on synthetic data by default. The
+episode boundary is a pure, unit-tested library (`packages/MuninnLedger/`), built
+to graduate into production unchanged.
+
+- **In Muninn:** right-click the menu bar icon → "Open the Ledger…", or **⌘⌥L**.
+  It opens in-process and reads the app's own store read-only (`AppLedgerSource`);
+  the release app shows real history, a dev build the dev/synthetic store.
+- `swift run muninn-ledger` — standalone, synthetic data.
+- `scripts/ledger.sh` — the real history on a read-only copy (AGENTS.md rule 1).
+
+**D43 is accepted (2026-12-26, maintainer-directed; proof
+`docs/evidence/D43/2026-12-26/`):** Dock-while-open — Muninn becomes a regular
+Dock app while a Ledger window is open and returns to the menu bar when it
+closes; ⌘Q closes the book, ⌥⌘Q quits Muninn; closing never stops recording. The
+menu bar app now links `MuninnStore` + `MuninnLedger`. Still open: a Goldfish
+review and formal adoption as a second interface (D42), the ⌘↩ panel bridge, and
+a "Keep in Dock" setting. Episode-gap finding: 10 min is a sound default but sits
+on the edge of a common human pause; tune on real history (§9).
+
 ## Suggested next steps
 
 1. **Finish gate U:**

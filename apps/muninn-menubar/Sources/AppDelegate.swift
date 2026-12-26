@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panelController: PanelController!
     private let hotKeyManager = HotKeyManager()
     private let helperManager = HelperManager()
+    private let ledgerWindowController = LedgerWindowController()
     private var statusMonitor: MenuBarStatusMonitor?
     private var hotKeyRegistered = true
 
@@ -35,6 +36,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             print("muninn: couldn't register ⌘⌥V (OSStatus \(hotKeyStatus)); open the panel from the menu bar")
         }
 
+        // ⌘⌥L opens the Ledger. If it's unavailable, the menu item still works.
+        let ledgerHotKeyStatus = hotKeyManager.registerLedger { [weak self] in
+            DispatchQueue.main.async { self?.ledgerWindowController.open() }
+        }
+        if ledgerHotKeyStatus != noErr {
+            print("muninn: couldn't register ⌘⌥L (OSStatus \(ledgerHotKeyStatus)); open the Ledger from the menu")
+        }
+
         helperManager.start()
         statusMonitor?.start(helper: helperManager, panel: panelController.panelModel)
 
@@ -59,6 +68,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMonitor?.stop()
         helperManager.stop()
     }
+
+    /// Muninn is a keeper that lives in the menu bar: closing the Ledger window
+    /// (or any window) never quits it.
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     /// Left click toggles the panel; right click (or ⌃-click) shows the menu.
     @objc private func statusItemClicked() {
@@ -89,12 +102,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         login.state = LoginItemManager.isEnabled ? .on : .off
         menu.addItem(login)
         menu.addItem(.separator())
+        // The Keeper's Ledger: a window over the history the keeper already holds.
+        // Opens in-process and puts Muninn in the Dock while it's open (D43);
+        // reading only, never stops recording.
+        let ledger = NSMenuItem(title: "Open the Ledger…", action: #selector(openLedger), keyEquivalent: "l")
+        ledger.keyEquivalentModifierMask = [.command, .option]
+        ledger.target = self
+        menu.addItem(ledger)
+        menu.addItem(.separator())
         let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quit)
         // Pop up under the button; never attached, so a left click keeps
         // toggling the panel. popUp runs the menu synchronously.
         guard let button = statusItem.button else { return }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
+    }
+
+    /// Opens the Ledger window in this process, reading the app's own store.
+    @objc private func openLedger() {
+        ledgerWindowController.open()
     }
 
     @objc private func toggleLaunchAtLogin() {
