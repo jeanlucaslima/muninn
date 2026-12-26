@@ -134,6 +134,15 @@ private func entry(_ secondsFromNow: Double, text: String? = "x", app: String? =
         #expect(model.gapMinutes == 15)      // the saved value, not the default 10
     }
 
+    @Test func anOverrideWinsAndLeavesTheSavedGapAlone() async {
+        let store = InMemoryGapStore(TimeInterval(15 * 60))
+        let model = LedgerModel(source: FakeSource(), gapStore: store, gapOverride: TimeInterval(12 * 60))
+        await model.load()
+        #expect(model.gapMinutes == 12)
+        #expect(store.loadGap() == TimeInterval(15 * 60))
+        #expect(LedgerModel(source: FakeSource(), gapStore: store).gapMinutes == 15)
+    }
+
     @Test func settingTheGapPersistsAndReRules() async {
         let store = InMemoryGapStore()
         // Two clips 11 min apart: one episode at 12 min, two strays at 10.

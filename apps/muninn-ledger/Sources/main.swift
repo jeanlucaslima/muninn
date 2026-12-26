@@ -5,7 +5,7 @@
 // Muninn.app (scripts/build-app.sh builds the three shipping products only).
 //
 //   swift run muninn-ledger                      open the window on synthetic data
-//   swift run muninn-ledger --gap 12             start with a 12-minute episode gap
+//   swift run muninn-ledger --gap 12             use a 12-minute episode gap for this run
 //   swift run muninn-ledger --export out.png     render the window to PNG and quit
 //
 // In the window: ↑↓ move by entry, ⌥↑↓ by episode, Space toggles the reader,
@@ -27,9 +27,9 @@ func makeModel() -> LedgerModel {
     let env = ProcessInfo.processInfo.environment
     let args = CommandLine.arguments
 
-    var config = EpisodeConfig.default
+    var gapOverride: TimeInterval?
     if let i = args.firstIndex(of: "--gap"), i + 1 < args.count, let minutes = Double(args[i + 1]) {
-        config.gap = minutes * 60
+        gapOverride = minutes * 60
     }
 
     // Standalone has no live helper to ask, so the eye honestly reports "not
@@ -47,8 +47,8 @@ func makeModel() -> LedgerModel {
     }
     return LedgerModel(
         source: source,
-        config: config,
         gapStore: UserDefaultsGapStore(),
+        gapOverride: gapOverride,
         statusProvider: FixedRecordingStatus(.synthetic),
         banner: banner)
 }

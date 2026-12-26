@@ -68,6 +68,7 @@ public final class LedgerModel {
         config: EpisodeConfig = .default,
         calendar: Calendar = .current,
         gapStore: GapStore? = nil,
+        gapOverride: TimeInterval? = nil,
         statusProvider: (any RecordingStatusProviding)? = nil,
         banner: String? = nil,
         now: @escaping () -> Date = Date.init
@@ -78,11 +79,11 @@ public final class LedgerModel {
         self.gapStore = gapStore
         self.statusProvider = statusProvider
         self.banner = banner
-        // A persisted gap wins over the passed-in default, so a value set in
-        // Settings survives relaunch.
+        // An explicit override wins for this run and isn't saved; then the gap
+        // set in Settings; then the default.
         var config = config
-        if let saved = gapStore?.loadGap() {
-            config.gap = TimeInterval(EpisodeGapLimits.clampMinutes(Int((saved / 60).rounded())) * 60)
+        if let gap = gapOverride ?? gapStore?.loadGap() {
+            config.gap = TimeInterval(EpisodeGapLimits.clampMinutes(Int((gap / 60).rounded())) * 60)
         }
         self.config = config
     }
