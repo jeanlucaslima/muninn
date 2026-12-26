@@ -5,12 +5,15 @@ Started 2026-12-26. This folder holds **what there is to build, in what order, a
 | File | Holds |
 |---|---|
 | `steps.json` | Every step: its track, what it depends on, what it gives, what it needs from the maintainer |
-| `steps/<id>-goal.md` | A step's done-conditions, lettered; each needs recorded proof |
+| `steps/<id>-goal.txt` | A step's done-conditions, lettered; each needs recorded proof. Plain text, so it can be pasted after `/goal` |
 | `steps/<id>-prompt.md` | The prompt that starts a session on that step |
 
 To start a step in a new session:
 
-> Read `docs/plan/steps/<id>-prompt.md` and do it; the goal is `docs/plan/steps/<id>-goal.md`.
+1. Set the goal: `/goal` followed by the text of `steps/<id>-goal.txt`.
+2. Then send:
+
+> Read `docs/plan/steps/<id>-prompt.md` and do it; the goal is `docs/plan/steps/<id>-goal.txt`.
 
 A goal and prompt are written when a step is about to start, not for all steps ahead of time.
 

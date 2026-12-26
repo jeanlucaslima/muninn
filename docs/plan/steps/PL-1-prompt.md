@@ -5,7 +5,7 @@ Task: build the command that turns Muninn's plan into one static HTML page showi
 Read first:
 - `docs/plan/README.md`: the plan, why the board exists, and the `steps.json` format
 - `docs/plan/steps.json`: the data
-- `docs/plan/steps/PL-1-goal.md`: the conditions that make this done
+- `docs/plan/steps/PL-1-goal.txt`: the conditions that make this done (also set with `/goal`)
 - `AGENTS.md`, and `docs/brand.md` for the palette
 
 Constraints:

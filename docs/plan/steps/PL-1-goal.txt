@@ -1,0 +1,13 @@
+PL-1 (the static board page) is done when ALL of A-K hold, each recorded in docs/evidence/plan/<date>/ as the command and its output, or a test by name:
+A. One documented command reads docs/plan/steps.json and writes a single HTML file. Opened from disk with the network off, the page is complete: no requests, no server, no build step.
+B. The page opens on one step, Next: the first ready step of the first active track, in file order (docs/plan/README.md section 3). It shows the title, what the step gives, and the line that starts it. When the step has no prompt file yet, the page says so.
+C. Needs you: one list of every step that isn't done and has needs_you, or whose kind is decision or human, with what is needed. Ready ones come first.
+D. Tracks: active tracks show every step with its state (done, ready, queued, waiting on you, decision, extra mile) and how many of their steps are done. Parked tracks show one line with their counts, and can be opened.
+E. Every queued step says in one sentence why it can't start: which steps it comes after, or what it needs.
+F. Selecting a step shows its dependencies and what depends on it, its note, its references, and its goal and prompt when those files exist.
+G. Status is derived. For a step whose refs names a decision, the status comes from docs/decisions.md; for a proof, from the register in docs/proofs.md; for an issue, from GitHub when it can be reached. When steps.json disagrees with that record, the page shows the record and marks the disagreement.
+H. It never guesses. A missing or invalid steps.json, an unknown dependency, a duplicate id or a cycle stops the command with a message naming the problem, and no page is written. When GitHub can't be reached, the page is still written and says the issues couldn't be read.
+I. Tests cover: which steps are ready, the next step, the why-not sentence, the invalid cases of H, and reading statuses from the real docs/decisions.md and docs/proofs.md. They run as part of scripts/check.sh, which passes.
+J. The command is run on docs/plan/steps.json as it stands. Its output and a picture of the page are kept as evidence, and the next step it names is checked by hand against the file.
+K. AGENTS.md "Where things live" has a row for docs/plan/ and one for the command; docs/plan/README.md says how to run it; steps.json marks PL-1 done with its evidence path.
+Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it adds no package dependency and installs nothing; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.

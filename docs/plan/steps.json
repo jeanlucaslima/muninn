@@ -49,7 +49,7 @@
       "gives": "One command writes one HTML file showing next, needs-you and every track.",
       "deps": [],
       "status": "todo",
-      "goal": "docs/plan/steps/PL-1-goal.md",
+      "goal": "docs/plan/steps/PL-1-goal.txt",
       "prompt": "docs/plan/steps/PL-1-prompt.md"
     },
     {
