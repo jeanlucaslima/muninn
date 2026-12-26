@@ -45,6 +45,15 @@ import MuninnLedger
         #expect(close?.action == #selector(NSWindow.performClose(_:)))       // ⌘W → close
     }
 
+    // The app menu and the menu bar icon's menu share this item, so neither
+    // can offer ⌘Q as a way to quit.
+    @Test func quittingTakesOptionCommandQ() {
+        let quit = LedgerWindowController.quitItem()
+        #expect(quit.keyEquivalent == "q")
+        #expect(quit.keyEquivalentModifierMask == [.command, .option])
+        #expect(quit.action == #selector(NSApplication.terminate(_:)))
+    }
+
     // The menu is honest: Settings… ⌘,, and no Cut/Paste into a read-only window.
     @Test func theMenuHasSettingsAndNoCutOrPaste() {
         let menu = LedgerWindowController().makeMenu()

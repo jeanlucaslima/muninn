@@ -17,7 +17,7 @@ scripts/build-app.sh          # release build → ~/Applications/Muninn.app (ad-
 open ~/Applications/Muninn.app
 ```
 
-To update, quit Muninn (⌘Q in the panel) and run `scripts/build-app.sh` again.
+To update, quit Muninn (⌥⌘Q, or right-click the menu bar icon → Quit Muninn) and run `scripts/build-app.sh` again.
 
 v2 keeps history in `~/Library/Application Support/Muninn/`. It doesn't read v1 history: if a v1 `muninn.db` is there, the helper refuses to start until you delete it (D41).
 

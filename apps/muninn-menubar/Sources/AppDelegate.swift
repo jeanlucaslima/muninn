@@ -126,8 +126,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ledger.target = self
         menu.addItem(ledger)
         menu.addItem(.separator())
-        let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        menu.addItem(quit)
+        menu.addItem(LedgerWindowController.quitItem())
         // Pop up under the button; never attached, so a left click keeps
         // toggling the panel. popUp runs the menu synchronously.
         guard let button = statusItem.button else { return }

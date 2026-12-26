@@ -166,6 +166,7 @@ struct PanelShortcutTests {
         // ⌘Q never quits, app-wide: in the panel it closes; ⌥⌘Q quits.
         #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: .command) == .close)
         #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: [.command, .option]) == .quit)
+        #expect(StatusFooterView.shortcutHints.contains("⌥⌘Q quit"))
         #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: .command) == .togglePin)
         #expect(PanelShortcut(keyCode: 0x23, characters: "P", modifiers: [.command, .shift]) == .togglePause)
         #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: [.command, .option]) == .togglePinnedOnly)

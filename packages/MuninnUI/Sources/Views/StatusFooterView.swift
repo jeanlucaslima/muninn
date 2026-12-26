@@ -6,6 +6,9 @@ struct StatusFooterView: View {
     let daemonStatus: DaemonStatus
     var actionError: String? = nil
 
+    /// Must match `PanelShortcut`.
+    static let shortcutHints = "⌘P pin · ⌘⌫ delete · ⇧⌘P pause · ⌥⌘Q quit"
+
     var body: some View {
         HStack(spacing: 6) {
             if let actionError {
@@ -34,7 +37,7 @@ struct StatusFooterView: View {
 
             Spacer()
 
-            Text("⌘P pin · ⌘⌫ delete · ⇧⌘P pause · ⌘Q quit")
+            Text(Self.shortcutHints)
                 .foregroundStyle(.tertiary)
         }
         .font(.caption)

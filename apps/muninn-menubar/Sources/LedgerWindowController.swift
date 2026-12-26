@@ -97,6 +97,13 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
 
+    /// The one way to quit, for every menu: ⌥⌘Q, because ⌘Q only closes (D43).
+    static func quitItem() -> NSMenuItem {
+        let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quit.keyEquivalentModifierMask = [.command, .option]
+        return quit
+    }
+
     /// The app menu shown while the Ledger is open — an honest, standard menu.
     /// ⌘Q closes the book, ⌥⌘Q quits Muninn, ⌘, opens Settings. Edit carries
     /// Copy and Select All only (the window is read-only: no Cut or Paste).
@@ -126,10 +133,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         appMenu.addItem(.separator())
         // ⌘Q closes the book, not the keeper.
         appMenu.addItem(NSMenuItem(title: "Close the Ledger", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q"))
-        // The clear, explicit way to actually quit Muninn.
-        let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quit.keyEquivalentModifierMask = [.command, .option]
-        appMenu.addItem(quit)
+        appMenu.addItem(Self.quitItem())
         appItem.submenu = appMenu
         main.addItem(appItem)
 

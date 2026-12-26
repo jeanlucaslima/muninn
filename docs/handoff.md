@@ -15,7 +15,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 - **Capture:** text, rich text, HTML, PDF, images and file references go into the v2 store (plain SQLite, FTS5 trigram search).
 - **Panel:**
   - ⌘⌥V or a click on the menu bar icon opens it; search is type-ahead; Return or a click copies.
-  - Shortcuts: ⌘P pin/unpin, ⌥⌘P show only pinned, ⌘⌫ delete, ⇧⌘P pause/resume, Esc close, ⌘Q quit. ⌘A/C/X/V edit the search text.
+  - Shortcuts: ⌘P pin/unpin, ⌥⌘P show only pinned, ⌘⌫ delete, ⇧⌘P pause/resume, Esc or ⌘Q close, ⌥⌘Q quit. ⌘A/C/X/V edit the search text.
   - Older items load as you reach the end of the list.
   - Right-clicking the icon gives Launch at Login and Quit.
 - **CLI:** `list`, `search` (with filters), `get`, `history`, `copy`, `paste`, `pin`, `unpin`, `delete`, `pause`, `resume`, `status [--limits]`, `doctor` and `debug send`, plus `--json` with schemas in `docs/cli-schemas/`.
@@ -83,7 +83,7 @@ scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary h
 open ~/Applications/Muninn.app            # start using it
 ```
 
-To update after code changes: quit Muninn (⌘Q in the panel, or right-click → Quit), then run `scripts/build-app.sh` again.
+To update after code changes: quit Muninn (⌥⌘Q, or right-click the menu bar icon → Quit Muninn), then run `scripts/build-app.sh` again.
 
 ## Things learned the hard way
 
