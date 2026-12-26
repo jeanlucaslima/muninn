@@ -1,0 +1,37 @@
+Each case is a temporary directory holding only docs/plan/steps.json (or nothing), read with --root.
+The find after each run lists every file under it: no board.html.
+
+## missing-steps-json
+$ swift run muninn-board --root <tmp>/invalid/missing-steps-json 2>&1 | grep -v "^\[\|^Build" ; echo "command exit: ${pipestatus[1]}"; (cd <tmp>/invalid/missing-steps-json && find . -type f)
+muninn-board: docs/plan/steps.json not found (looked in <tmp>/invalid/missing-steps-json); run from the repository root or pass --root. No page was written.
+command exit: 1
+[exit 0]
+
+## invalid-json
+$ swift run muninn-board --root <tmp>/invalid/invalid-json 2>&1 | grep -v "^\[\|^Build" ; echo "command exit: ${pipestatus[1]}"; (cd <tmp>/invalid/invalid-json && find . -type f)
+muninn-board: steps.json is not valid JSON: Something looked like a 'null' but wasn't around line 1, column 14. No page was written.
+command exit: 1
+./docs/plan/steps.json
+[exit 0]
+
+## unknown-dependency
+$ swift run muninn-board --root <tmp>/invalid/unknown-dependency 2>&1 | grep -v "^\[\|^Build" ; echo "command exit: ${pipestatus[1]}"; (cd <tmp>/invalid/unknown-dependency && find . -type f)
+muninn-board: steps.json is invalid: PL-2 depends on PL-99, which doesn't exist. No page was written.
+command exit: 1
+./docs/plan/steps.json
+[exit 0]
+
+## duplicate-id
+$ swift run muninn-board --root <tmp>/invalid/duplicate-id 2>&1 | grep -v "^\[\|^Build" ; echo "command exit: ${pipestatus[1]}"; (cd <tmp>/invalid/duplicate-id && find . -type f)
+muninn-board: steps.json is invalid: step id PL-2 is used twice. No page was written.
+command exit: 1
+./docs/plan/steps.json
+[exit 0]
+
+## cycle
+$ swift run muninn-board --root <tmp>/invalid/cycle 2>&1 | grep -v "^\[\|^Build" ; echo "command exit: ${pipestatus[1]}"; (cd <tmp>/invalid/cycle && find . -type f)
+muninn-board: steps.json is invalid: the dependencies form a cycle: PL-1 → PL-4 → PL-2 → PL-1. No page was written.
+command exit: 1
+./docs/plan/steps.json
+[exit 0]
+

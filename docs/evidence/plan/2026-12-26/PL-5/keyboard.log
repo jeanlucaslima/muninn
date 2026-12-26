@@ -1,0 +1,50 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html, Forge. Each key is a real key press (chrome-devtools press_key); the line under it is read from the page.
+
+start
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":0}
+key ArrowRight  (no step focused yet: focus goes to the next step)
+  {"focused":"n-AW-1","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":8}
+key ArrowRight  (move right along the lane)
+  {"focused":"n-AW-2","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":3}
+key ArrowDown  (move to the lane below)
+  {"focused":"n-PL-4","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":3}
+key ArrowLeft  (move left)
+  {"focused":"n-PL-2","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":3}
+key ArrowUp  (move back up)
+  {"focused":"n-AW-11","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":1}
+key Enter  (open the focused step)
+  {"focused":"n-AW-11","selected":"#d-AW-11","open":["d-AW-11"],"keysShown":false,"shown":"46 of 46 steps","lit":1}
+key s  (copy its start line; this step has no prompt, so the request is copied)
+  {"focused":"n-AW-11","selected":"#d-AW-11","open":["d-AW-11"],"keysShown":false,"shown":"46 of 46 steps","lit":1}
+  page said: "Copied a request to write the goal and prompt of AW-11\nWrite the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step."
+  $ pbpaste
+  Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.
+key g  (copy its goal; none is written, so the same request is copied)
+  {"focused":"n-AW-11","selected":"#d-AW-11","open":["d-AW-11"],"keysShown":false,"shown":"46 of 46 steps","lit":1}
+  page said: "Copied a request to write the goal and prompt of AW-11\nWrite the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step."
+  $ pbpaste
+  Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.
+key Escape  (close the step)
+  {"focused":"n-AW-11","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":1}
+key n  (go to the next step and open it)
+  {"focused":"n-AW-1","selected":"#d-AW-1","open":["d-AW-1"],"keysShown":false,"shown":"46 of 46 steps","lit":8}
+key Escape  (close)
+  {"focused":"n-AW-1","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":8}
+key /  (filter by text: focus moves to the field)
+  {"focused":"q","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":0}
+typed "launchd"
+  {"focused":"q","selected":"","open":[],"keysShown":false,"shown":"2 of 46 steps","lit":0}
+key Escape  (leave the field; the filter stays)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"2 of 46 steps","lit":0}
+key c  (clear filters)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":0}
+key y  (needs you only)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"20 of 46 steps","lit":0}
+key x  (hide extra miles)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"18 of 46 steps","lit":0}
+key c  (clear filters)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":0}
+key ?  (show the list of keys)
+  {"focused":"BODY","selected":"","open":[],"keysShown":true,"shown":"46 of 46 steps","lit":0}
+key Escape  (hide it)
+  {"focused":"BODY","selected":"","open":[],"keysShown":false,"shown":"46 of 46 steps","lit":0}

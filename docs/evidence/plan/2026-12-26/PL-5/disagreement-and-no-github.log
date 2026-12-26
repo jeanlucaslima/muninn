@@ -1,0 +1,21 @@
+A copy of docs/plan, docs/decisions.md and docs/proofs.md in a temporary directory that is not a git checkout,
+so gh issue list fails there. In the copy, steps.json says SF-2 (refs D9, which is Open) and AW-2 (refs issue #16) are done.
+
+$ swift run muninn-board --root <tmp>/copy5 2>&1 | grep -v "^\[\|^Build"; echo "command exit: ${pipestatus[1]}"
+Wrote <tmp>/copy5/docs/plan/board.html
+Steps: 46, done: 4
+Next: AW-1 Write the lifetime invariant (D45) and revise D43
+Needs you: 20 (blocking now: 9, later: 11)
+GitHub: issues couldn't be read (failed to run git: fatal: not a git repository (or any of the parent directories): .git)
+Differs: SF-2 is done in steps.json; D9 in docs/decisions.md says Open
+command exit: 0
+[exit 0]
+
+$ grep -o "GitHub issues couldn't be read[^<]*<\|steps.json disagrees with the record for.*shown\.\|steps.json says done; the record says not done. The record is shown.\|issue #16 couldn't be read, so the status is the one in steps.json.\|differs from steps.json\|record not read" <tmp>/copy5/docs/plan/board.html | sed 's/<[^>]*>//g' | sort | uniq -c
+   3 differs from steps.json
+   1 GitHub issues couldn't be read (failed to run git: fatal: not a git repository (or any of the parent directories): .git). Steps that name an issue show the status in steps.json.<
+   1 issue #16 couldn't be read, so the status is the one in steps.json.
+   2 record not read
+   1 steps.json disagrees with the record for SF-2. The record is shown.
+   1 steps.json says done; the record says not done. The record is shown.
+[exit 0]

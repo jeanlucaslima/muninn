@@ -1,0 +1,14 @@
+Chrome (chrome-devtools), network emulation set to Offline, then file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html loaded and reloaded ignoring the cache.
+
+## list_network_requests
+Emulating network conditions: Offline
+Default navigation timeout set to 10000 ms
+## Network requests
+Showing 1-1 of 1 (Page 1 of 1).
+reqid=3 GET file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html [200]
+
+## evaluate_script: what the page loaded
+Script ran on page and returned:
+```json
+{"online":true,"href":"file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html","resources":[],"scripts":0,"stylesheets":0,"images":0,"nextShown":"PL-2 /next and /step project skills","firstSection":"next"}
+```

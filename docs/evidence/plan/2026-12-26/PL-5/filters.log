@@ -1,0 +1,18 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html. Counts are read from the page after each filter: the map and both lists narrow together.
+
+no filter
+  {"shown":"46 of 46 steps","mapNodesShown":46,"needsRowsShown":20,"trackRowsShown":46,"lanesDimmed":[],"emptyMessageShown":false,"notesShown":0,"clearShown":false}
+track AW
+  {"shown":"12 of 46 steps","mapNodesShown":12,"needsRowsShown":6,"trackRowsShown":12,"lanesDimmed":["PL","SF","EX","UN","OR"],"emptyMessageShown":false,"notesShown":5,"clearShown":true}
+track AW and state queued
+  {"shown":"7 of 46 steps","mapNodesShown":7,"needsRowsShown":3,"trackRowsShown":7,"lanesDimmed":["PL","SF","EX","UN","OR"],"emptyMessageShown":false,"notesShown":6,"clearShown":true}
+needs you only
+  {"shown":"20 of 46 steps","mapNodesShown":20,"needsRowsShown":20,"trackRowsShown":20,"lanesDimmed":[],"emptyMessageShown":false,"notesShown":0,"clearShown":true}
+needs you only, extra miles hidden
+  {"shown":"18 of 46 steps","mapNodesShown":18,"needsRowsShown":18,"trackRowsShown":18,"lanesDimmed":[],"emptyMessageShown":false,"notesShown":0,"clearShown":true}
+text "keychain"
+  {"shown":"2 of 46 steps","mapNodesShown":2,"needsRowsShown":1,"trackRowsShown":2,"lanesDimmed":["AW","PL","EX","UN","OR"],"emptyMessageShown":false,"notesShown":6,"clearShown":true}
+text "zzz": nothing matches
+  {"shown":"0 of 46 steps","mapNodesShown":0,"needsRowsShown":0,"trackRowsShown":0,"lanesDimmed":["AW","PL","SF","EX","UN","OR"],"emptyMessageShown":true,"notesShown":8,"clearShown":true}
+cleared
+  {"shown":"46 of 46 steps","mapNodesShown":46,"needsRowsShown":20,"trackRowsShown":46,"lanesDimmed":[],"emptyMessageShown":false,"notesShown":0,"clearShown":false}

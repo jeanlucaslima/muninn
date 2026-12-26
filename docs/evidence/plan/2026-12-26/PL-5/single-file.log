@@ -1,0 +1,25 @@
+The page is one file. The second line counts tags and rules that would load something (expected 0); then every link in it that leaves the page
+(only the evidence folders, relative to the page); then the .gitignore rule; git status; lines of diff in docs/decisions.md and docs/designs (expected 0);
+the Package.swift diff (targets only, no .package dependency).
+
+$ ls -l docs/plan/board.html | awk '{print $5, "bytes", $9}'; grep -c "<script src\|<link\|<img\|@import\|url(" docs/plan/board.html; grep -o 'href="[^#"][^"]*"' docs/plan/board.html | sort -u; git check-ignore -v docs/plan/board.html; git status --short; git diff --stat -- docs/decisions.md docs/designs | wc -l; git diff --stat -- Package.swift; grep -n "dependencies: \[\]\|\.package(" Package.swift | head
+242275 bytes docs/plan/board.html
+0
+href="../../docs/evidence/gate-U/"
+href="../../docs/evidence/plan/2026-12-26/"
+href="../../docs/evidence/plan/2026-12-26/PL-5/"
+.gitignore:12:docs/plan/board.html	docs/plan/board.html
+ M .gitignore
+ M AGENTS.md
+ M Package.swift
+ M docs/plan/README.md
+ M docs/plan/steps.json
+?? apps/muninn-board/
+?? docs/evidence/plan/
+?? docs/plan/steps/PL-5-goal.txt
+?? docs/plan/steps/PL-5-prompt.md
+?? packages/MuninnBoard/
+       0
+ Package.swift | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+[exit 0]

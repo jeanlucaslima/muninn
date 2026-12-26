@@ -1,0 +1,69 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+Each block is read from the page in the same instant as two actions: the look is switched, then AW-6 is selected.
+The first block of each pair switches one way, the second switches back.
+
+## Motion allowed (the default)
+{
+ "reduceMotion": false,
+ "lookChange": "aether to forge",
+ "lineDrawAnimationsRunning": 64,
+ "openedStepAnimation": "rise 0.2s",
+ "transitionOf": {
+  "mapMark": "0.2s",
+  "line": "0.2s",
+  "nextCard": "0.2s",
+  "filterButton": "0.2s",
+  "copyConfirmation": "0.2s"
+ }
+}
+
+{
+ "reduceMotion": false,
+ "lookChange": "forge to aether",
+ "lineDrawAnimationsRunning": 64,
+ "openedStepAnimation": "rise 0.5s",
+ "transitionOf": {
+  "mapMark": "0.5s",
+  "line": "0.5s",
+  "nextCard": "0.5s",
+  "filterButton": "0.5s",
+  "copyConfirmation": "0.5s"
+ }
+}
+
+## With "reduce motion" set (chrome-devtools emulate prefersReducedMotion=reduce)
+{
+ "reduceMotion": true,
+ "lookChange": "aether to forge",
+ "lineDrawAnimationsRunning": 0,
+ "openedStepAnimation": "none 0s",
+ "transitionOf": {
+  "mapMark": "0s",
+  "line": "0s",
+  "nextCard": "0s",
+  "filterButton": "0s",
+  "copyConfirmation": "0s"
+ }
+}
+
+{
+ "reduceMotion": true,
+ "lookChange": "forge to aether",
+ "lineDrawAnimationsRunning": 0,
+ "openedStepAnimation": "none 0s",
+ "transitionOf": {
+  "mapMark": "0s",
+  "line": "0s",
+  "nextCard": "0s",
+  "filterButton": "0s",
+  "copyConfirmation": "0s"
+ }
+}
+
+Reading: with motion allowed, switching the look animates every line. The count is 64 because each of the 32 lines has
+two animations running: its draw-in, and the transition of its stroke. The opened step rises in, and marks, lines, cards
+and buttons carry a transition (0.2s stepped in Forge, 0.5s eased in Aether).
+With reduce motion set there are no line animations, the opened step has no animation, and every transition is 0s.
+The two pictures (motion-after-switch.png, motion-reduced-switch.png) show the page after a switch in each setting.
+They are still pictures and don't show the movement itself; the figures above are the proof.
+The page has no motion that isn't started by the reader: nothing pulses or loops.

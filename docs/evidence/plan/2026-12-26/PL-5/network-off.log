@@ -1,0 +1,56 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+The probe run in the page: navigator.onLine, and a fetch of https://example.com/ (made by the probe, not by the page).
+
+## 1. emulate networkConditions=Offline, then the probe
+Script ran on page and returned:
+```json
+{"onLine":false,"outside":"failed: Failed to fetch"}
+```
+## Console errors during this call
+msgid=1 [error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED (0 args)
+
+## 2. reload ignoring the cache, network still off
+Successfully reloaded the page.
+Emulating network conditions: Offline
+Default navigation timeout set to 10000 ms
+## Pages
+1: about:blank
+4: Muninn — Plan (file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html) [selected] isolatedContext=pl5
+
+## 3. the probe again
+Script ran on page and returned:
+```json
+{"onLine":true,"outside":"failed: Failed to fetch"}
+```
+## Console errors during this call
+msgid=2 [error] Failed to load resource: net::ERR_INTERNET_DISCONNECTED (0 args)
+
+## 4. the page as loaded with the network off (network-off.png)
+{
+ "next": "AW-1 Write the lifetime invariant (D45) and revise D43",
+ "mapMarks": 46,
+ "lines": 32,
+ "needsRows": 20,
+ "scripts": [
+  "inline",
+  "inline"
+ ],
+ "stylesheets": 0,
+ "images": 0,
+ "fontsLoaded": 0,
+ "resources": [
+  "https://example.com/"
+ ]
+}
+
+## 5. list_network_requests
+Emulating network conditions: Offline
+Default navigation timeout set to 10000 ms
+## Network requests
+Showing 1-2 of 2 (Page 1 of 1).
+reqid=17 GET file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html [200]
+reqid=18 GET https://example.com/ [net::ERR_INTERNET_DISCONNECTED]
+
+Reading: the outside fetch is refused (ERR_INTERNET_DISCONNECTED) before and after the reload, so the network is off for the page.
+The page still loads whole: 46 marks, 32 lines, 20 needs-you rows. Its scripts are inline, it has no stylesheet link, no image,
+and no font was loaded (document.fonts is empty: only fonts installed on the Mac are named). The only requests are the file itself and the probe.

@@ -1,0 +1,9 @@
+$ swift run muninn-board 2>&1 | grep -v "^\[" 
+Building for debugging...
+Build complete! (0,22 secs)
+Wrote /Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+Steps: 45, done: 2
+Next: PL-2 /next and /step project skills
+Needs you: 20
+GitHub: read 16 issues
+[exit 0]

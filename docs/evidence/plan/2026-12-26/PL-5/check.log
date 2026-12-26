@@ -1,0 +1,827 @@
+$ scripts/check.sh
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 821]
+[Planning deferred tasks]
+[7 / 28]
+[8 / 29] MuninnBoard
+[15 / 36] MuninnBoard
+[20 / 33] MuninnBoard
+[22 / 33] MuninnBoard
+[24 / 33] MuninnBoardTests-product
+[25 / 38]
+[29 / 38] MuninnBoardTests-product
+[33 / 37] MuninnBoardTests-product
+[35 / 37] MuninnBoardTests-product
+[38 / 40] muninn-board-product
+[40 / 42] muninn-board-product
+[42 / 42] muninn-board-product
+[54 / 64] MuninnStoreTests-product
+Build complete! (5,11 secs)
+Test Suite 'All tests' started at 2026-12-26 15:35:01.675.
+Test Suite 'All tests' passed at 2026-12-26 15:35:01.677.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.002) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:01.771.
+Test Suite 'All tests' passed at 2026-12-26 15:35:01.771.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:01.853.
+Test Suite 'All tests' passed at 2026-12-26 15:35:01.853.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:01.930.
+Test Suite 'All tests' passed at 2026-12-26 15:35:01.931.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.011.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.012.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.174.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.175.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.308.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.309.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.403.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.404.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.531.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.532.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.632.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.633.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'All tests' started at 2026-12-26 15:35:02.744.
+Test Suite 'All tests' passed at 2026-12-26 15:35:02.745.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Pause marker" started.
+◇ Suite "muninnd request routing" started.
+◇ Test survivesInTheDataDirectoryUntilCleared() started.
+◇ Test getAndHistory() started.
+◇ Test copyRestoresStoredRepresentations() started.
+◇ Test pinUnpinDeleteAndPause() started.
+◇ Test listAndSearchGoThroughSearchService() started.
+◇ Test protectedItemsAreHiddenWhateverTheRequestSays() started.
+◇ Test timelineCarriesPreviewsNotFullText() started.
+◇ Test helloAndStatus() started.
+◇ Test timelinePagesByEventNewestFirst() started.
+◇ Test payloadServesBytesAndStableCodes() started.
+◇ Test diagnosticsReportStoreAndCapture() started.
+◇ Test copyOfAnItemWithNoStoredContentIsUnsupported() started.
+◇ Test payloadOfAProtectedItemIsNotFound() started.
+◇ Test badRequestsGetStableCodes() started.
+◇ Test otherProtocolVersionsAreIncompatible() started.
+◇ Test timelineHidesProtectedItemsAndBoundsTheLimit() started.
+✔ Test survivesInTheDataDirectoryUntilCleared() passed after 0.019 seconds.
+✔ Test copyOfAnItemWithNoStoredContentIsUnsupported() passed after 0.019 seconds.
+✔ Test copyRestoresStoredRepresentations() passed after 0.019 seconds.
+✔ Test timelineCarriesPreviewsNotFullText() passed after 0.019 seconds.
+✔ Test helloAndStatus() passed after 0.019 seconds.
+✔ Test protectedItemsAreHiddenWhateverTheRequestSays() passed after 0.019 seconds.
+✔ Suite "Pause marker" passed after 0.019 seconds.
+✔ Test payloadServesBytesAndStableCodes() passed after 0.019 seconds.
+✔ Test listAndSearchGoThroughSearchService() passed after 0.019 seconds.
+✔ Test getAndHistory() passed after 0.020 seconds.
+✔ Test timelinePagesByEventNewestFirst() passed after 0.021 seconds.
+✔ Test pinUnpinDeleteAndPause() passed after 0.025 seconds.
+✔ Test otherProtocolVersionsAreIncompatible() passed after 0.025 seconds.
+✔ Test badRequestsGetStableCodes() passed after 0.025 seconds.
+✔ Test payloadOfAProtectedItemIsNotFound() passed after 0.026 seconds.
+✔ Test timelineHidesProtectedItemsAndBoundsTheLimit() passed after 0.026 seconds.
+✔ Test diagnosticsReportStoreAndCapture() passed after 0.040 seconds.
+✔ Suite "muninnd request routing" passed after 0.040 seconds.
+✔ Test run with 16 tests in 2 suites passed after 0.041 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Panel shortcuts" started.
+◇ Suite "Panel actions that fail" started.
+◇ Suite "Panel view model" started.
+◇ Suite "Menu bar state" started.
+◇ Suite "Setup view model" started.
+◇ Test selectAllReachesTheSearchTextWithoutAnEditMenu() started.
+◇ Test aFailedPauseLeavesTheStateAndSaysSo() started.
+◇ Test lettersFollowTheLayoutNotTheKeyPosition() started.
+◇ Test pauseGoesThroughTheBackend() started.
+◇ Test aFailedCopyKeepsThePanelOpenAndSaysSo() started.
+◇ Test aFailedDeletePutsTheRowBack() started.
+◇ Test deniedClipboardAccessShowsUnlessPaused() started.
+◇ Test aWorkingCopyClosesThePanel() started.
+◇ Test deleteRemovesTheSelectedEntry() started.
+◇ Test anUnreachableHelperShowsAsUnavailable() started.
+◇ Test theSelectionFollowsItsItemWhenANewCopyArrives() started.
+◇ Test oneMissedPollIsNotYetAttention() started.
+◇ Test aFailedOptionKeepsSetupOpenAndUntickedIt() started.
+◇ Test opensWithHistoryFromTheBackend() started.
+◇ Test olderItemsLoadWhenTheSelectionNearsTheEnd() started.
+◇ Test recordingPausedAndAttention() started.
+◇ Test searchNarrowsTheList() started.
+◇ Test pinnedOnlyFiltersAndResetsWhenThePanelReopens() started.
+✔ Test oneMissedPollIsNotYetAttention() passed after 0.001 seconds.
+✔ Test deniedClipboardAccessShowsUnlessPaused() passed after 0.001 seconds.
+◇ Test doneIsDisabledWhileTheHelperStarts() started.
+✔ Test recordingPausedAndAttention() passed after 0.001 seconds.
+✔ Suite "Menu bar state" passed after 0.001 seconds.
+✔ Test selectAllReachesTheSearchTextWithoutAnEditMenu() passed after 0.421 seconds.
+✔ Test lettersFollowTheLayoutNotTheKeyPosition() passed after 0.423 seconds.
+✔ Test doneIsDisabledWhileTheHelperStarts() passed after 0.423 seconds.
+✔ Test aFailedOptionKeepsSetupOpenAndUntickedIt() passed after 0.423 seconds.
+✔ Suite "Panel shortcuts" passed after 0.423 seconds.
+✔ Suite "Setup view model" passed after 0.423 seconds.
+✔ Test anUnreachableHelperShowsAsUnavailable() passed after 0.433 seconds.
+✔ Test opensWithHistoryFromTheBackend() passed after 0.433 seconds.
+✔ Test aFailedPauseLeavesTheStateAndSaysSo() passed after 0.445 seconds.
+✔ Test aFailedDeletePutsTheRowBack() passed after 0.445 seconds.
+✔ Test aFailedCopyKeepsThePanelOpenAndSaysSo() passed after 0.445 seconds.
+✔ Test aWorkingCopyClosesThePanel() passed after 0.445 seconds.
+✔ Suite "Panel actions that fail" passed after 0.445 seconds.
+✔ Test deleteRemovesTheSelectedEntry() passed after 0.445 seconds.
+✔ Test pauseGoesThroughTheBackend() passed after 0.445 seconds.
+✔ Test theSelectionFollowsItsItemWhenANewCopyArrives() passed after 0.445 seconds.
+✔ Test olderItemsLoadWhenTheSelectionNearsTheEnd() passed after 0.458 seconds.
+✔ Test pinnedOnlyFiltersAndResetsWhenThePanelReopens() passed after 0.470 seconds.
+✔ Test searchNarrowsTheList() passed after 0.602 seconds.
+✔ Suite "Panel view model" passed after 0.602 seconds.
+✔ Test run with 19 tests in 5 suites passed after 0.602 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "v2 store: long-lived readers" started.
+◇ Suite "v2 store: diagnostics" started.
+◇ Suite "v2 store: identity" started.
+◇ Suite "v2 store: events and index" started.
+◇ Suite "Timeline pages" started.
+◇ Suite "v2 store: payloads" started.
+◇ Suite "v2 store: assets and deletion" started.
+◇ Test captureNeedsExactlyOnePrimary() started.
+◇ Suite "v2 store: schema" started.
+◇ Test sameImageBytesAreOneItem() started.
+◇ Test lineEndingsAndUnicodeFormsAreNormalizedForIdentity() started.
+◇ Test omittedPrimaryIsNeverDeduplicated() started.
+◇ Test historyKeepsSourceAndAvailableTypes() started.
+◇ Test eventsInTheSameMillisecondAreNeitherSkippedNorRepeated() started.
+◇ Test browserAndTerminalCopiesOfTheSameTextMerge() started.
+◇ Test selfCopyRecordsOneMuninnEvent() started.
+◇ Test sameTextAgainIsOneItemWithSeveralEvents() started.
+◇ Test anItemCopiedAgainDoesNotHideItsOldNeighbours() started.
+◇ Test staleItemsAreReindexedOnStart() started.
+◇ Test staleAndEmptyAreReported() started.
+◇ Test readerStaysConsistentAcrossWrites() started.
+◇ Test filesPreviewNamesTheFirstFileAndCountsTheRest() started.
+◇ Test anEmptyStoreIsAnEmptyPage() started.
+◇ Test pinAndProtect() started.
+◇ Test assetsGoOutOneStoredChunkAtATime() started.
+◇ Test soundDatabaseReportsOk() started.
+◇ Test textIsSlicedByBytesAndReassemblesExactly() started.
+◇ Test emptyTextIsOneEmptyChunk() started.
+◇ Test deleteRemovesEverythingAndKeepsSharedAssets() started.
+◇ Test assetsAreChunkedAndReadBackInOrder() started.
+◇ Test selectorPicksByKindOrUTIAndDefaultsToPrimary() started.
+◇ Test omittedStoredMatchIsPreferredAndAllOmittedIsReported() started.
+◇ Test missingItemOutOfRangeChunkAndForeignRepresentation() started.
+◇ Test v1DatabaseIsRefusedWithDeleteAdvice() started.
+◇ Test fileReferencesPasteAsTheirURL() started.
+◇ Test unknownNewerMigrationIsAStartupError() started.
+◇ Test migrationsAreRecordedOnce() started.
+◇ Test checksumMismatchIsAStartupError() started.
+✔ Test historyKeepsSourceAndAvailableTypes() passed after 0.068 seconds.
+✔ Test sameImageBytesAreOneItem() passed after 0.069 seconds.
+✔ Test browserAndTerminalCopiesOfTheSameTextMerge() passed after 0.069 seconds.
+✔ Test captureNeedsExactlyOnePrimary() passed after 0.069 seconds.
+✔ Test omittedPrimaryIsNeverDeduplicated() passed after 0.069 seconds.
+✔ Test selfCopyRecordsOneMuninnEvent() passed after 0.069 seconds.
+✔ Test lineEndingsAndUnicodeFormsAreNormalizedForIdentity() passed after 0.070 seconds.
+✔ Test sameTextAgainIsOneItemWithSeveralEvents() passed after 0.069 seconds.
+✔ Test anItemCopiedAgainDoesNotHideItsOldNeighbours() passed after 0.069 seconds.
+✔ Test staleItemsAreReindexedOnStart() passed after 0.069 seconds.
+✔ Test eventsInTheSameMillisecondAreNeitherSkippedNorRepeated() passed after 0.070 seconds.
+✔ Test anEmptyStoreIsAnEmptyPage() passed after 0.069 seconds.
+✔ Test assetsGoOutOneStoredChunkAtATime() passed after 0.069 seconds.
+✔ Test soundDatabaseReportsOk() passed after 0.069 seconds.
+✔ Test staleAndEmptyAreReported() passed after 0.070 seconds.
+✔ Test pinAndProtect() passed after 0.069 seconds.
+✔ Test filesPreviewNamesTheFirstFileAndCountsTheRest() passed after 0.069 seconds.
+✔ Test v1DatabaseIsRefusedWithDeleteAdvice() passed after 0.069 seconds.
+✔ Test readerStaysConsistentAcrossWrites() passed after 0.070 seconds.
+✔ Test emptyTextIsOneEmptyChunk() passed after 0.069 seconds.
+✔ Test textIsSlicedByBytesAndReassemblesExactly() passed after 0.069 seconds.
+✔ Suite "v2 store: events and index" passed after 0.070 seconds.
+✔ Suite "v2 store: identity" passed after 0.070 seconds.
+✔ Suite "Timeline pages" passed after 0.070 seconds.
+✔ Suite "v2 store: diagnostics" passed after 0.070 seconds.
+✔ Suite "v2 store: long-lived readers" passed after 0.070 seconds.
+✔ Test assetsAreChunkedAndReadBackInOrder() passed after 0.072 seconds.
+✔ Test omittedStoredMatchIsPreferredAndAllOmittedIsReported() passed after 0.075 seconds.
+✔ Test selectorPicksByKindOrUTIAndDefaultsToPrimary() passed after 0.077 seconds.
+✔ Test missingItemOutOfRangeChunkAndForeignRepresentation() passed after 0.082 seconds.
+✔ Test fileReferencesPasteAsTheirURL() passed after 0.082 seconds.
+✔ Suite "v2 store: payloads" passed after 0.082 seconds.
+✔ Test migrationsAreRecordedOnce() passed after 0.083 seconds.
+✔ Test deleteRemovesEverythingAndKeepsSharedAssets() passed after 0.083 seconds.
+✔ Suite "v2 store: assets and deletion" passed after 0.083 seconds.
+✔ Test unknownNewerMigrationIsAStartupError() passed after 0.083 seconds.
+✔ Test checksumMismatchIsAStartupError() passed after 0.055 seconds.
+✔ Suite "v2 store: schema" passed after 0.086 seconds.
+✔ Test run with 30 tests in 8 suites passed after 0.086 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "SearchService: query handling" started.
+◇ Suite "SearchService: filters and policy" started.
+◇ Suite "SearchService: relevance cases (§4.7)" started.
+◇ Test previewIsSizeCapped() started.
+◇ Test emptyQueryListsByRecency() started.
+◇ Test limitTotalAndHasMore() started.
+◇ Test specialCharactersDontBreakTheQuery() started.
+◇ Test dateRangeMatchesAnyCapture() started.
+◇ Test cancelledSearchThrowsCancellation() started.
+◇ Test pinnedFilterAndBoost() started.
+◇ Test typeFilterUsesKindsAndUTIConformance() started.
+◇ Test shortTermsUseTheFallback() started.
+◇ Test expectedItemIsInTopFive(query:key:) started.
+◇ Test protectedItemsAreExcludedWithoutLeakingCounts() started.
+◇ Test recencyBreaksTiesBetweenEqualMatches() started.
+◇ Test appFilterMatchesBundleIDOrName() started.
+◇ Test deletedItemsDisappearFromSearch() started.
+◇ Test betterMatchOutranksMoreRecentWeakerMatch() started.
+◇ Test case passing 2 arguments query → "acao", key → "acao" to expectedItemIsInTopFive(query:key:) started.
+◇ Test case passing 2 arguments query → "webhook", key → "webhook" to expectedItemIsInTopFive(query:key:) started.
+◇ Test case passing 2 arguments query → "/api/v2/inv", key → "url" to expectedItemIsInTopFive(query:key:) started.
+◇ Test case passing 2 arguments query → "1e-9d4a-", key → "uuid" to expectedItemIsInTopFive(query:key:) started.
+◇ Test case passing 2 arguments query → "func handle(", key → "func" to expectedItemIsInTopFive(query:key:) started.
+◇ Test case passing 2 arguments query → "reuniao", key → "pt-in-en" to expectedItemIsInTopFive(query:key:) started.
+✔ Test previewIsSizeCapped() passed after 0.021 seconds.
+✔ Test typeFilterUsesKindsAndUTIConformance() passed after 0.021 seconds.
+✔ Test recencyBreaksTiesBetweenEqualMatches() passed after 0.021 seconds.
+✔ Test protectedItemsAreExcludedWithoutLeakingCounts() passed after 0.021 seconds.
+✔ Test emptyQueryListsByRecency() passed after 0.021 seconds.
+✔ Test dateRangeMatchesAnyCapture() passed after 0.021 seconds.
+✔ Test pinnedFilterAndBoost() passed after 0.021 seconds.
+✔ Test specialCharactersDontBreakTheQuery() passed after 0.021 seconds.
+✔ Test shortTermsUseTheFallback() passed after 0.021 seconds.
+✔ Test cancelledSearchThrowsCancellation() passed after 0.035 seconds.
+✔ Test limitTotalAndHasMore() passed after 0.035 seconds.
+✔ Suite "SearchService: query handling" passed after 0.035 seconds.
+✔ Test deletedItemsDisappearFromSearch() passed after 0.058 seconds.
+✔ Test betterMatchOutranksMoreRecentWeakerMatch() passed after 0.058 seconds.
+✔ Test appFilterMatchesBundleIDOrName() passed after 0.061 seconds.
+✔ Suite "SearchService: filters and policy" passed after 0.062 seconds.
+✔ Test expectedItemIsInTopFive(query:key:) with 6 test cases passed after 0.151 seconds.
+✔ Suite "SearchService: relevance cases (§4.7)" passed after 0.151 seconds.
+✔ Test run with 15 tests in 3 suites passed after 0.151 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "Helper restart policy" started.
+➜ Suite "Panel end to end" skipped.
+◇ Suite LaunchReasonTests started.
+➜ Suite "Ledger end to end" skipped.
+◇ Test aStableRunResetsTheBackoff() started.
+◇ Test itNeverGivesUp() started.
+◇ Test anyOtherLaunchIsManual() started.
+➜ Test aSessionAtTheKeyboard() skipped.
+◇ Suite "Panel placement" started.
+◇ Test quickExitsBackOffUpToTheCeiling() started.
+➜ Test aCopyReachesTheLedger() skipped.
+◇ Test anIconHiddenAboveTheDisplayDoesNotPullThePanelOffIt() started.
+◇ Test aLoginLaunchIsRecognised() started.
+◇ Test staysOnASecondDisplayWithItsIcon() started.
+◇ Suite LedgerWiringTests started.
+◇ Test keptInsideTheRightEdge() started.
+◇ Test quittingTakesOptionCommandQ() started.
+◇ Test withoutAHelperTheLedgerSaysSoAndShowsNothing() started.
+✔ Test anIconHiddenAboveTheDisplayDoesNotPullThePanelOffIt() passed after 0.001 seconds.
+◇ Test theMenuHasSettingsAndNoCutOrPaste() started.
+✔ Test aStableRunResetsTheBackoff() passed after 0.001 seconds.
+◇ Test centredUnderTheIcon() started.
+◇ Test theModelGroupsSyntheticDataIntoDaysAndEpisodes() started.
+✔ Test quickExitsBackOffUpToTheCeiling() passed after 0.001 seconds.
+◇ Test theLedgerMenuClosesTheBookOnCommandQAndQuitsOnOptionCommandQ() started.
+✔ Test centredUnderTheIcon() passed after 0.001 seconds.
+✔ Test keptInsideTheRightEdge() passed after 0.001 seconds.
+✔ Test staysOnASecondDisplayWithItsIcon() passed after 0.001 seconds.
+✔ Suite "Panel placement" passed after 0.001 seconds.
+✔ Test itNeverGivesUp() passed after 0.002 seconds.
+✔ Suite "Helper restart policy" passed after 0.003 seconds.
+✔ Test aLoginLaunchIsRecognised() passed after 0.004 seconds.
+✔ Test anyOtherLaunchIsManual() passed after 0.005 seconds.
+✔ Suite LaunchReasonTests passed after 0.005 seconds.
+✔ Test theMenuHasSettingsAndNoCutOrPaste() passed after 0.112 seconds.
+✔ Test quittingTakesOptionCommandQ() passed after 0.112 seconds.
+✔ Test withoutAHelperTheLedgerSaysSoAndShowsNothing() passed after 0.123 seconds.
+✔ Test theLedgerMenuClosesTheBookOnCommandQAndQuitsOnOptionCommandQ() passed after 0.123 seconds.
+✔ Test theModelGroupsSyntheticDataIntoDaysAndEpisodes() passed after 0.123 seconds.
+✔ Suite LedgerWiringTests passed after 0.123 seconds.
+✔ Test run with 16 tests in 6 suites passed after 0.124 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite LedgerScrollTests started.
+◇ Suite LedgerReaderTests started.
+◇ Suite LedgerRefreshTests started.
+◇ Suite LedgerGapTests started.
+◇ Suite TimelineEventMappingTests started.
+◇ Suite LedgerRecordingTests started.
+◇ Suite LedgerNavigationTests started.
+◇ Suite UserDefaultsGapStoreTests started.
+◇ Suite LedgerPagingTests started.
+◇ Suite LedgerCommandTests started.
+◇ Test aLongClipIsReadWhole() started.
+◇ Suite ReaderTitleTests started.
+◇ Suite EpisodeGroupingTests started.
+◇ Test theGapIsClampedToItsRange() started.
+◇ Suite LedgerLoadStateTests started.
+◇ Test aTextRowKeepsTheEventsApp() started.
+◇ Test settingTheGapPersistsAndReRules() started.
+◇ Test anOverrideWinsAndLeavesTheSavedGapAlone() started.
+◇ Test aFileRowShowsItsName() started.
+◇ Test aFailedReadSaysSo() started.
+◇ Test downArrowWalksEveryEntryTopToBottom() started.
+◇ Test optionDownFromMidEpisodeGoesToTheNextEpisode() started.
+◇ Test optionArrowJumpsByEpisode() started.
+◇ Test roundTripsThroughUserDefaults() started.
+◇ Test newCapturesDoNotMoveWhatYouAreReading() started.
+◇ Test twoRequestsAtOnceLoadOnePage() started.
+◇ Test aShortClipNeedsNoSecondRead() started.
+◇ Test aFailedOlderPageSaysSoAndCanBeRetried() started.
+◇ Test aFileNameWinsOverItsURL() started.
+◇ Test commandQClosesAndNeverQuits() started.
+◇ Test mirrorsTheInjectedStatus() started.
+◇ Test spaceTogglesTheReader() started.
+◇ Test commandCommaOpensSettings() started.
+◇ Test noProviderWithASyntheticBannerReportsSynthetic() started.
+◇ Test adjustingGapRerulesTheBook() started.
+◇ Test aSavedGapLoadsOnInit() started.
+◇ Test theKeyboardRevealsTheRowItSelects() started.
+◇ Test headingsMoveOnAtMidnight() started.
+◇ Test aDeletedSelectionMovesToANeighbour() started.
+◇ Test olderEntriesLoadUntilTheLogEnds() started.
+◇ Test aLostHelperKeepsThePageAndSaysItMayBeOld() started.
+◇ Test aNewCaptureAppearsByItself() started.
+◇ Test commandRReloads() started.
+◇ Test plainKeysAreNotCommands() started.
+◇ Test reloadKeepsOlderPagesAndDropsDeletedClips() started.
+◇ Test optionCommandQQuits() started.
+◇ Test shortTextDoesNotRepeatAsTitleAndBody() started.
+◇ Test linkKeepsItsHostAsTitle() started.
+◇ Test aWindowOpenedBeforeTheHelperIsReadyFillsIn() started.
+◇ Test commandWCloses() started.
+◇ Test fileKeepsItsName() started.
+◇ Test gapIsInclusiveAtTheThreshold() started.
+◇ Test aCutLoneEntryIsNotCalledAStray() started.
+◇ Test dayGroupingIsNewestFirstEpisodesNewestFirstEntriesOldestFirst() started.
+◇ Test everyPieceOfACutRunIsPartial() started.
+◇ Test aBurstBiggerThanAStepLeavesNoHole() started.
+◇ Test todayAndYesterdayGetDiaryHeadings() started.
+◇ Test headerNamesTheHourAndDistinctAppsInOrder() started.
+◇ Test gapLongerThanThresholdSplits() started.
+◇ Test maxSpanCutsAnAllAfternoonTrickle() started.
+◇ Test copyingAnOldClipAgainUpdatesItsOldRows() started.
+◇ Test aThrownErrorSurfacesWithItsMessage() started.
+◇ Test loneCopyIsAStray() started.
+◇ Test theOldestRunIsPartialWhileOlderEntriesExist() started.
+◇ Test loadedWhenEntriesComeBack() started.
+◇ Test burstWithinGapIsOneEpisode() started.
+◇ Test aSilentHelperIsNotAnEmptyLedger() started.
+◇ Test emptyStoreIsAnExplicitEmptyState() started.
+◇ Test aRunAcrossMidnightSplitsAtTheDayBoundary() started.
+✔ Test aFileRowShowsItsName() passed after 0.001 seconds.
+✔ Test aTextRowKeepsTheEventsApp() passed after 0.001 seconds.
+✔ Test commandQClosesAndNeverQuits() passed after 0.001 seconds.
+✔ Test commandCommaOpensSettings() passed after 0.005 seconds.
+✔ Test plainKeysAreNotCommands() passed after 0.005 seconds.
+✔ Test optionCommandQQuits() passed after 0.005 seconds.
+✔ Test shortTextDoesNotRepeatAsTitleAndBody() passed after 0.005 seconds.
+✔ Test commandWCloses() passed after 0.005 seconds.
+✔ Test fileKeepsItsName() passed after 0.006 seconds.
+✔ Test commandRReloads() passed after 0.006 seconds.
+✔ Test linkKeepsItsHostAsTitle() passed after 0.006 seconds.
+✔ Test aFileNameWinsOverItsURL() passed after 0.006 seconds.
+✔ Test loneCopyIsAStray() passed after 0.007 seconds.
+✔ Test headerNamesTheHourAndDistinctAppsInOrder() passed after 0.007 seconds.
+✔ Suite LedgerCommandTests passed after 0.008 seconds.
+✔ Test noProviderWithASyntheticBannerReportsSynthetic() passed after 0.008 seconds.
+✔ Suite TimelineEventMappingTests passed after 0.008 seconds.
+✔ Test burstWithinGapIsOneEpisode() passed after 0.007 seconds.
+✔ Suite ReaderTitleTests passed after 0.008 seconds.
+✔ Test gapLongerThanThresholdSplits() passed after 0.010 seconds.
+✔ Test maxSpanCutsAnAllAfternoonTrickle() passed after 0.010 seconds.
+✔ Test aCutLoneEntryIsNotCalledAStray() passed after 0.011 seconds.
+✔ Test gapIsInclusiveAtTheThreshold() passed after 0.011 seconds.
+✔ Test dayGroupingIsNewestFirstEpisodesNewestFirstEntriesOldestFirst() passed after 0.013 seconds.
+✔ Test everyPieceOfACutRunIsPartial() passed after 0.013 seconds.
+✔ Test aRunAcrossMidnightSplitsAtTheDayBoundary() passed after 0.013 seconds.
+✔ Test todayAndYesterdayGetDiaryHeadings() passed after 0.014 seconds.
+✔ Test theOldestRunIsPartialWhileOlderEntriesExist() passed after 0.014 seconds.
+✔ Suite EpisodeGroupingTests passed after 0.015 seconds.
+✔ Test roundTripsThroughUserDefaults() passed after 0.052 seconds.
+✔ Test aSavedGapLoadsOnInit() passed after 0.052 seconds.
+✔ Suite UserDefaultsGapStoreTests passed after 0.052 seconds.
+✔ Test theGapIsClampedToItsRange() passed after 0.052 seconds.
+✔ Test settingTheGapPersistsAndReRules() passed after 0.053 seconds.
+✔ Test anOverrideWinsAndLeavesTheSavedGapAlone() passed after 0.053 seconds.
+✔ Suite LedgerGapTests passed after 0.053 seconds.
+✔ Test downArrowWalksEveryEntryTopToBottom() passed after 0.053 seconds.
+✔ Test optionDownFromMidEpisodeGoesToTheNextEpisode() passed after 0.053 seconds.
+✔ Test optionArrowJumpsByEpisode() passed after 0.053 seconds.
+✔ Test spaceTogglesTheReader() passed after 0.250 seconds.
+✔ Test mirrorsTheInjectedStatus() passed after 0.250 seconds.
+✔ Test adjustingGapRerulesTheBook() passed after 0.251 seconds.
+✔ Suite LedgerRecordingTests passed after 0.251 seconds.
+✔ Test theKeyboardRevealsTheRowItSelects() passed after 0.250 seconds.
+✔ Suite LedgerNavigationTests passed after 0.251 seconds.
+✔ Test aThrownErrorSurfacesWithItsMessage() passed after 0.250 seconds.
+✔ Test loadedWhenEntriesComeBack() passed after 0.250 seconds.
+✔ Test emptyStoreIsAnExplicitEmptyState() passed after 0.250 seconds.
+✔ Test aSilentHelperIsNotAnEmptyLedger() passed after 0.250 seconds.
+✔ Suite LedgerLoadStateTests passed after 0.251 seconds.
+✔ Test aLongClipIsReadWhole() passed after 0.263 seconds.
+✔ Test aShortClipNeedsNoSecondRead() passed after 0.263 seconds.
+✔ Test aFailedReadSaysSo() passed after 0.263 seconds.
+✔ Suite LedgerReaderTests passed after 0.264 seconds.
+✔ Test headingsMoveOnAtMidnight() passed after 0.274 seconds.
+✔ Test aNewCaptureAppearsByItself() passed after 0.278 seconds.
+✔ Test aWindowOpenedBeforeTheHelperIsReadyFillsIn() passed after 0.278 seconds.
+✔ Test copyingAnOldClipAgainUpdatesItsOldRows() passed after 0.278 seconds.
+✔ Test twoRequestsAtOnceLoadOnePage() passed after 0.279 seconds.
+✔ Test aLostHelperKeepsThePageAndSaysItMayBeOld() passed after 0.283 seconds.
+✔ Test olderEntriesLoadUntilTheLogEnds() passed after 0.284 seconds.
+✔ Test aFailedOlderPageSaysSoAndCanBeRetried() passed after 0.284 seconds.
+✔ Suite LedgerPagingTests passed after 0.284 seconds.
+✔ Test reloadKeepsOlderPagesAndDropsDeletedClips() passed after 0.290 seconds.
+✔ Test aDeletedSelectionMovesToANeighbour() passed after 0.290 seconds.
+✔ Test aBurstBiggerThanAStepLeavesNoHole() passed after 0.292 seconds.
+✔ Suite LedgerRefreshTests passed after 0.293 seconds.
+✔ Test newCapturesDoNotMoveWhatYouAreReading() passed after 1.587 seconds.
+◇ Test atTheTopNewCapturesShow() started.
+✔ Test atTheTopNewCapturesShow() passed after 1.850 seconds.
+◇ Test closingTheWindowStopsTheReads() started.
+✔ Test closingTheWindowStopsTheReads() passed after 5.319 seconds.
+◇ Test reachingTheEndLoadsTheRest() started.
+✔ Test reachingTheEndLoadsTheRest() passed after 0.926 seconds.
+✔ Suite LedgerScrollTests passed after 9.684 seconds.
+✔ Test run with 59 tests in 13 suites passed after 9.685 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite StoreLedgerSourceTests started.
+◇ Test readsEntriesFromACopyReadOnly() started.
+◇ Test emptyStoreReadsNoEntriesNeverSynthetic() started.
+◇ Test refusesTheLiveDataDirectory() started.
+✔ Test refusesTheLiveDataDirectory() passed after 0.001 seconds.
+✔ Test emptyStoreReadsNoEntriesNeverSynthetic() passed after 0.011 seconds.
+✔ Test readsEntriesFromACopyReadOnly() passed after 0.013 seconds.
+✔ Suite StoreLedgerSourceTests passed after 0.013 seconds.
+✔ Test run with 3 tests in 1 suite passed after 0.014 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "IPC messages" started.
+◇ Suite "IPC transport" started.
+◇ Test requestsEncodeMethodAndParams() started.
+◇ Test datesAreISO8601UTCWithMilliseconds() started.
+◇ Test aHungHelperTimesOutInsteadOfBlocking() started.
+◇ Test errorCodesMapToCLIExitCodes() started.
+◇ Test slowRequestsRunConcurrently() started.
+◇ Test failureEnvelopeThrowsFromGet() started.
+◇ Test roundtripDecodesData() started.
+◇ Test oversizedRequestIsRejected() started.
+◇ Test clientsThatLeaveAtOnceDoNotKillTheServer() started.
+◇ Test socketFileIsOwnerOnly() started.
+◇ Test missingSocketIsATransportError() started.
+◇ Test aClientThatLeavesBeforeTheReplyDoesNotKillTheServer() started.
+◇ Test undecodableResponseIsReportedAsIncompatible() started.
+✔ Test errorCodesMapToCLIExitCodes() passed after 0.001 seconds.
+✔ Test missingSocketIsATransportError() passed after 0.102 seconds.
+✔ Test requestsEncodeMethodAndParams() passed after 0.102 seconds.
+✔ Test datesAreISO8601UTCWithMilliseconds() passed after 0.102 seconds.
+✔ Test socketFileIsOwnerOnly() passed after 0.102 seconds.
+✔ Suite "IPC messages" passed after 0.103 seconds.
+✔ Test undecodableResponseIsReportedAsIncompatible() passed after 0.102 seconds.
+✔ Test roundtripDecodesData() passed after 0.103 seconds.
+✔ Test failureEnvelopeThrowsFromGet() passed after 0.103 seconds.
+✔ Test aHungHelperTimesOutInsteadOfBlocking() passed after 0.202 seconds.
+✔ Test clientsThatLeaveAtOnceDoNotKillTheServer() passed after 0.309 seconds.
+✔ Test oversizedRequestIsRejected() passed after 0.377 seconds.
+✔ Test slowRequestsRunConcurrently() passed after 0.407 seconds.
+✔ Test aClientThatLeavesBeforeTheReplyDoesNotKillTheServer() passed after 0.739 seconds.
+✔ Suite "IPC transport" passed after 0.739 seconds.
+✔ Test run with 13 tests in 2 suites passed after 0.739 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "CapturePolicy" started.
+◇ Suite "CaptureMonitor" started.
+◇ Test capturesTextWithHighConfidenceSource() started.
+◇ Test privacyTypesSkipEverything() started.
+◇ Test plainTextIsPrimaryWithRichAlternates() started.
+◇ Test fileReferencesIgnoreFinderExtras() started.
+◇ Test selfCopyMarkerIsRecognized() started.
+◇ Test compactRasterIsPreferredOverTIFF() started.
+◇ Test privacySkipLeavesNoTrace() started.
+◇ Test ownWritesAreNotMissedAndRecordedAsSelfCopies() started.
+◇ Test changesWhilePausedAreIgnored() started.
+◇ Test undeliveredPrimaryIsReplacedByWhatWasRead() started.
+◇ Test richTextWithoutPlainBecomesPrimary() started.
+◇ Test appPrivateTypesAloneAreNothingToKeep() started.
+◇ Test writerRestoresDataAndFileItems() started.
+◇ Test oversizedRepresentationIsOmittedNotTruncated() started.
+◇ Test backpressureDropsWhatDoesntFit() started.
+◇ Test nothingIsReadWhileMacOSDeniesAccess() started.
+◇ Test gapsBetweenPollsAreCountedAsMissed() started.
+◇ Test fileReferencesAreKeptWithoutTouchingFiles() started.
+✔ Test selfCopyMarkerIsRecognized() passed after 0.001 seconds.
+✔ Test appPrivateTypesAloneAreNothingToKeep() passed after 0.001 seconds.
+✔ Test privacyTypesSkipEverything() passed after 0.001 seconds.
+✔ Test richTextWithoutPlainBecomesPrimary() passed after 0.001 seconds.
+✔ Test fileReferencesIgnoreFinderExtras() passed after 0.001 seconds.
+✔ Test compactRasterIsPreferredOverTIFF() passed after 0.001 seconds.
+✔ Test plainTextIsPrimaryWithRichAlternates() passed after 0.001 seconds.
+✔ Suite "CapturePolicy" passed after 0.001 seconds.
+✔ Test backpressureDropsWhatDoesntFit() passed after 0.009 seconds.
+✔ Test capturesTextWithHighConfidenceSource() passed after 0.010 seconds.
+✔ Test ownWritesAreNotMissedAndRecordedAsSelfCopies() passed after 0.010 seconds.
+✔ Test oversizedRepresentationIsOmittedNotTruncated() passed after 0.010 seconds.
+✔ Test gapsBetweenPollsAreCountedAsMissed() passed after 0.010 seconds.
+✔ Test fileReferencesAreKeptWithoutTouchingFiles() passed after 0.010 seconds.
+✔ Test nothingIsReadWhileMacOSDeniesAccess() passed after 0.010 seconds.
+✔ Test undeliveredPrimaryIsReplacedByWhatWasRead() passed after 0.011 seconds.
+✔ Test writerRestoresDataAndFileItems() passed after 0.011 seconds.
+✔ Test privacySkipLeavesNoTrace() passed after 0.065 seconds.
+✔ Test changesWhilePausedAreIgnored() passed after 0.065 seconds.
+✔ Suite "CaptureMonitor" passed after 0.066 seconds.
+✔ Test run with 18 tests in 2 suites passed after 0.066 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "CLI JSON schemas" started.
+◇ Suite "CLI list and search" started.
+◇ Suite "CLI paste" started.
+◇ Suite "CLI arguments" started.
+◇ Suite "CLI debug send and limits" started.
+◇ Suite "CLI item commands" started.
+◇ Suite "CLI doctor" started.
+◇ Test errorsMatchTheErrorSchema(arguments:) started.
+◇ Suite "CLI helper state" started.
+◇ Test doctorMatchesItsSchema(helperUp:) started.
+◇ Test everySchemaIsListedAndParses() started.
+◇ Test nonTextItemsAreDescribed() started.
+◇ Test listJSONCarriesSchemaVersionTotalAndHasMore() started.
+◇ Test filterOnlySearchIsAllowed() started.
+◇ Test listAllSendsNoLimit() started.
+◇ Test validatorRejectsDrift() started.
+◇ Test helperErrorsMatchTheErrorSchema() started.
+◇ Test outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test searchSendsQueryAndFilters() started.
+◇ Test listPrintsATableAndNoticesTruncation() started.
+◇ Test previewsAreCutAtWidthAndMarked() started.
+◇ Test case passing 1 argument arguments → ["status"] to errorsMatchTheErrorSchema(arguments:) started.
+◇ Test case passing 1 argument arguments → ["get"] to errorsMatchTheErrorSchema(arguments:) started.
+◇ Test limitsMatchTheirSchema() started.
+◇ Test case passing 1 argument arguments → ["paste", "1"] to errorsMatchTheErrorSchema(arguments:) started.
+◇ Test case passing 1 argument helperUp → true to doctorMatchesItsSchema(helperUp:) started.
+◇ Test case passing 1 argument helperUp → false to doctorMatchesItsSchema(helperUp:) started.
+◇ Test noInteractiveIsAcceptedEverywhere() started.
+◇ Test limitsNeedNoHelper() started.
+◇ Test debugSendRelaysEachLineAndAddsTheVersion() started.
+◇ Test pasteWritesExactBytesAcrossChunks() started.
+◇ Test pasteErrorsGoToStderrWithStableExitCodes() started.
+◇ Test deniedClipboardAccessFailsTheCaptureCheck() started.
+◇ Test notFoundExits2WithStderrOnly() started.
+◇ Test incompatibleHelperFailsTheVersionCheck() started.
+◇ Test healthyHelperPassesAndUnbuiltChecksAreSkippedNotFaked() started.
+◇ Test problemsExit5WithAFix(paused:storeErrors:check:failing:) started.
+◇ Test unreachableHelperIsAFailedCheckNotExit3() started.
+◇ Test case passing 4 arguments arguments → ["status"], method → .status, schema → "status.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test aChunkFromAnotherRepresentationIsAnInternalError() started.
+◇ Test getOfANonTextItemListsRepresentations() started.
+◇ Test getJSONIsTheFullDetail() started.
+◇ Test historyListsEvents() started.
+◇ Test getPrintsExactContentWithNoAddedNewline() started.
+◇ Test garbledResponseIsIncompatible() started.
+◇ Test itemCommands(arguments:method:expected:) started.
+◇ Test unreachableHelperExits3() started.
+◇ Test statusShowsCounters() started.
+◇ Test pauseAndResume() started.
+◇ Test usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 4 arguments arguments → ["status"], method → .status, schema → "status.json", variant → "sparse" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test helperErrorsMapToExitCodes(code:exit:) started.
+◇ Test helpAndVersion() started.
+◇ Test usageErrorInJSONModeIsAnErrorObjectOnStderr() started.
+◇ Test case passing 4 arguments arguments → ["list"], method → .list, schema → "page.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["search", "--type", "image"], method → .search, schema → "page.json", variant → "sparse" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["history", "3"], method → .history, schema → "history.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["history", "3"], method → .history, schema → "history.json", variant → "sparse" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["get", "4"], method → .get, schema → "get.json", variant → "sparse" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["copy", "3"], method → .copy, schema → "item-ref.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["delete", "3"], method → .delete, schema → "item-ref.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["pause"], method → .pause, schema → "paused.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments arguments → ["get", "3"], method → .get, schema → "get.json", variant → "rich" to outputsMatchTheirSchemas(arguments:method:schema:variant:) started.
+◇ Test case passing 4 arguments paused → true, storeErrors → 0, check → ["ok"], failing → "capture" to problemsExit5WithAFix(paused:storeErrors:check:failing:) started.
+◇ Test case passing 4 arguments paused → false, storeErrors → 2, check → ["ok"], failing → "capture" to problemsExit5WithAFix(paused:storeErrors:check:failing:) started.
+◇ Test case passing 4 arguments paused → false, storeErrors → 0, check → ["row 3 missing"], failing → "database" to problemsExit5WithAFix(paused:storeErrors:check:failing:) started.
+◇ Test case passing 3 arguments arguments → ["copy", "4"], method → .copy, expected → "copied #4" to itemCommands(arguments:method:expected:) started.
+◇ Test case passing 3 arguments arguments → ["pin", "4"], method → .pin, expected → "pinned #4" to itemCommands(arguments:method:expected:) started.
+◇ Test case passing 1 argument arguments → ["teleport"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["get"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 2 arguments code → .internal, exit → 7 to helperErrorsMapToExitCodes(code:exit:) started.
+◇ Test case passing 1 argument arguments → ["get", "abc"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["get", "0"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 2 arguments code → .incompatible, exit → 8 to helperErrorsMapToExitCodes(code:exit:) started.
+◇ Test case passing 3 arguments arguments → ["unpin", "4"], method → .unpin, expected → "unpinned #4" to itemCommands(arguments:method:expected:) started.
+◇ Test case passing 2 arguments code → .busy, exit → 9 to helperErrorsMapToExitCodes(code:exit:) started.
+◇ Test case passing 1 argument arguments → ["copy"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["pin", "1", "2"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 2 arguments code → .invalidRequest, exit → 1 to helperErrorsMapToExitCodes(code:exit:) started.
+◇ Test case passing 1 argument arguments → ["list", "--limit", "0"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["list", "--limit"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["list", "--limit", "5", "--all"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["list", "--bogus"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 3 arguments arguments → ["delete", "4"], method → .delete, expected → "deleted #4" to itemCommands(arguments:method:expected:) started.
+◇ Test case passing 1 argument arguments → ["search", "--type", "spreadsheet"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["search", "--since", "yesterday-ish"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["status", "extra"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["paste"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["paste", "3", "--as", "spreadsheet"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["paste", "3", "--as"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["doctor", "now"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["search"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["debug"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+◇ Test case passing 1 argument arguments → ["debug", "receive"] to usageErrorsExit1WithNothingOnStdout(arguments:) started.
+✔ Test everySchemaIsListedAndParses() passed after 0.041 seconds.
+✔ Test validatorRejectsDrift() passed after 0.041 seconds.
+✔ Test listJSONCarriesSchemaVersionTotalAndHasMore() passed after 0.105 seconds.
+✔ Test filterOnlySearchIsAllowed() passed after 0.114 seconds.
+✔ Test nonTextItemsAreDescribed() passed after 0.136 seconds.
+✔ Test debugSendRelaysEachLineAndAddsTheVersion() passed after 0.147 seconds.
+✔ Test helperErrorsMatchTheErrorSchema() passed after 0.149 seconds.
+✔ Test doctorMatchesItsSchema(helperUp:) with 2 test cases passed after 0.151 seconds.
+✔ Test aChunkFromAnotherRepresentationIsAnInternalError() passed after 0.158 seconds.
+✔ Test noInteractiveIsAcceptedEverywhere() passed after 0.164 seconds.
+✔ Test listAllSendsNoLimit() passed after 0.167 seconds.
+✔ Test previewsAreCutAtWidthAndMarked() passed after 0.169 seconds.
+✔ Test garbledResponseIsIncompatible() passed after 0.177 seconds.
+✔ Test limitsMatchTheirSchema() passed after 0.190 seconds.
+✔ Test usageErrorInJSONModeIsAnErrorObjectOnStderr() passed after 0.190 seconds.
+✔ Test getPrintsExactContentWithNoAddedNewline() passed after 0.193 seconds.
+✔ Test errorsMatchTheErrorSchema(arguments:) with 3 test cases passed after 0.202 seconds.
+✔ Test searchSendsQueryAndFilters() passed after 0.205 seconds.
+✔ Test getJSONIsTheFullDetail() passed after 0.203 seconds.
+✔ Test deniedClipboardAccessFailsTheCaptureCheck() passed after 0.204 seconds.
+✔ Test incompatibleHelperFailsTheVersionCheck() passed after 0.206 seconds.
+✔ Test getOfANonTextItemListsRepresentations() passed after 0.210 seconds.
+✔ Test notFoundExits2WithStderrOnly() passed after 0.213 seconds.
+✔ Test listPrintsATableAndNoticesTruncation() passed after 0.226 seconds.
+✔ Suite "CLI list and search" passed after 0.226 seconds.
+✔ Test helpAndVersion() passed after 0.225 seconds.
+✔ Test itemCommands(arguments:method:expected:) with 4 test cases passed after 0.226 seconds.
+✔ Test unreachableHelperExits3() passed after 0.227 seconds.
+✔ Test pasteWritesExactBytesAcrossChunks() passed after 0.228 seconds.
+✔ Test pasteErrorsGoToStderrWithStableExitCodes() passed after 0.228 seconds.
+✔ Suite "CLI paste" passed after 0.230 seconds.
+✔ Test outputsMatchTheirSchemas(arguments:method:schema:variant:) with 11 test cases passed after 0.230 seconds.
+✔ Suite "CLI JSON schemas" passed after 0.230 seconds.
+✔ Test usageErrorsExit1WithNothingOnStdout(arguments:) with 20 test cases passed after 0.229 seconds.
+✔ Suite "CLI arguments" passed after 0.232 seconds.
+✔ Test helperErrorsMapToExitCodes(code:exit:) with 4 test cases passed after 0.231 seconds.
+✔ Test unreachableHelperIsAFailedCheckNotExit3() passed after 0.233 seconds.
+✔ Test pauseAndResume() passed after 0.236 seconds.
+✔ Test healthyHelperPassesAndUnbuiltChecksAreSkippedNotFaked() passed after 0.239 seconds.
+✔ Test statusShowsCounters() passed after 0.238 seconds.
+✔ Suite "CLI helper state" passed after 0.241 seconds.
+✔ Test limitsNeedNoHelper() passed after 0.241 seconds.
+✔ Suite "CLI debug send and limits" passed after 0.243 seconds.
+✔ Test historyListsEvents() passed after 0.244 seconds.
+✔ Suite "CLI item commands" passed after 0.247 seconds.
+✔ Test problemsExit5WithAFix(paused:storeErrors:check:failing:) with 3 test cases passed after 0.249 seconds.
+✔ Suite "CLI doctor" passed after 0.251 seconds.
+✔ Test run with 39 tests in 8 suites passed after 0.251 seconds.
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite "The repository's own records" started.
+◇ Suite "Ready, next and why not" started.
+◇ Suite "Status comes from the record" started.
+◇ Suite "The map" started.
+◇ Suite "What the copy buttons copy" started.
+◇ Suite "Invalid plans stop the command" started.
+◇ Test "Every proof in docs/proofs.md has a status the board understands" started.
+◇ Suite "Steps waiting on a step" started.
+◇ Test "Every decision in docs/decisions.md has a status the board understands" started.
+◇ Test "The page is written from docs/plan/steps.json as it stands" started.
+◇ Test "With neither: every line asks for them to be written, and never starts the step" started.
+◇ Test "A lane per track in track order, and every step to the right of what it comes after" started.
+◇ Test "One line per dependency: straight to the next column, over the steps between, or across lanes" started.
+◇ Suite "What is built, and the page's controls" started.
+◇ Test "With a goal and a prompt: the start line, the /goal command and the prompt" started.
+◇ Test "The page draws it as inline SVG: a mark per step, a line per dependency in both looks, and one eye" started.
+◇ Test "With only a prompt: the start line has no goal, and the goal is asked for" started.
+◇ Test "The page's buttons carry those lines, the id and the evidence path" started.
+◇ Test "When GitHub can't be reached, steps.json is used and the page says so" started.
+◇ Suite "The page" started.
+◇ Test "A missing steps.json stops the command and writes no page" started.
+◇ Test "Which statuses count as done" started.
+◇ Test "A parked track never gives the next step" started.
+◇ Test "Each state has its own shape, shown in the legend, with an extra mile and the next step marked on top" started.
+◇ Test "A named file that doesn't exist is asked for by its own name" started.
+◇ Test "Decision and proof statuses" started.
+◇ Test "The message names the problem" started.
+◇ Test "No page is written" started.
+◇ Test "A named record whose file is missing stops the command and writes no page" started.
+◇ Test "Next moves to the following active track when the first has nothing ready" started.
+◇ Test "The why-not sentence names the dependencies that aren't done" started.
+◇ Test "Needs you lists undone steps that need the maintainer, ready ones first" started.
+◇ Test "A closed issue makes a todo step done, and the disagreement is marked" started.
+◇ Test "A step is ready when it isn't done and every dependency is" started.
+◇ Test "Needs you is split into blocking now and later, each with the most waited-on first" started.
+◇ Test "Next is the first ready step of the first active track, in file order" started.
+◇ Test "A record that doesn't exist stops the command" started.
+◇ Test "The issue decides before the proof, and the proof before the decision" started.
+◇ Test "The count follows the whole chain behind a step and leaves out done steps" started.
+◇ Test "An open issue overrides a done in steps.json" started.
+◇ Test case passing 1 argument index → 0 to "No page is written" started.
+◇ Test case passing 1 argument index → 0 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 1 to "No page is written" started.
+◇ Test case passing 1 argument index → 1 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 2 to "No page is written" started.
+◇ Test case passing 1 argument index → 2 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 3 to "No page is written" started.
+◇ Test case passing 1 argument index → 3 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 4 to "No page is written" started.
+◇ Test case passing 1 argument index → 4 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 5 to "No page is written" started.
+◇ Test case passing 1 argument index → 5 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 6 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 7 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 8 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 9 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 10 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 11 to "The message names the problem" started.
+◇ Test case passing 1 argument index → 6 to "No page is written" started.
+◇ Test case passing 1 argument index → 7 to "No page is written" started.
+◇ Test "Without a way to the repository, evidence is shown as a path and not linked" started.
+◇ Test "Two looks, the filters, the keys and reduced motion are in the page, with one inline script and nothing fetched" started.
+◇ Test case passing 1 argument index → 8 to "No page is written" started.
+◇ Test "A done step shows when it was done, from its evidence or its record, or says nothing records it" started.
+◇ Test case passing 1 argument index → 9 to "No page is written" started.
+◇ Test case passing 1 argument index → 10 to "No page is written" started.
+◇ Test case passing 1 argument index → 11 to "No page is written" started.
+◇ Test "It says so when the next step has no prompt file, or names one that doesn't exist" started.
+◇ Test "It says so when nothing is ready" started.
+◇ Test "Needs you shows what is needed, ready steps first" started.
+◇ Test "Active tracks show every step and a count; parked tracks are one line that opens" started.
+✔ Test "With neither: every line asks for them to be written, and never starts the step" passed after 0.011 seconds.
+◇ Test "Text from the plan is escaped, and the page asks for nothing else" started.
+◇ Test "It opens on Next, with the title, what it gives and the line that starts it" started.
+✔ Test "Every decision in docs/decisions.md has a status the board understands" passed after 0.011 seconds.
+✔ Test "Every proof in docs/proofs.md has a status the board understands" passed after 0.011 seconds.
+✔ Test "Which statuses count as done" passed after 0.011 seconds.
+✔ Test "With only a prompt: the start line has no goal, and the goal is asked for" passed after 0.011 seconds.
+✔ Test "With a goal and a prompt: the start line, the /goal command and the prompt" passed after 0.011 seconds.
+◇ Test "Selecting a step shows what it comes after, what waits on it, its note, records, goal and prompt" started.
+✔ Test "A parked track never gives the next step" passed after 0.011 seconds.
+✔ Test "A named file that doesn't exist is asked for by its own name" passed after 0.011 seconds.
+✔ Test "A lane per track in track order, and every step to the right of what it comes after" passed after 0.012 seconds.
+✔ Test "One line per dependency: straight to the next column, over the steps between, or across lanes" passed after 0.012 seconds.
+✔ Test "Next moves to the following active track when the first has nothing ready" passed after 0.011 seconds.
+✔ Test "A missing steps.json stops the command and writes no page" passed after 0.012 seconds.
+✔ Test "The why-not sentence names the dependencies that aren't done" passed after 0.011 seconds.
+✔ Test "When GitHub can't be reached, steps.json is used and the page says so" passed after 0.012 seconds.
+✔ Test "Decision and proof statuses" passed after 0.012 seconds.
+✔ Test "Needs you lists undone steps that need the maintainer, ready ones first" passed after 0.011 seconds.
+✔ Test "A step is ready when it isn't done and every dependency is" passed after 0.012 seconds.
+✔ Test "The message names the problem" with 12 test cases passed after 0.012 seconds.
+✔ Test "The page draws it as inline SVG: a mark per step, a line per dependency in both looks, and one eye" passed after 0.012 seconds.
+✔ Test "The page's buttons carry those lines, the id and the evidence path" passed after 0.012 seconds.
+✔ Test "Each state has its own shape, shown in the legend, with an extra mile and the next step marked on top" passed after 0.013 seconds.
+✔ Test "Next is the first ready step of the first active track, in file order" passed after 0.013 seconds.
+✔ Test "A record that doesn't exist stops the command" passed after 0.013 seconds.
+✔ Test "The issue decides before the proof, and the proof before the decision" passed after 0.013 seconds.
+✔ Test "The count follows the whole chain behind a step and leaves out done steps" passed after 0.013 seconds.
+✔ Test "An open issue overrides a done in steps.json" passed after 0.013 seconds.
+✔ Test "A closed issue makes a todo step done, and the disagreement is marked" passed after 0.016 seconds.
+✔ Test "Needs you is split into blocking now and later, each with the most waited-on first" passed after 0.016 seconds.
+✔ Test "Without a way to the repository, evidence is shown as a path and not linked" passed after 0.008 seconds.
+✔ Suite "What the copy buttons copy" passed after 0.017 seconds.
+✔ Test "It says so when nothing is ready" passed after 0.006 seconds.
+✔ Test "A named record whose file is missing stops the command and writes no page" passed after 0.017 seconds.
+✔ Suite "Ready, next and why not" passed after 0.017 seconds.
+✔ Suite "The map" passed after 0.017 seconds.
+✔ Test "It says so when the next step has no prompt file, or names one that doesn't exist" passed after 0.006 seconds.
+✔ Suite "Steps waiting on a step" passed after 0.017 seconds.
+✔ Suite "Status comes from the record" passed after 0.017 seconds.
+✔ Test "No page is written" with 12 test cases passed after 0.017 seconds.
+✔ Suite "Invalid plans stop the command" passed after 0.017 seconds.
+✔ Test "Needs you shows what is needed, ready steps first" passed after 0.007 seconds.
+✔ Test "It opens on Next, with the title, what it gives and the line that starts it" passed after 0.007 seconds.
+✔ Test "Active tracks show every step and a count; parked tracks are one line that opens" passed after 0.011 seconds.
+✔ Test "Selecting a step shows what it comes after, what waits on it, its note, records, goal and prompt" passed after 0.011 seconds.
+✔ Test "Text from the plan is escaped, and the page asks for nothing else" passed after 0.017 seconds.
+✔ Suite "The page" passed after 0.028 seconds.
+✔ Test "A done step shows when it was done, from its evidence or its record, or says nothing records it" passed after 0.024 seconds.
+✔ Test "Two looks, the filters, the keys and reduced motion are in the page, with one inline script and nothing fetched" passed after 0.032 seconds.
+✔ Suite "What is built, and the page's controls" passed after 0.040 seconds.
+✔ Test "The page is written from docs/plan/steps.json as it stands" passed after 0.254 seconds.
+✔ Suite "The repository's own records" passed after 0.254 seconds.
+✔ Test run with 41 tests in 9 suites passed after 0.254 seconds.
+[exit 0]

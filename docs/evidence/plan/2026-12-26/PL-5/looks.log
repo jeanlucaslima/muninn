@@ -1,0 +1,10 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+The look is switched with the key v (the Forge and Aether buttons do the same) and read back from the page.
+
+after pressing v: {"look":"aether","stored":"aether","pressed":["Forge=false","Aether=true"],"font":"Futura, \"Avenir Next\", \"Helvetica Neue\", sans-serif","radius":"18px","edge":"M329 121H383"}
+
+after a reload: {"look":"aether","stored":"aether","pressed":["Forge=false","Aether=true"],"edge":"M329 121H383"}
+
+after pressing v again: {"look":"forge","stored":"forge","font":"\"DIN Condensed\", \"Avenir Next Condensed\", \"Arial Narrow\", sans-serif","radius":"0px","edge":"M329 121H383"}
+
+after a reload: {"look":"forge","stored":"forge"}

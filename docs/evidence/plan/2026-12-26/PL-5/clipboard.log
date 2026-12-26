@@ -1,0 +1,125 @@
+Chrome (chrome-devtools), {"address":"file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html#d-PL-5","protocol":"file:","isSecureContext":true}
+PL-5 was still "doing" in steps.json for this run, so it has a start line; it is the only step with a goal and a prompt that is not done.
+Each block: the action, what the page said (the toast), then the output of pbpaste, the system clipboard.
+
+## The line that starts a step (PL-5)
+action: mouse click on the button "Copy start line" (uid 1_310)
+page said: "Copied the start line for PL-5\nRead docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt."
+$ pbpaste
+Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt.
+
+## The full /goal command with the goal's text (PL-5)
+action: mouse click on the button "Copy /goal command" (uid 1_311)
+page said: "Copied the /goal command for PL-5\n/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name: A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone. B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library. C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E. D. Needs you is split into \"blocking now\" (active tracks) and \"later\" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first. E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown. F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys. G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so. H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing. I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md. J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With \"reduce motion\" set, the page does not animate. Shown in both settings. K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file. L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes. M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width. Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking."
+$ pbpaste
+/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name:
+A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone.
+B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library.
+C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E.
+D. Needs you is split into "blocking now" (active tracks) and "later" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first.
+E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown.
+F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys.
+G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so.
+H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing.
+I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md.
+J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With "reduce motion" set, the page does not animate. Shown in both settings.
+K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file.
+L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes.
+M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width.
+Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.
+
+## The prompt (PL-5)
+action: mouse click on the button "Copy prompt" (uid 1_312)
+page said: "Copied the prompt of PL-5\n# PL-5 — The visual board: prompt Task: turn the plan board from a page of text into a visual instrument. The maintainer should read the state of the whole plan from shapes and colour in a second, see how the steps depend on each other, and copy whatever the next session needs with one click. Make it bold. Read first: - `docs/plan/steps/PL-5-goal.txt`: the conditions that make this done (also set with `/goal`) - `docs/plan/README.md` and `docs/plan/steps.json` - `packages/MuninnBoard`, `apps/muninn-board` and `docs/evidence/plan/`: what PL-1 built and proved. Build on it as it stands in the working tree, committed or not. - `docs/brand.md`: the palette and the two ravens What the maintainer said about the first board (2026-12-26): - \"It doesn't give me visual status well, just text.\" - \"It doesn't give me even options to copy.\" - The next step it named had no prompt, so there was nothing to start. - Needs you was 20 flat rows, with parked decisions and extra miles mixed in with what blocks work today. - The tracks and the dependencies were below the fold, or visible one step at a time. - About Muninn's interface in general: no animations, no visual spine; it \"could be so much more\", with one look more industrial and one more futuristic. This page is the first place to try that. Direction: - The map is the page. Lists support it; they are not the page. - Go far on the look. This is a private tool for one reader, so it can be denser, stranger and more expressive than the app. Two looks, switchable, are part of the goal: treat them as a trial of the identity, and say afterwards what each taught you. - If a frontend design skill is available in the session, use it. - Wild in how it looks and moves; strict in what it claims. The page still never shows a state the records don't support. Constraints: - One HTML file, self-contained: inline CSS, JavaScript and SVG. No libraries, no fonts or anything else from the network, no server. - Copy must work from a `file://` address. Check it in a real browser; the clipboard API behaves differently there than on a served page. - Add PL-5 to `steps.json` (track PL, kind build, after PL-1) and move the AW track ahead of PL. Done when: every condition in the goal is proven, with the evidence in `docs/evidence/plan/<date>/`, and `scripts/check.sh` passes. Out of scope: - The `/next` and `/step` skills (PL-2), hooks and the status line (PL-4) - Anything that runs a command from the page, a server, live updating - Changing the app's own interface, `docs/brand.md`, `docs/decisions.md` or `docs/designs/`. What this page teaches about the identity goes in a note for the maintainer, as input to steps EX-1 and EX-2. Leave for the maintainer: which look they prefer and what feels wrong. List anything you noticed and didn't do. Don't commit until asked."
+$ pbpaste
+# PL-5 — The visual board: prompt
+
+Task: turn the plan board from a page of text into a visual instrument. The maintainer should read the state of the whole plan from shapes and colour in a second, see how the steps depend on each other, and copy whatever the next session needs with one click. Make it bold.
+
+Read first:
+- `docs/plan/steps/PL-5-goal.txt`: the conditions that make this done (also set with `/goal`)
+- `docs/plan/README.md` and `docs/plan/steps.json`
+- `packages/MuninnBoard`, `apps/muninn-board` and `docs/evidence/plan/`: what PL-1 built and proved. Build on it as it stands in the working tree, committed or not.
+- `docs/brand.md`: the palette and the two ravens
+
+What the maintainer said about the first board (2026-12-26):
+- "It doesn't give me visual status well, just text."
+- "It doesn't give me even options to copy."
+- The next step it named had no prompt, so there was nothing to start.
+- Needs you was 20 flat rows, with parked decisions and extra miles mixed in with what blocks work today.
+- The tracks and the dependencies were below the fold, or visible one step at a time.
+- About Muninn's interface in general: no animations, no visual spine; it "could be so much more", with one look more industrial and one more futuristic. This page is the first place to try that.
+
+Direction:
+- The map is the page. Lists support it; they are not the page.
+- Go far on the look. This is a private tool for one reader, so it can be denser, stranger and more expressive than the app. Two looks, switchable, are part of the goal: treat them as a trial of the identity, and say afterwards what each taught you.
+- If a frontend design skill is available in the session, use it.
+- Wild in how it looks and moves; strict in what it claims. The page still never shows a state the records don't support.
+
+Constraints:
+- One HTML file, self-contained: inline CSS, JavaScript and SVG. No libraries, no fonts or anything else from the network, no server.
+- Copy must work from a `file://` address. Check it in a real browser; the clipboard API behaves differently there than on a served page.
+- Add PL-5 to `steps.json` (track PL, kind build, after PL-1) and move the AW track ahead of PL.
+
+Done when: every condition in the goal is proven, with the evidence in `docs/evidence/plan/<date>/`, and `scripts/check.sh` passes.
+
+Out of scope:
+- The `/next` and `/step` skills (PL-2), hooks and the status line (PL-4)
+- Anything that runs a command from the page, a server, live updating
+- Changing the app's own interface, `docs/brand.md`, `docs/decisions.md` or `docs/designs/`. What this page teaches about the identity goes in a note for the maintainer, as input to steps EX-1 and EX-2.
+
+Leave for the maintainer: which look they prefer and what feels wrong. List anything you noticed and didn't do.
+
+Don't commit until asked.
+
+## A step's id (PL-5)
+action: mouse click on the button "Copy id" (uid 1_22)
+page said: "Copied the id AW-1\nAW-1"
+$ pbpaste
+AW-1
+
+## Key s: start line of the selected step (PL-5)
+action: key "s"
+page said: "Copied the start line for PL-5\nRead docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt."
+$ pbpaste
+Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt.
+
+## Key g: /goal command of the selected step (PL-5)
+action: key "g"
+page said: "Copied the /goal command for PL-5\n/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name: A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone. B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library. C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E. D. Needs you is split into \"blocking now\" (active tracks) and \"later\" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first. E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown. F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys. G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so. H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing. I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md. J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With \"reduce motion\" set, the page does not animate. Shown in both settings. K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file. L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes. M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width. Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking."
+$ pbpaste
+/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name:
+A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone.
+B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library.
+C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E.
+D. Needs you is split into "blocking now" (active tracks) and "later" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first.
+E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown.
+F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys.
+G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so.
+H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing.
+I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md.
+J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With "reduce motion" set, the page does not animate. Shown in both settings.
+K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file.
+L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes.
+M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width.
+Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.
+
+## A step with no goal or prompt yet (AW-1, the Next card)
+action: mouse click on the button "Copy a request to write its goal and prompt" (uid 1_21)
+page said: "Copied a request to write the goal and prompt of AW-1\nWrite the goal and the prompt for AW-1 (Write the lifetime invariant (D45) and revise D43), as docs/plan/steps/AW-1-goal.txt and docs/plan/steps/AW-1-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step."
+$ pbpaste
+Write the goal and the prompt for AW-1 (Write the lifetime invariant (D45) and revise D43), as docs/plan/steps/AW-1-goal.txt and docs/plan/steps/AW-1-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.
+
+## The path of a step's evidence (PL-1, done)
+action: key "e" with PL-1 selected
+page said: "Copied the evidence path of PL-1\ndocs/evidence/plan/2026-12-26/"
+$ pbpaste
+docs/evidence/plan/2026-12-26/
+
+## Key p on PL-1: its prompt
+action: key "p"
+page said: "Copied the prompt of PL-1\n# PL-1 — Static board page: prompt Task: build the command that turns Muninn's plan into one static HTML page showing what is next, wh"
+$ pbpaste | head -3
+# PL-1 — Static board page: prompt
+
+Task: build the command that turns Muninn's plan into one static HTML page showing what is next, what waits on the maintainer, and the state of every track.

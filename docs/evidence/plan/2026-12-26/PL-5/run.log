@@ -1,0 +1,9 @@
+$ swift run muninn-board 2>&1 | grep -v "^\[" 
+Building for debugging...
+Build complete! (0,22 secs)
+Wrote /Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+Steps: 46, done: 3
+Next: AW-1 Write the lifetime invariant (D45) and revise D43
+Needs you: 20 (blocking now: 9, later: 11)
+GitHub: read 16 issues
+[exit 0]

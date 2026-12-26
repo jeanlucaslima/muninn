@@ -1,0 +1,41 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html
+
+## AW-6 selected (step-selected-chain-lit.png in Forge, step-selected-chain-lit-aether.png in Aether)
+{
+ "selected": "#d-AW-6",
+ "look": "forge",
+ "lit": [
+  "AW-1",
+  "AW-5",
+  "AW-6",
+  "AW-7",
+  "AW-8",
+  "AW-9"
+ ],
+ "litLines": [
+  "AW-1>AW-5",
+  "AW-5>AW-6",
+  "AW-6>AW-7",
+  "AW-6>AW-8",
+  "AW-8>AW-9"
+ ],
+ "dimmedOpacity": "0.17"
+}
+
+By hand from steps.json: AW-6 comes after AW-5, which comes after AW-1. AW-7 and AW-8 wait on AW-6, and AW-9 waits on AW-8.
+So the chain is AW-1, AW-5, AW-6, AW-7, AW-8, AW-9: the six lit above. Every other mark is drawn at the dimmed opacity.
+
+## Pointing at SF-2 with the mouse, nothing selected (step-pointed-chain-lit-aether.png)
+{
+ "selected": "",
+ "pointedLit": [
+  "SF-2",
+  "SF-3",
+  "SF-4",
+  "SF-6",
+  "SF-7",
+  "SF-8"
+ ]
+}
+
+By hand: SF-3 and SF-4 come after SF-2; SF-6 after both; SF-7 after SF-6; SF-8 after SF-7.

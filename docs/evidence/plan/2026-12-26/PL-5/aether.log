@@ -1,0 +1,374 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html, window 1500x1000. The copy, keyboard and filter checks of clipboard.log, keyboard.log and filters.log, run again with the look set to Aether.
+
+## Key v: the look is Aether
+{
+ "look": "aether",
+ "font": "Futura",
+ "hash": "",
+ "focus": "BODY",
+ "toast": null,
+ "shown": "46 of 46 steps",
+ "keysOpen": false
+}
+
+## After a reload it is still Aether
+{
+ "look": "aether",
+ "font": "Futura",
+ "hash": "",
+ "focus": "BODY",
+ "toast": null,
+ "shown": "46 of 46 steps",
+ "keysOpen": false
+}
+
+## Buttons on the page with PL-5 open (from the accessibility snapshot)
+[
+ "button \"Copy a request to write its goal and prompt\"",
+ "button \"Copy id\"",
+ "button \"Copy /goal command\"",
+ "button \"Copy prompt\"",
+ "button \"Copy id\"",
+ "button \"Copy evidence path\""
+]
+
+## E. Real mouse clicks on each copy button, PL-5 open in Aether; the clipboard read with pbpaste after each
+[
+ {
+  "button": "Copy a request to write its goal and prompt",
+  "click": "clicked",
+  "toast": "Copied a request to write the goal and prompt of AW-1Write the goal and the prompt for AW-1 (Write the lifetime invariant (D45) and revise D43), as docs/plan/steps/AW-1-goal.txt and docs/plan/steps/AW-1-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.",
+  "clipboardLength": 265,
+  "clipboard": "Write the goal and the prompt for AW-1 (Write the lifetime invariant (D45) and revise D43), as docs/plan/steps/AW-1-goal.txt and docs/plan/steps/AW-1-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.",
+  "isGoalCommand": false,
+  "isPromptFile": false
+ },
+ {
+  "button": "Copy id",
+  "click": "clicked",
+  "toast": "Copied the id PL-5PL-5",
+  "clipboardLength": 4,
+  "clipboard": "PL-5",
+  "isGoalCommand": false,
+  "isPromptFile": false
+ },
+ {
+  "button": "Copy /goal command",
+  "click": "clicked",
+  "toast": "Copied the /goal command for PL-5/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name: A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone. B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library. C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E. D. Needs you is split into \"blocking now\" (active tracks) and \"later\" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first. E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown. F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys. G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so. H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing. I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md. J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With \"reduce motion\" set, the page does not animate. Shown in both settings. K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file. L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes. M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width. Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.",
+  "clipboardLength": 3905,
+  "clipboard": "/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name: … mitted; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.",
+  "isGoalCommand": true,
+  "isPromptFile": false
+ },
+ {
+  "button": "Copy prompt",
+  "click": "clicked",
+  "toast": "Copied the prompt of PL-5# PL-5 — The visual board: prompt Task: turn the plan board from a page of text into a visual instrument. The maintainer should read the state of the whole plan from shapes and colour in a second, see how the steps depend on each other, and copy whatever the next session needs with one click. Make it bold. Read first: - `docs/plan/steps/PL-5-goal.txt`: the conditions that make this done (also set with `/goal`) - `docs/plan/README.md` and `docs/plan/steps.json` - `packages/MuninnBoard`, `apps/muninn-board` and `docs/evidence/plan/`: what PL-1 built and proved. Build on it as it stands in the working tree, committed or not. - `docs/brand.md`: the palette and the two ravens What the maintainer said about the first board (2026-12-26): - \"It doesn't give me visual status well, just text.\" - \"It doesn't give me even options to copy.\" - The next step it named had no prompt, so there was nothing to start. - Needs you was 20 flat rows, with parked decisions and extra miles mixed in with what blocks work today. - The tracks and the dependencies were below the fold, or visible one step at a time. - About Muninn's interface in general: no animations, no visual spine; it \"could be so much more\", with one look more industrial and one more futuristic. This page is the first place to try that. Direction: - The map is the page. Lists support it; they are not the page. - Go far on the look. This is a private tool for one reader, so it can be denser, stranger and more expressive than the app. Two looks, switchable, are part of the goal: treat them as a trial of the identity, and say afterwards what each taught you. - If a frontend design skill is available in the session, use it. - Wild in how it looks and moves; strict in what it claims. The page still never shows a state the records don't support. Constraints: - One HTML file, self-contained: inline CSS, JavaScript and SVG. No libraries, no fonts or anything else from the network, no server. - Copy must work from a `file://` address. Check it in a real browser; the clipboard API behaves differently there than on a served page. - Add PL-5 to `steps.json` (track PL, kind build, after PL-1) and move the AW track ahead of PL. Done when: every condition in the goal is proven, with the evidence in `docs/evidence/plan/<date>/`, and `scripts/check.sh` passes. Out of scope: - The `/next` and `/step` skills (PL-2), hooks and the status line (PL-4) - Anything that runs a command from the page, a server, live updating - Changing the app's own interface, `docs/brand.md`, `docs/decisions.md` or `docs/designs/`. What this page teaches about the identity goes in a note for the maintainer, as input to steps EX-1 and EX-2. Leave for the maintainer: which look they prefer and what feels wrong. List anything you noticed and didn't do. Don't commit until asked. ",
+  "clipboardLength": 2833,
+  "clipboard": "# PL-5 — The visual board: prompt\n\nTask: turn the plan board from a page of text into a visual instrument. The maintainer should read the state of the whole plan from shapes and colour in a second, se … tainer: which look they prefer and what feels wrong. List anything you noticed and didn't do.\n\nDon't commit until asked.",
+  "isGoalCommand": false,
+  "isPromptFile": true
+ },
+ {
+  "button": "Copy evidence path",
+  "click": "clicked",
+  "toast": "Copied the evidence path of PL-5docs/evidence/plan/2026-12-26/PL-5/",
+  "clipboardLength": 35,
+  "clipboard": "docs/evidence/plan/2026-12-26/PL-5/",
+  "isGoalCommand": false,
+  "isPromptFile": false
+ }
+]
+
+## E. Keys s g p i e with PL-5 open in Aether
+[
+ {
+  "key": "s",
+  "toast": "PL-5 has no start line to copy.",
+  "clipboardLength": 7,
+  "clipboardStart": "cleared"
+ },
+ {
+  "key": "g",
+  "toast": "Copied the /goal command for PL-5/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from a real browser, a command and its output, or a test by name: A. Status is read from shape and colour before any text. The first screen, with no scrolling, shows the whole plan: every track, every step as a mark whose shape and colour give its state (done, ready, queued, waiting on you, decision, extra mile), how much of each track is done, and where the next step is. No state depends on colour alone. B. A map of the plan is the main view: every step as a node laid out in lanes by track, with its dependencies drawn as lines. Pointing at or selecting a step lights up everything it comes after and everything that waits on it, and dims the rest. Drawn by the page itself as inline SVG; no library. C. Next is unmistakable on the map and in its own card: the one place the red of the eye is used. The card gives the title, what the step gives, and the buttons of E. D. Needs you is split into \"blocking now\" (active tracks) and \"later\" (parked tracks and extra miles). Each entry shows how many steps wait on it, drawn so the size of the number is visible, and each list is ordered by that count, largest first. E. Everything worth pasting has a copy button that works when the page is opened from disk: the line that starts a step; the full /goal command with the goal's text; the prompt; a step's id; the path of its evidence. For a step with no goal or prompt yet, the button copies a line asking for them to be written. The page confirms each copy. Proven in a real browser from a file:// address, with the clipboard's content shown. F. The page can be driven from the keyboard: move between steps, open one, copy its start line, copy its goal, filter, close. A key shows the list of keys. G. Filters narrow the map and the lists together: by track, by state, needs-you only, hide extra miles, and by text. An empty result says so. H. What is built is visible: done steps show when they were done and link to their evidence; the header shows overall progress as a figure and a drawing. I. The page has two looks the reader switches between, remembered across reloads: one industrial, one futuristic. Both are built from the palette tokens of docs/brand.md (bone on ink, the eye the only red, ember for attention), and both keep every condition here. Their names and what distinguishes them are written in docs/plan/README.md. J. Motion explains change and nothing else: selecting, filtering and switching looks move from the old state to the new. With \"reduce motion\" set, the page does not animate. Shown in both settings. K. In steps.json the Always watching track comes before Plan and board, PL-5 is recorded as done with its evidence path, and the next step the page names is checked by hand against the file. L. Everything PL-1 proved still holds: one command, one HTML file, complete with the network off, no server, no build step, no package dependency; derived status and marked disagreements; an invalid plan stops the command and writes no page; an unreachable GitHub is said on the page. The tests of PL-1 pass, and new tests cover the count of steps waiting on each step, the two Needs you lists and their order, the lines the copy buttons produce, and the map's lanes and lines. scripts/check.sh passes. M. Pictures are kept of: the first screen in each look, a step selected with its chain lit, a filter applied, the copy confirmation, and the page at a narrow width. Bounds, all of which must hold: it reads only files in this repository and gh issue list, and never anything under ~/Library/Application Support/Muninn/; it installs nothing and loads nothing from the network, fonts included; the generated page is not committed; docs/decisions.md and docs/designs/ are unchanged; nothing is committed or pushed without the maintainer asking.",
+  "clipboardLength": 3905,
+  "clipboardStart": "/goal PL-5 (the visual board) is done when ALL of A-M hold, each recorded in docs/evidence/plan/<date>/ as a picture of the page taken from "
+ },
+ {
+  "key": "p",
+  "toast": "Copied the prompt of PL-5# PL-5 — The visual board: prompt Task: turn the plan board from a page of text into a visual instrument. The maintainer should read the state of the whole plan from shapes and colour in a second, see how the steps depend on each other, and copy whatever the next session needs with one click. Make it bold. Read first: - `docs/plan/steps/PL-5-goal.txt`: the conditions that make this done (also set with `/goal`) - `docs/plan/README.md` and `docs/plan/steps.json` - `packages/MuninnBoard`, `apps/muninn-board` and `docs/evidence/plan/`: what PL-1 built and proved. Build on it as it stands in the working tree, committed or not. - `docs/brand.md`: the palette and the two ravens What the maintainer said about the first board (2026-12-26): - \"It doesn't give me visual status well, just text.\" - \"It doesn't give me even options to copy.\" - The next step it named had no prompt, so there was nothing to start. - Needs you was 20 flat rows, with parked decisions and extra miles mixed in with what blocks work today. - The tracks and the dependencies were below the fold, or visible one step at a time. - About Muninn's interface in general: no animations, no visual spine; it \"could be so much more\", with one look more industrial and one more futuristic. This page is the first place to try that. Direction: - The map is the page. Lists support it; they are not the page. - Go far on the look. This is a private tool for one reader, so it can be denser, stranger and more expressive than the app. Two looks, switchable, are part of the goal: treat them as a trial of the identity, and say afterwards what each taught you. - If a frontend design skill is available in the session, use it. - Wild in how it looks and moves; strict in what it claims. The page still never shows a state the records don't support. Constraints: - One HTML file, self-contained: inline CSS, JavaScript and SVG. No libraries, no fonts or anything else from the network, no server. - Copy must work from a `file://` address. Check it in a real browser; the clipboard API behaves differently there than on a served page. - Add PL-5 to `steps.json` (track PL, kind build, after PL-1) and move the AW track ahead of PL. Done when: every condition in the goal is proven, with the evidence in `docs/evidence/plan/<date>/`, and `scripts/check.sh` passes. Out of scope: - The `/next` and `/step` skills (PL-2), hooks and the status line (PL-4) - Anything that runs a command from the page, a server, live updating - Changing the app's own interface, `docs/brand.md`, `docs/decisions.md` or `docs/designs/`. What this page teaches about the identity goes in a note for the maintainer, as input to steps EX-1 and EX-2. Leave for the maintainer: which look they prefer and what feels wrong. List anything you noticed and didn't do. Don't commit until asked. ",
+  "clipboardLength": 2833,
+  "clipboardStart": "# PL-5 — The visual board: prompt\n\nTask: turn the plan board from a page of text into a visual instrument. The maintainer should read the st"
+ },
+ {
+  "key": "i",
+  "toast": "Copied the id PL-5PL-5",
+  "clipboardLength": 4,
+  "clipboardStart": "PL-5"
+ },
+ {
+  "key": "e",
+  "toast": "Copied the evidence path of PL-5docs/evidence/plan/2026-12-26/PL-5/",
+  "clipboardLength": 35,
+  "clipboardStart": "docs/evidence/plan/2026-12-26/PL-5/"
+ }
+]
+
+## F. Real key presses in Aether; the page read back after each
+[
+ {
+  "did": "esc closes the step",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": "Copied the evidence path of PL-5docs/evidence/plan/2026-12-26/PL-5/",
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "n goes to the next step",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "#d-AW-1",
+  "focus": "AW-1",
+  "toast": "Copied the evidence path of PL-5docs/evidence/plan/2026-12-26/PL-5/",
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "right arrow",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "AW-2",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "right arrow",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "AW-5",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "down arrow",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "PL-4",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "left arrow",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "PL-2",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "up arrow",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "AW-11",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "enter opens it",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "#d-AW-11",
+  "focus": "AW-11",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "s copies its start line (or the request)",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "#d-AW-11",
+  "focus": "AW-11",
+  "toast": "Copied a request to write the goal and prompt of AW-11Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.",
+  "shown": "46 of 46 steps",
+  "keysOpen": false,
+  "clipboard": "Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step."
+ },
+ {
+  "did": "g copies its goal (or the request)",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "#d-AW-11",
+  "focus": "AW-11",
+  "toast": "Copied a request to write the goal and prompt of AW-11Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.",
+  "shown": "46 of 46 steps",
+  "keysOpen": false,
+  "clipboard": "Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step."
+ },
+ {
+  "did": "esc closes",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "AW-11",
+  "toast": "Copied a request to write the goal and prompt of AW-11Write the goal and the prompt for AW-11 (Check panel placement on a second display), as docs/plan/steps/AW-11-goal.txt and docs/plan/steps/AW-11-prompt.md, the way docs/plan/README.md describes, and add both paths to docs/plan/steps.json. Don't start the step.",
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "/ then typing launchd filters",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "INPUT",
+  "toast": null,
+  "shown": "2 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "esc leaves the filter box",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "2 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "c clears the filters",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "y: needs you only",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "20 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "x: hide extra miles",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "18 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "c clears",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "? shows the keys",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ },
+ {
+  "did": "esc hides the keys",
+  "look": "aether",
+  "font": "Futura",
+  "hash": "",
+  "focus": "BODY",
+  "toast": null,
+  "shown": "46 of 46 steps",
+  "keysOpen": false
+ }
+]
+
+## G. Filters in Aether. The track, state and toggle buttons were pressed with the page's own click (element.click()), the text typed into the box by script; counts read back after each
+no filter
+  {"look":"aether","shown":"46 of 46 steps","mapNodesShown":46,"needsRowsShown":20,"trackRowsShown":46,"lanesDimmed":[],"emptyMessageShown":false,"clearShown":false}
+track AW
+  {"look":"aether","shown":"12 of 46 steps","mapNodesShown":12,"needsRowsShown":6,"trackRowsShown":12,"lanesDimmed":["PL","SF","EX","UN","OR"],"emptyMessageShown":false,"clearShown":true}
+track AW and state queued
+  {"look":"aether","shown":"7 of 46 steps","mapNodesShown":7,"needsRowsShown":3,"trackRowsShown":7,"lanesDimmed":["PL","SF","EX","UN","OR"],"emptyMessageShown":false,"clearShown":true}
+needs you only
+  {"look":"aether","shown":"20 of 46 steps","mapNodesShown":20,"needsRowsShown":20,"trackRowsShown":20,"lanesDimmed":[],"emptyMessageShown":false,"clearShown":true}
+needs you only, extra miles hidden
+  {"look":"aether","shown":"18 of 46 steps","mapNodesShown":18,"needsRowsShown":18,"trackRowsShown":18,"lanesDimmed":[],"emptyMessageShown":false,"clearShown":true}
+text "keychain"
+  {"look":"aether","shown":"2 of 46 steps","mapNodesShown":2,"needsRowsShown":1,"trackRowsShown":2,"lanesDimmed":["AW","PL","EX","UN","OR"],"emptyMessageShown":false,"clearShown":true}
+text "zzz": nothing matches
+  {"look":"aether","shown":"0 of 46 steps","mapNodesShown":0,"needsRowsShown":0,"trackRowsShown":0,"lanesDimmed":["AW","PL","SF","EX","UN","OR"],"emptyMessageShown":true,"clearShown":true}
+cleared
+  {"look":"aether","shown":"46 of 46 steps","mapNodesShown":46,"needsRowsShown":20,"trackRowsShown":46,"lanesDimmed":[],"emptyMessageShown":false,"clearShown":false}
+
+## F. The key ? in Aether (aether-keys.png). The first log's "keysOpen" read the wrong property and said false throughout; this reads whether the list is drawn
+{
+ "before": {
+  "look": "aether",
+  "keysVisible": false,
+  "rows": 15
+ },
+ "afterQuestionMark": {
+  "look": "aether",
+  "keysVisible": true,
+  "rows": 15
+ },
+ "afterEsc": {
+  "look": "aether",
+  "keysVisible": false,
+  "rows": 15
+ }
+}
+
+## G. Track AW and state queued, on a freshly loaded page so no step is pointed at (aether-filter-track-and-state.png)
+{"look":"aether","shown":"7 of 46 steps","mapNodesShown":7,"needsRowsShown":3,"trackRowsShown":7,"lanesDimmed":["PL","SF","EX","UN","OR"],"emptyMessageShown":false,"clearShown":true,"litByPointing":0}
+
+## E. The start line in Aether. No step in the real plan has a prompt and isn't done, so this page was written from a copy of docs/plan in a temporary directory with PL-5 set back to todo (aether-copy-start-line.png)
+$ swift run muninn-board --root <tmp>/startline --no-github 2>&1 | grep -v "^\[\|^Build"
+Wrote <tmp>/startline/docs/plan/board.html
+Steps: 46, done: 2
+Next: AW-1 Write the lifetime invariant (D45) and revise D43
+Needs you: 20 (blocking now: 9, later: 11)
+GitHub: not asked
+[exit 0]
+
+{
+ "page": "<tmp>/startline/docs/plan/board.html, file://",
+ "look": "aether",
+ "font": "Futura",
+ "mouseClick": "clicked",
+ "toast": "Copied the start line for PL-5Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt.",
+ "clipboard": "Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt.",
+ "keyS": {
+  "toast": "Copied the start line for PL-5Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt.",
+  "clipboard": "Read docs/plan/steps/PL-5-prompt.md and do it; the goal is docs/plan/steps/PL-5-goal.txt."
+ }
+}

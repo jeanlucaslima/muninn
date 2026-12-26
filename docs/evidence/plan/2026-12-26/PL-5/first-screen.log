@@ -1,0 +1,85 @@
+Chrome, file:///Users/jeanlucaslima/dev/github.com/jeanlucaslima/muninn/docs/plan/board.html, window 1500x1000, nothing scrolled. Read from the page in each look.
+
+## Forge (first-screen-forge.png)
+{
+ "look": "forge",
+ "viewport": [
+  1500,
+  987
+ ],
+ "pageScrolls": false,
+ "marks": 46,
+ "marksInView": 46,
+ "lanes": 6,
+ "laneLabelsInView": 6,
+ "trackProgress": [
+  "AW 1/12",
+  "PL 2/5",
+  "SF 0/8",
+  "EX 0/10",
+  "UN 0/8",
+  "OR 0/3"
+ ],
+ "header": "3 of 46 steps done",
+ "headerBars": 46,
+ "nextOnMap": "AW-1",
+ "nextCardInView": 1,
+ "shapeAndColourByState": {
+  "done": "circle.m-done fill rgba(233, 228, 216, 0.52) stroke none",
+  "ready": "circle.m-ready fill rgb(23, 23, 22) stroke rgb(233, 228, 216)",
+  "waiting on you": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "queued + extra mile": "circle.m-queued fill none stroke rgba(233, 228, 216, 0.52)",
+  "waiting on you + next": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "queued": "circle.m-queued fill none stroke rgba(233, 228, 216, 0.52)",
+  "waiting on you + extra mile": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "decision": "path.m-decision fill rgb(23, 23, 22) stroke rgb(217, 146, 45)",
+  "decision + extra mile": "path.m-decision fill rgb(23, 23, 22) stroke rgb(217, 146, 45)"
+ },
+ "whereTheRedIs": [
+  "Next card",
+  "eye icon beside a Next label or the next step's row",
+  "Next mark on the map"
+ ]
+}
+
+## Aether (first-screen-aether.png)
+{
+ "look": "aether",
+ "viewport": [
+  1500,
+  987
+ ],
+ "pageScrolls": false,
+ "marks": 46,
+ "marksInView": 46,
+ "lanes": 6,
+ "laneLabelsInView": 6,
+ "trackProgress": [
+  "AW 1/12",
+  "PL 2/5",
+  "SF 0/8",
+  "EX 0/10",
+  "UN 0/8",
+  "OR 0/3"
+ ],
+ "header": "3 of 46 steps done",
+ "headerBars": 46,
+ "nextOnMap": "AW-1",
+ "nextCardInView": 1,
+ "shapeAndColourByState": {
+  "done": "circle.m-done fill rgba(233, 228, 216, 0.52) stroke none",
+  "ready": "circle.m-ready fill rgb(23, 23, 22) stroke rgb(233, 228, 216)",
+  "waiting on you": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "queued + extra mile": "circle.m-queued fill none stroke rgba(233, 228, 216, 0.52)",
+  "waiting on you + next": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "queued": "circle.m-queued fill none stroke rgba(233, 228, 216, 0.52)",
+  "waiting on you + extra mile": "path.m-you fill rgb(217, 146, 45) stroke rgb(217, 146, 45)",
+  "decision": "path.m-decision fill rgb(23, 23, 22) stroke rgb(217, 146, 45)",
+  "decision + extra mile": "path.m-decision fill rgb(23, 23, 22) stroke rgb(217, 146, 45)"
+ },
+ "whereTheRedIs": [
+  "Next card",
+  "eye icon beside a Next label or the next step's row",
+  "Next mark on the map"
+ ]
+}
