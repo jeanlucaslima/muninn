@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // ⌘⌥L opens the Ledger. If it's unavailable, the menu item still works.
         let ledgerHotKeyStatus = hotKeyManager.registerLedger { [weak self] in
-            DispatchQueue.main.async { self?.ledgerWindowController.open() }
+            Task { @MainActor in self?.ledgerWindowController.open() }
         }
         if ledgerHotKeyStatus != noErr {
             print("muninn: couldn't register ⌘⌥L (OSStatus \(ledgerHotKeyStatus)); open the Ledger from the menu")

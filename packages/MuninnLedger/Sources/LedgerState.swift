@@ -18,21 +18,13 @@ public enum LedgerLoadState: Sendable, Equatable {
 }
 
 /// Persists the one tunable (`episodeGap`) across launches. The library defines
-/// the contract; the app layer backs it with `UserDefaults`. Tests use the
-/// in-memory `InMemoryGapStore`.
-public protocol GapStore: Sendable {
+/// the contract; the hosts pass `UserDefaultsGapStore`. Main actor, like the
+/// model that uses it.
+@MainActor
+public protocol GapStore {
     /// The saved gap, or nil if none has been saved.
     func loadGap() -> TimeInterval?
     func saveGap(_ gap: TimeInterval)
-}
-
-/// A `GapStore` that keeps the value in memory — for tests and for a standalone
-/// run that shouldn't touch any real preference.
-public final class InMemoryGapStore: GapStore, @unchecked Sendable {
-    private var value: TimeInterval?
-    public init(_ initial: TimeInterval? = nil) { value = initial }
-    public func loadGap() -> TimeInterval? { value }
-    public func saveGap(_ gap: TimeInterval) { value = gap }
 }
 
 /// What the recording eye should say. Mirrors the menu bar keeper's states

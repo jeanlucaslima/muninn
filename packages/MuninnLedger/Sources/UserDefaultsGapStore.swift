@@ -2,9 +2,6 @@ import Foundation
 
 /// Persists the episode gap in `UserDefaults`, so a value set in Settings
 /// survives relaunch. The hosts pass it in; the model knows only `GapStore`.
-///
-/// Stores the suite name (a `Sendable` value), not a `UserDefaults` instance, so
-/// the struct is `Sendable` without an unchecked escape hatch.
 public struct UserDefaultsGapStore: GapStore {
     private let suiteName: String?
     private let key: String

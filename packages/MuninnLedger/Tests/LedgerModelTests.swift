@@ -223,6 +223,7 @@ private func entry(_ secondsFromNow: Double, text: String? = "x", app: String? =
     }
 }
 
+@MainActor
 @Suite struct UserDefaultsGapStoreTests {
 
     @Test func roundTripsThroughUserDefaults() {
