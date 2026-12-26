@@ -7,7 +7,7 @@ Muninn has **two ravens**, one per medium:
 
 | Raven | Medium | Source |
 |---|---|---|
-| **Scratched raven** | the **app icon** and the **menu bar icon**, plus artwork derived from them (first run, *About*, empty state) | original scratchboard illustration, `design/brand/` |
+| **Scratched raven** | the **app icon** and the **menu bar icon**, plus artwork derived from them (first run, *About*, empty and paused states — including the Ledger window, `docs/designs/keepers-ledger.md`) | original scratchboard illustration, `design/brand/` |
 | **ASCII raven** | the **terminal** only | `muninn.md` (kept as is); a compact variant for `muninn --version` / `muninn help` on a TTY, worked on separately |
 
 ## The scratched raven
@@ -42,16 +42,35 @@ The hardest constraint: about **18×18 pt** (36×36 px @2x), monochrome, rendere
 - A red dot in the menu bar resembles the system's camera and screen-recording indicators. That's intended here, because Muninn *is* recording, but watch for confusion in early feedback.
 - **Acceptance:** recognizable on a crowded menu bar, in light and dark, on a 1× external display and a 2× Retina display, and in the highlighted (clicked) state.
 
-## Palette (initial)
+## Palette
 
-| Token | Use | Dark | Light |
-|---|---|---|---|
-| `ink` | icon ground; illustration lines in light mode | warm near-black | warm near-black |
-| `bone` | scratches; illustration ground in light mode | warm off-white | warm off-white |
-| `eye red` | the keeper's eye: app icon, recording state in the menu bar | red | red |
-| `ember` | attention state (the wide amber eye), protected badge | muted amber | deeper amber |
+Semantic tokens. Dark mode is the scratchboard (bone on ink); light mode is the banner (ink on paper).
 
-The app UI otherwise uses native controls, SF Pro and SF Mono, and system semantic colors, so it respects Increase Contrast and the user's accent color. The character lives in the two icons, not in custom widgets. The raven never appears in the panel's result rows.
+| Token | Use |
+|---|---|
+| `ink` | ground: the icon, and the Ledger window in dark mode |
+| `surface` | raised panes, rows and the reader on `ink` |
+| `border` | hairlines, episode rules, dividers |
+| `bone` | scratches; text and illustration ground on `ink` |
+| `eye` | the keeper's eye — app icon, recording state in the menu bar, the Ledger's recording indicator. **The only red.** |
+| `ember` | attention state (the wide amber eye), protected badge |
+
+### Dark mode — first concrete values (2026-12-25)
+
+The starting palette for the Ledger's dark mode. Tune against the real window.
+
+| Token | Hex |
+|---|---|
+| `ink` | `#171716` |
+| `surface` | `#232321` |
+| `border` | `#373735` |
+| `bone` | `#E9E4D8` |
+| `eye` | `#D93D22` |
+| `ember` | `#D9922D` *(provisional — amber not yet chosen)* |
+
+**Light mode** (ink on paper): concrete values TBD — derive from `docs/assets/banner.png`.
+
+The app UI otherwise uses native controls, SF Pro and SF Mono, and system semantic colors, so it respects Increase Contrast and the user's accent color. The character lives in the two icons and the Ledger's closed-book moments, not in custom widgets. The raven never appears in result rows — neither the panel's nor the Ledger's.
 
 ## Assets
 
