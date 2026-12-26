@@ -7,6 +7,8 @@ Started 2026-12-26. This folder holds **what there is to build, in what order, a
 | `steps.json` | Every step: its track, what it depends on, what it gives, what it needs from the maintainer |
 | `steps/<id>-goal.txt` | A step's done-conditions, lettered; each needs recorded proof. Plain text, so it can be pasted after `/goal` |
 | `steps/<id>-prompt.md` | The prompt that starts a session on that step |
+| `steps/<id>-note.md` | What a step taught, when its prompt asks for a note |
+| `board.html` | The board, written by `swift run muninn-board` (§4). Not committed |
 
 To start a step in a new session:
 
@@ -109,3 +111,85 @@ steps[]   id          track prefix and a number; never reused
 - A step is **ready** when it isn't done and every dependency is. Otherwise it is **queued**.
 - Where `refs` names a decision, a proof or an issue, that record's status is the truth and `status` here is only a fallback.
 - Gates B to D are one step each. They are split when their gate starts, as `muninn-v2.md` §7 requires.
+
+## 4. The board page
+
+```
+swift run muninn-board
+open docs/plan/board.html
+```
+
+Run it from the repository root. It reads `steps.json`, the Registers of `docs/decisions.md` and `docs/proofs.md`, the goal and prompt files, and the repository's issues through `gh issue list`. It writes one HTML file holding its own CSS, SVG and script, with no outside address, no library and no font from the network, so it opens from disk with the network off. The code is `packages/MuninnBoard/` and `apps/muninn-board/`; its tests run in `scripts/check.sh`.
+
+| Option | Does |
+|---|---|
+| `--out <file>` | Writes the page somewhere else |
+| `--root <dir>` | Reads another checkout |
+| `--no-github` | Doesn't ask GitHub |
+
+### What is on it
+
+- **The map** is the page: a lane per track, a mark per step, and a line from each step to the steps that come after it. Lines run left to right. Pointing at a step or selecting it lights everything it comes after and everything that waits on it.
+- **Next**, on the left and as the eye on the map. It is the only place the red of the eye is used.
+- **Needs you**, in two lists: *Blocking now* (active tracks) and *Later* (parked tracks and extra miles). The number beside each entry is how many steps can't be done until it is, counting the ones behind the ones behind it; each list has the largest first.
+- **Tracks**, as lists under the map, and the open step in their place when one is selected.
+
+| Mark | State |
+|---|---|
+| Filled disc with a tick cut in it | done |
+| Heavy ring | ready |
+| Small dashed ring | queued |
+| Filled triangle, ember | waiting on you |
+| Diamond, ember | decision |
+| A dotted ring around any of these | extra mile |
+| The eye around the mark, with a red pupil | the next step |
+
+A dotted line comes from a step that is done; a solid one from a step that isn't. A done step says when it was done: the date in its deciding record, or the date of its evidence folder (the newest dated folder inside it when its own name has no date). When neither exists the page says no record gives it.
+
+### Copying
+
+Every step has buttons for its start line, its `/goal` command with the goal's text, its prompt, its id and its evidence path. A step with no goal or prompt copies a line asking the coding agent to write them, and not to start the step. The page says what it copied.
+
+### Keys
+
+| Key | Does |
+|---|---|
+| arrows, or `h` `j` `k` `l` | Move between steps on the map |
+| `enter` | Open the step |
+| `n` | Go to the next step |
+| `s` `g` `p` `i` `e` | Copy its start line, `/goal` command, prompt, id, evidence path |
+| `/` | Filter by text |
+| `y` `x` `c` | Needs you only; hide extra miles; clear filters |
+| `v` | Switch the look |
+| `esc` | Close the step, or leave the filter |
+| `?` | The list of keys |
+
+Filters narrow the map and the lists together: text, state (the legend's buttons), track, needs you only, hide extra miles.
+
+### The two looks
+
+Both use only the dark palette of `docs/brand.md`. The choice is kept in the browser and survives a reload.
+
+| | **Forge** (industrial) | **Aether** (futuristic) |
+|---|---|---|
+| Type | DIN Condensed and DIN Alternate: narrow, heavy, stamped | Futura and Avenir Next: wide, light, letter-spaced |
+| Edges | Square corners, 2px rules, a scratched hatch behind the left column | 18px corners, hairlines, a soft glow on what is live |
+| Lines on the map | Right angles, run along the gutters between columns and the edges of lanes | Curves |
+| Motion | 0.2s in five steps, like a ratchet | 0.5s, eased |
+| Next | A red bar down the card's edge | A thin red outline with a faint red glow |
+
+The fonts are ones macOS ships; nothing is downloaded. With "reduce motion" set in the system, neither look animates.
+
+**Which record decides a step's status** (accepted by the maintainer, 2026-12-26). When a step names several records, the first of issue, proof and decision decides:
+
+| Record | Done | Not done | Doesn't say |
+|---|---|---|---|
+| Issue | closed | open | — |
+| Proof | Passed | every other status | an unknown status |
+| Decision | Accepted, Deferred, Rejected | Open, Pending proof, Under development | Revised, an unknown status |
+
+When the record doesn't say, or GitHub can't be reached, the page shows the record's words, uses `status` from `steps.json`, and marks the step. When the record and `steps.json` disagree, the page shows the record and marks the disagreement.
+
+**It stops instead of guessing.** A missing or invalid `steps.json`, a misspelled field, an unknown dependency, a duplicate id, a cycle, or a named decision or proof that isn't in its Register ends the command with a message naming the problem, and no page is written.
+
+When the first active track has no ready step, Next is the first ready step of the next active track.

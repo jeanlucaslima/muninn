@@ -4,16 +4,16 @@
   "order": "Tracks are listed in priority order. The next step is the first ready step of the first active track, in file order.",
   "tracks": [
     {
-      "id": "PL",
-      "name": "Plan and board",
-      "state": "active",
-      "gives": "You can see what is built, what is next and what waits on you."
-    },
-    {
       "id": "AW",
       "name": "Always watching",
       "state": "active",
       "gives": "Muninn behaves the same every time and never stops recording by accident."
+    },
+    {
+      "id": "PL",
+      "name": "Plan and board",
+      "state": "active",
+      "gives": "You can see what is built, what is next and what waits on you."
     },
     {
       "id": "SF",
@@ -48,9 +48,24 @@
       "title": "Static board page",
       "gives": "One command writes one HTML file showing next, needs-you and every track.",
       "deps": [],
-      "status": "todo",
+      "status": "done",
+      "evidence": "docs/evidence/plan/2026-12-26/",
       "goal": "docs/plan/steps/PL-1-goal.txt",
       "prompt": "docs/plan/steps/PL-1-prompt.md"
+    },
+    {
+      "id": "PL-5",
+      "track": "PL",
+      "kind": "build",
+      "title": "The visual board",
+      "gives": "The whole plan read from shapes and colour on one screen: a map of the steps, copy buttons, filters, keys and two looks.",
+      "deps": [
+        "PL-1"
+      ],
+      "status": "done",
+      "evidence": "docs/evidence/plan/2026-12-26/PL-5/",
+      "goal": "docs/plan/steps/PL-5-goal.txt",
+      "prompt": "docs/plan/steps/PL-5-prompt.md"
     },
     {
       "id": "PL-2",
