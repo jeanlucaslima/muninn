@@ -37,11 +37,15 @@ private struct ReaderHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title)
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Ledger.bone)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+            // Suppressed when it would only repeat the body (short text/code), so
+            // the reader never shows the same text as title and body.
+            if let title = entry.readerTitle(kind: kind) {
+                Text(title)
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Ledger.bone)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             Text(provenance)
                 .font(.system(size: 11.5))
@@ -51,16 +55,6 @@ private struct ReaderHeader: View {
         .padding(.top, 18)
         .padding(.bottom, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var title: String {
-        switch kind {
-        case .link: return URL(string: entry.url ?? "")?.host ?? entry.preview
-        case .image: return "Image"
-        case .pdf: return "PDF"
-        case .file: return entry.fileName ?? "File"
-        default: return entry.preview
-        }
     }
 
     /// The provenance line in ledger voice (§4): *Copied from Xcode, 14:02. Seen ×3.*
@@ -149,23 +143,19 @@ private struct CodeView: View {
     }
 }
 
-/// A link as its host and full URL (§4, "title and host" — with no fetched title).
+/// A link as its full URL (§4). The host is the reader's header title, so it is
+/// not repeated here — the body carries the full address.
 private struct LinkView: View {
     let url: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: "link")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Ledger.boneDim)
-                Text(URL(string: url)?.host ?? url)
-                    .font(.system(size: 15, weight: .medium))
-                    .foregroundStyle(Ledger.bone)
-            }
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Image(systemName: "link")
+                .font(.system(size: 13))
+                .foregroundStyle(Ledger.boneDim)
             Text(url)
                 .font(.system(size: 12.5, design: .monospaced))
-                .foregroundStyle(Ledger.boneDim)
+                .foregroundStyle(Ledger.bone)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

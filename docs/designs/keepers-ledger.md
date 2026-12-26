@@ -49,7 +49,7 @@ The central idea. You rarely remember the clip; you remember what you were doing
 | `episodeMaxSpan` | 3 h | A hard cut, so an all-day trickle isn't one episode. |
 | stray | 1 event | A lone copy is not an episode; it renders as a plain row with no frame. |
 
-Because episodes are derived, changing `episodeGap` in Settings re-rules the whole book instantly and loses nothing. **App-focus signals stay out of v1**: `capture_events` records the app copied *from* (`source_app_name`), and the time gap alone is honest and explainable. The default must be tuned against the maintainer's real history before anything is built on top of it (§9).
+Because episodes are derived, changing `episodeGap` in Settings re-rules the whole book instantly and loses nothing. **This is built:** a Settings pane (⌘,) carries a labelled gap control (1–30 min) that persists across launches and re-rules the live timeline; the slice injects persistence through a small `GapStore` protocol (`UserDefaultsGapStore` in the app layer), so `MuninnLedger` stays pure. **App-focus signals stay out of v1**: `capture_events` records the app copied *from* (`source_app_name`), and the time gap alone is honest and explainable. The default must be tuned against the maintainer's real history before anything is built on top of it (§9).
 
 **Display.** Inside a day, an episode is a ruled block: a hairline rule down the left, a one-line derived header, then its rows. The header is never generated:
 
@@ -94,6 +94,8 @@ The detail pane is a **reader**, not an inspector. Each kind is shown as itself:
 - **An image or PDF** on a neutral mat with dimensions — **gated** (§7): until gate D (D17), images and PDFs show kind, size, app and time only, exactly as the panel does today.
 
 Beneath every clip, a **provenance line** in ledger voice: *Copied from Xcode, 14:02. Seen ×3.*
+
+The reader never **echoes itself**: a short text or code clip is shown as the body alone (no header title repeating it), and a link's host appears as the header title, not again in the body.
 
 ---
 
@@ -236,9 +238,9 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 ## 8. Dock and activation policy
 
-The app is a menu bar accessory by default (`NSApplication.setActivationPolicy(.accessory)`, `apps/muninn-menubar/Sources/main.swift`). A window in the Dock is a behaviour change to the process model — **D43**, now **accepted** (2026-12-26; proof `docs/evidence/D43/2026-12-26/`).
+**Muninn is a window application** (D43, accepted and revised 2026-12-26, maintainer-directed; proof `docs/evidence/D43/2026-12-26/`). Launching it **opens the Ledger window** as a regular Dock app; closing the window drops to **menu-bar mode** (`.accessory`, no Dock tile) with the keeper still running; the **menu-bar raven is always present** in both modes; relaunching (Spotlight/Dock) reopens the window (`applicationShouldHandleReopen`). It is never a windowless background daemon, and never a window with no menu-bar presence.
 
-**Dock only while a Ledger window is open.** The app switches to `.regular` when a Ledger window opens and back to `.accessory` when the last one closes (`apps/muninn-menubar/Sources/LedgerWindowController.swift`). Closing the window never stops recording; **⌘Q closes the book** (the window), **⌥⌘Q and the menu bar menu quit Muninn**. A "Keep in Dock" setting is deferred. The executed proof confirmed the policy transitions on macOS 27.2.1; the ⌘Q/⌥⌘Q/⌘W wiring is covered by `LedgerWiringTests`.
+**⌘Q closes the book, never quits — app-wide.** ⌘Q closes the Ledger window, or the panel, or is a no-op when nothing is open; it is handled in the window's own responder (`LedgerWindow.performKeyEquivalent` → the pure `LedgerCommand.forKey` map), in the panel's shortcut map, and in a main menu that stays set even in menu-bar mode — so it can never reach `terminate` by way of menu, panel or activation timing. **⌥⌘Q and the menu bar menu quit Muninn.** Closing never stops recording. A "Keep in Dock" setting is deferred. The executed proof confirmed the policy transitions on macOS 27.2.1; the mappings are covered by `LedgerCommandTests`, `PanelShortcutTests` and `LedgerWiringTests`.
 
 ---
 
@@ -246,8 +248,9 @@ The app is a menu bar accessory by default (`NSApplication.setActivationPolicy(.
 
 **Get the episode boundary right.** If episodes match how a session of work actually felt, the strip, the margin, search expansion and *since you last looked* all work. If they are wrong — ten fragments for one task, or a whole afternoon in one block — every feature on top looks arbitrary. **Tune `episodeGap` against real history before building anything on it.**
 
+**Settings exposes `episodeGap` (resolved).** It is a labelled, persisted control in the Settings pane (⌘,), not a fixed constant — the maintainer tunes it against real history and the value sticks. The live `[` / `]` nudge stays as an undocumented accelerator. Persistence is injected via `GapStore` so the pure library owns none of it.
+
 Open for the maintainer (→ Goldfish review, then decisions):
 - **D42** — adopt the Ledger as a second interface, and the scope line Kept / Tags / Collections (intersects D1).
-- **D43** — Dock / activation policy and ⌘Q semantics; needs the macOS 27 proof.
-- Whether Settings exposes `episodeGap`, or it is fixed after tuning.
+- **D43** — Dock / activation policy and ⌘Q semantics — **accepted** (2026-12-26); ⌘Q now closes the book from the window's own responder (`LedgerWindow.performKeyEquivalent`), so it can never reach `terminate`.
 - The *last looked* watermark is the only new stored state in phase 1 — where it lives (a small key-value row vs. app preferences).

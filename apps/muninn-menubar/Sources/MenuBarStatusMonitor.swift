@@ -25,6 +25,11 @@ final class MenuBarStatusMonitor {
     /// The menu line matching the icon.
     var stateDescription: String { MenuBarState.description(icon.state) }
 
+    /// The keeper's currently-shown pose — what the eye is saying right now. The
+    /// Ledger's recording indicator reads this, so it reflects the same resolved
+    /// state as the menu bar, never a hardcoded dot.
+    var pose: RavenPose { icon.state }
+
     func start(helper: HelperManager, panel: PanelViewModel) {
         helper.$status
             .sink { [weak self] status in

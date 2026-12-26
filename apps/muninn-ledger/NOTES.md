@@ -48,9 +48,52 @@ synthetic iteration and for viewing a read-only copy without opening the live
 store.
 
 In the window: **↑↓** move by entry, **⌥↑↓** by episode, **Space** toggles the
-reader, and **`[` / `]`** nudge the episode gap live (so the boundary can be
-felt against the timeline). The reader never decodes images or PDFs — gated
-(design §7).
+reader, **⌘,** opens Settings, **⌘R** reloads, and **`[` / `]`** nudge the
+episode gap live (an undocumented accelerator; Settings is the real control).
+The reader never decodes images or PDFs — gated (design §7).
+
+## Hardened for daily use (2026-12-26)
+
+The slice was taken from a prototype to something trustworthy to run daily. What
+changed, by the flaw it fixes:
+
+- **Muninn is a window app.** Launching it opens the Ledger window (a regular
+  Dock app); closing it drops to menu-bar mode (raven always present) without
+  stopping the keeper; relaunching reopens the window.
+- **⌘Q closes the book, the keeper lives — app-wide.** ⌘Q and ⌘W close the
+  window; the **panel** closes on ⌘Q too (was: quit); with nothing open ⌘Q is a
+  no-op. Recording keeps running; **⌥⌘Q** (and menu bar → Quit) quits. Enforced
+  in the window's own responder (`LedgerWindow.performKeyEquivalent` → the pure
+  `LedgerCommand.forKey` map), the panel's shortcut map, and a main menu that
+  stays set even in menu-bar mode — so ⌘Q can never reach `terminate`.
+- **Never silently synthesize.** `AppLedgerSource` / `StoreLedgerSource` no longer
+  fall back to synthetic data. A missing or empty store shows an explicit **empty**
+  state; a read error shows an explicit **error** state with the message; the model
+  carries a `LedgerLoadState` the window renders. Standalone uses synthetic only
+  when chosen, and the window labels it **"Synthetic data"**.
+- **The N+1 is gone.** The timeline loads with a **bounded number of queries**
+  (`ItemQueries.ledgerEvents`, five statements per batch of items) instead of
+  `detail` + `history` per item (~2500 for 500 items). Covered by `LedgerReadTests`.
+- **Settings (⌘,).** A real pane with a labelled `episodeGap` control (1–30 min),
+  persisted across launches (`GapStore` protocol in the pure library,
+  `UserDefaultsGapStore` in the app layer) and re-ruling the timeline live.
+- **Honest recording eye.** Wired to the helper's real state (the same one the
+  menu bar resolves, via `MenuBarStatusMonitor.pose`), injected as a
+  `RecordingStatusProviding`. Red only while actually recording; standalone shows
+  "Not recording".
+- **Honest chrome.** The toolbar dropped the duplicated window title and the
+  permanent "[ / ] to tune" note; it keeps the gap readout next to a Settings
+  button. The app menu is standard (About, Settings…, Hide, Close ⌘Q, Quit ⌥⌘Q)
+  with no Cut/Paste into a read-only window.
+- **Reader stops echoing itself.** A short text/code clip is the body alone (no
+  title repeating it); a link's host is the header title, not repeated in the body.
+
+Structure note: the store-backed sources and gap persistence moved into a new
+`MuninnLedgerStore` target (MuninnStore + MuninnLedger), so the read lives in one
+place and `MuninnLedger` stays MuninnCore-only and pure.
+
+Still deferred (unchanged): live auto-refresh (⌘R is manual), `readerOpen`
+persistence per window, and everything in the list below.
 
 A read-only store path is proven but off by default:
 
@@ -72,7 +115,7 @@ Production lifts `MuninnLedger` whole and swaps the source.
 - `packages/MuninnLedger/Sources/EpisodeGrouping.swift` — the boundary (pure)
 - `packages/MuninnLedger/Sources/Models.swift` — entry / episode / day models
 - `packages/MuninnLedger/Tests/EpisodeGroupingTests.swift` — the boundary, nailed down
-- `apps/muninn-ledger/Sources/StoreLedgerSource.swift` — the graduation path
+- `packages/MuninnLedgerStore/Sources/LedgerStoreSources.swift` — the graduation path (`AppLedgerSource`, `StoreLedgerSource`)
 
 ## What's wired, and what's deferred
 

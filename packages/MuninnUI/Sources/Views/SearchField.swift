@@ -26,7 +26,8 @@ final class MuninnSearchField: NSTextField {
         case .togglePause: keyDelegate?.searchFieldTogglePause()
         case .togglePin: keyDelegate?.searchFieldTogglePin()
         case .togglePinnedOnly: keyDelegate?.searchFieldTogglePinnedOnly()
-        case .quit: keyDelegate?.searchFieldQuit()
+        case .close: keyDelegate?.searchFieldCancel()   // ⌘Q closes the panel, never quits
+        case .quit: keyDelegate?.searchFieldQuit()       // ⌥⌘Q quits Muninn
         case .edit(let action): NSApp.sendAction(action, to: currentEditor(), from: self)
         case nil: return super.performKeyEquivalent(with: event)
         }
@@ -37,7 +38,7 @@ final class MuninnSearchField: NSTextField {
 /// The panel's ⌘ shortcuts. Letters are matched by the character typed, not
 /// the key's position, so they follow the keyboard layout.
 enum PanelShortcut: Equatable {
-    case deleteEntry, togglePin, togglePinnedOnly, togglePause, quit
+    case deleteEntry, togglePin, togglePinnedOnly, togglePause, close, quit
     /// Standard editing. A menu bar app has no Edit menu to provide these.
     case edit(Selector)
 
@@ -56,7 +57,8 @@ enum PanelShortcut: Equatable {
         case ("p", .command): self = .togglePin
         case ("p", [.command, .option]): self = .togglePinnedOnly
         case ("p", [.command, .shift]): self = .togglePause
-        case ("q", .command): self = .quit
+        case ("q", .command): self = .close                 // ⌘Q closes the panel
+        case ("q", [.command, .option]): self = .quit        // ⌥⌘Q quits Muninn
         case ("a", .command): self = .edit(#selector(NSText.selectAll(_:)))
         case ("c", .command): self = .edit(#selector(NSText.copy(_:)))
         case ("x", .command): self = .edit(#selector(NSText.cut(_:)))

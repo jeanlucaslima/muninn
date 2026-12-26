@@ -180,6 +180,26 @@ public enum ReaderKind: Sendable, Equatable {
     }
 }
 
+public extension LedgerEntry {
+    /// The reader's header title, or **nil when it would merely repeat the body**
+    /// — so a short text or code clip is never printed as both title and body
+    /// (the reader shows the full text underneath). Links, files and media keep a
+    /// title (host, filename, kind); the link's host is therefore not repeated in
+    /// the body view.
+    func readerTitle(kind: ReaderKind) -> String? {
+        switch kind {
+        case .link:  return URL(string: url ?? "")?.host ?? preview
+        case .image: return "Image"
+        case .pdf:   return "PDF"
+        case .file:  return fileName ?? "File"
+        case .text, .code, .opaque:
+            let candidate = preview
+            let body = LedgerText.collapse(text ?? "")
+            return candidate == body ? nil : candidate
+        }
+    }
+}
+
 /// Foundation-only formatting shared by the grouping math and the views, so a
 /// header built in a test reads the same as one drawn on screen.
 public enum LedgerText {

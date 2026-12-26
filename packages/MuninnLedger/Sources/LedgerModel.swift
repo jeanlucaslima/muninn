@@ -27,36 +27,99 @@ public final class LedgerModel {
     public var readerOpen: Bool = true
     public private(set) var config: EpisodeConfig
 
+    /// Where the one load stands; the window renders each case (loading / empty /
+    /// failed / loaded) rather than ever synthesising a fake session.
+    public private(set) var loadState: LedgerLoadState = .loading
+    /// The live recording state for the eye; `.unknown` until the first poll.
+    public private(set) var recording: RecordingState = .unknown
+    /// A non-nil banner marks the data as not real history, e.g. "Synthetic data".
+    public let banner: String?
+    /// Drives the Settings sheet; the menu item and ⌘, flip it.
+    public var settingsOpen: Bool = false
+
     private let source: LedgerSource
     private let calendar: Calendar
+    private let gapStore: GapStore?
+    private let statusProvider: (any RecordingStatusProviding)?
     private var entries: [LedgerEntry] = []
 
-    public init(source: LedgerSource, config: EpisodeConfig = .default, calendar: Calendar = .current) {
+    public init(
+        source: LedgerSource,
+        config: EpisodeConfig = .default,
+        calendar: Calendar = .current,
+        gapStore: GapStore? = nil,
+        statusProvider: (any RecordingStatusProviding)? = nil,
+        banner: String? = nil
+    ) {
         self.source = source
-        self.config = config
         self.calendar = calendar
+        self.gapStore = gapStore
+        self.statusProvider = statusProvider
+        self.banner = banner
+        // A persisted gap wins over the passed-in default, so a value set in
+        // Settings survives relaunch.
+        var config = config
+        if let saved = gapStore?.loadGap() {
+            config.gap = TimeInterval(EpisodeGapLimits.clampMinutes(Int((saved / 60).rounded())) * 60)
+        }
+        self.config = config
     }
 
     public func load() async {
-        let loaded = (try? await source.load()) ?? []
-        entries = loaded
-        regroup()
-        if selection == nil { selection = displayOrder.first }
+        loadState = .loading
+        do {
+            let loaded = try await source.load()
+            entries = loaded
+            regroup()
+            if selection == nil { selection = displayOrder.first }
+            loadState = loaded.isEmpty ? .empty : .loaded
+        } catch {
+            entries = []
+            regroup()
+            loadState = .failed(Self.message(for: error))
+        }
+    }
+
+    /// Re-read the store (⌘R). Keeps the current selection when it still exists.
+    public func reload() async { await load() }
+
+    private static func message(for error: Error) -> String {
+        String(describing: error)
     }
 
     private func regroup() {
         days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar)
     }
 
-    // MARK: - Tuning the one number (for feeling out episodeGap)
+    // MARK: - Recording status
+
+    /// Polls the injected status provider while the window is open. Cancelled
+    /// when the hosting `.task` tears down (window closed), so nothing lingers.
+    public func pollRecording(interval: Duration = .seconds(3)) async {
+        guard let statusProvider else { recording = banner != nil ? .synthetic : .unknown; return }
+        while !Task.isCancelled {
+            recording = statusProvider.current()
+            try? await Task.sleep(for: interval)
+        }
+    }
+
+    // MARK: - Tuning the one number (episodeGap)
 
     public var gapMinutes: Int { Int((config.gap / 60).rounded()) }
 
-    /// Nudge the gap and re-rule the whole book instantly, keeping the selection.
-    public func adjustGap(byMinutes delta: Int) {
-        let minutes = max(1, min(60, gapMinutes + delta))
-        config.gap = TimeInterval(minutes * 60)
+    /// Set the gap directly (the Settings control), clamped, re-ruling the book
+    /// instantly and persisting the value.
+    public func setGap(minutes: Int) {
+        let clamped = EpisodeGapLimits.clampMinutes(minutes)
+        guard clamped != gapMinutes else { return }
+        config.gap = TimeInterval(clamped * 60)
         regroup()
+        gapStore?.saveGap(config.gap)
+    }
+
+    /// Nudge the gap (the `[` / `]` accelerator) and re-rule, keeping selection.
+    public func adjustGap(byMinutes delta: Int) {
+        setGap(minutes: gapMinutes + delta)
     }
 
     // MARK: - Derived order

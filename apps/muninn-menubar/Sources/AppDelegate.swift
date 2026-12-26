@@ -23,6 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
 
+        // The Ledger's recording eye reads the same resolved state as the menu bar.
+        ledgerWindowController.statusProvider = MenuBarRecordingStatus(monitor: statusMonitor)
+
         panelController = PanelController(statusItem: statusItem)
 
         let hotKeyStatus = hotKeyManager.register { [weak self] in
@@ -62,6 +65,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController.showSetup(viewModel: setupViewModel)
             panelController.open()
         }
+
+        // Muninn is a window application: launching it opens the Ledger window
+        // (a regular Dock app). The menu bar raven is always present; closing the
+        // window drops to menu-bar mode without stopping the keeper (D43).
+        ledgerWindowController.open()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -72,6 +80,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Muninn is a keeper that lives in the menu bar: closing the Ledger window
     /// (or any window) never quits it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+
+    /// Relaunching Muninn (Spotlight, Finder, Dock) while it already runs in
+    /// menu-bar mode reopens the window — it's a window app, so reactivation
+    /// should always bring the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if !flag { ledgerWindowController.open() }
+        return true
+    }
 
     /// Left click toggles the panel; right click (or ⌃-click) shows the menu.
     @objc private func statusItemClicked() {

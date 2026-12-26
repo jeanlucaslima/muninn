@@ -57,6 +57,13 @@ let package = Package(
             dependencies: ["MuninnCore"],
             path: "packages/MuninnLedger/Sources"
         ),
+        // Store-backed Ledger sources + gap persistence: the non-pure layer that
+        // joins the pure MuninnLedger models to a real read-only store.
+        .target(
+            name: "MuninnLedgerStore",
+            dependencies: ["MuninnCore", "MuninnStore", "MuninnLedger"],
+            path: "packages/MuninnLedgerStore/Sources"
+        ),
 
         // Executables
         .executableTarget(
@@ -72,7 +79,7 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-menubar",
-            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger", "MuninnStore"],
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger", "MuninnStore", "MuninnLedgerStore"],
             path: "apps/muninn-menubar/Sources"
         ),
         .executableTarget(
@@ -83,7 +90,7 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-ledger",
-            dependencies: ["MuninnCore", "MuninnLedger", "MuninnStore"],
+            dependencies: ["MuninnCore", "MuninnLedger", "MuninnStore", "MuninnLedgerStore"],
             path: "apps/muninn-ledger/Sources"
         ),
 
@@ -124,8 +131,13 @@ let package = Package(
             path: "packages/MuninnLedger/Tests"
         ),
         .testTarget(
+            name: "MuninnLedgerStoreTests",
+            dependencies: ["MuninnLedgerStore", "MuninnLedger", "MuninnStore", "MuninnCore"],
+            path: "packages/MuninnLedgerStore/Tests"
+        ),
+        .testTarget(
             name: "MuninnMenubarTests",
-            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger"],
+            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger", "MuninnLedgerStore"],
             path: "apps/muninn-menubar/Tests"
         ),
         .testTarget(
