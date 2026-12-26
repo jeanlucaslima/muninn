@@ -48,6 +48,14 @@ public final class LedgerModel {
     /// Why the last `loadOlder` failed; nil once one works.
     public private(set) var olderError: String?
     private var isLoadingOlder = false
+    /// Why the timeline on screen may be out of date; nil when the last refresh worked.
+    public private(set) var staleReason: String?
+    /// The row to bring into view, set only when the user moves the selection
+    /// with the keyboard, so a refresh never scrolls.
+    public private(set) var reveal: Reveal?
+    /// The day the headings were written for (TODAY, YESTERDAY).
+    private var headingsDay: Date?
+    private let now: () -> Date
     /// The selected clip with its whole text, once read.
     private var fullEntry: LedgerEntry?
     /// Why the selected clip's whole text couldn't be read.
@@ -61,8 +69,10 @@ public final class LedgerModel {
         calendar: Calendar = .current,
         gapStore: GapStore? = nil,
         statusProvider: (any RecordingStatusProviding)? = nil,
-        banner: String? = nil
+        banner: String? = nil,
+        now: @escaping () -> Date = Date.init
     ) {
+        self.now = now
         self.source = source
         self.calendar = calendar
         self.gapStore = gapStore
@@ -78,24 +88,85 @@ public final class LedgerModel {
     }
 
     public var loadedCount: Int { entries.count }
+    var newestID: Int64? { entries.first?.id }
 
+    /// Reads the first page, or everything loaded so far again.
     public func load() async {
-        await inTurn { [self] in
-            loadState = .loading
-            do {
-                let page = try await source.page(before: nil, limit: MuninnLimits.timelinePageEvents)
-                entries = page.entries
-                hasOlder = page.hasMore
-                regroup()
-                if selection == nil { selection = displayOrder.first }
-                loadState = entries.isEmpty ? .empty : .loaded
-            } catch {
-                entries = []
-                hasOlder = false
-                regroup()
-                loadState = error as? LedgerSourceError == .helperUnavailable ? .unavailable : .failed(Self.message(for: error))
-            }
+        await inTurn { [self] in await refresh(everythingLoaded: true) }
+    }
+
+    /// Keeps the timeline current while the window is open: new captures show
+    /// up by themselves, and a window opened before the helper was ready fills
+    /// in once it answers. Ends when the calling task is cancelled.
+    public func follow(every interval: Duration = .seconds(2)) async {
+        while !Task.isCancelled {
+            await inTurn { [self] in await refresh(everythingLoaded: false) }
+            try? await Task.sleep(for: interval)
         }
+    }
+
+    /// Reads from the newest sighting down, far enough to join what's loaded
+    /// (or past its end), and swaps that part in. Nothing changes on failure.
+    private func refresh(everythingLoaded: Bool) async {
+        let limit = everythingLoaded || entries.isEmpty ? MuninnLimits.timelinePageEvents : Self.followPageEvents
+        let target = everythingLoaded ? entries.last : entries.first
+        var fresh: [LedgerEntry] = []
+        var hasMore = false
+        do {
+            repeat {
+                let page = try await source.page(before: fresh.last?.cursor, limit: limit)
+                fresh += page.entries
+                hasMore = page.hasMore && !page.entries.isEmpty
+            } while hasMore && target.map { Self.isNewer(fresh[fresh.count - 1], than: $0) } ?? false
+        } catch {
+            if entries.isEmpty {
+                loadState = error as? LedgerSourceError == .helperUnavailable ? .unavailable : .failed(Self.message(for: error))
+            } else {
+                staleReason = Self.message(for: error)
+            }
+            return
+        }
+
+        var merged = fresh
+        if hasMore, let end = fresh.last {
+            // Older rows stay, with the pin and count their item has now.
+            let current = Dictionary(fresh.map { ($0.itemID, $0) }, uniquingKeysWith: { first, _ in first })
+            let rest = entries.filter { Self.isNewer(end, than: $0) }
+            merged += rest.map { entry in current[entry.itemID].map(entry.withItemFacts(of:)) ?? entry }
+            if !rest.isEmpty { hasMore = hasOlder }
+        }
+        staleReason = nil
+        if merged != entries || hasMore != hasOlder || calendar.startOfDay(for: now()) != headingsDay {
+            let previousOrder = displayOrder
+            entries = merged
+            hasOlder = hasMore
+            regroup()
+            keepSelection(from: previousOrder)
+        }
+        loadState = entries.isEmpty ? .empty : .loaded
+    }
+
+    /// Events asked for by each `follow` step; it asks for more if that many
+    /// aren't enough to reach what's already loaded.
+    static let followPageEvents = 50
+
+    private static func isNewer(_ a: LedgerEntry, than b: LedgerEntry) -> Bool {
+        (a.capturedAt, a.id) > (b.capturedAt, b.id)
+    }
+
+    /// If the selected sighting is gone, selects the nearest one that was next
+    /// to it on screen.
+    private func keepSelection(from previousOrder: [Int64]) {
+        let order = displayOrder
+        let present = Set(order)
+        if let selection, present.contains(selection) { return }
+        guard let selection, let index = previousOrder.firstIndex(of: selection) else {
+            self.selection = order.first
+            return
+        }
+        self.selection = previousOrder[index...].first(where: present.contains)
+            ?? previousOrder[..<index].last(where: present.contains)
+            ?? order.first
     }
 
     /// Adds the next page of older sightings, when the timeline's end is in sight.
@@ -150,10 +221,12 @@ public final class LedgerModel {
         } catch {
             guard selectedEntry?.itemID == entry.itemID, !Task.isCancelled else { return }
             readingError = Self.message(for: error)
+            if error as? LedgerSourceError == .itemGone { await reload() }
         }
     }
 
-    /// Re-read the store (⌘R). Keeps the current selection when it still exists.
+    /// Re-reads everything loaded so far (⌘R, and when the window gets focus),
+    /// so deletions and pins far down show too. Keeps the selection and scroll.
     public func reload() async { await load() }
 
     private static func message(for error: Error) -> String {
@@ -161,7 +234,8 @@ public final class LedgerModel {
     }
 
     private func regroup() {
-        days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar, hasOlder: hasOlder)
+        days = EpisodeGrouping.days(from: entries, config: config, calendar: calendar, now: now(), hasOlder: hasOlder)
+        headingsDay = calendar.startOfDay(for: now())
     }
 
     // MARK: - Recording status
@@ -244,8 +318,20 @@ public final class LedgerModel {
 
     public func toggleReader() { readerOpen.toggle() }
 
+    public struct Reveal: Equatable, Sendable {
+        public let id: Int64
+        /// Tells two requests for the same row apart.
+        let count: Int
+    }
+
+    private func revealSelection() {
+        guard let selection else { return }
+        reveal = Reveal(id: selection, count: (reveal?.count ?? 0) + 1)
+    }
+
     private func move(in order: [Int64], by delta: Int) {
         guard !order.isEmpty else { return }
+        defer { revealSelection() }
         guard let current = selection, let idx = order.firstIndex(of: current) else {
             selection = delta > 0 ? order.first : order.last
             return
@@ -258,6 +344,7 @@ public final class LedgerModel {
     private func moveEpisode(by delta: Int) {
         let anchors = episodeAnchors
         guard !anchors.isEmpty else { return }
+        defer { revealSelection() }
         guard let current = selection else {
             selection = anchors.first
             return

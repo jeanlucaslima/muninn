@@ -3,39 +3,43 @@ import MuninnCore
 
 /// The spine (§5.1): day running heads, episode blocks ruled down the left,
 /// strays as plain rows. One selectable element per sighting.
+///
+/// A lazy stack, not a `List`: when captures arrive while the user is further
+/// down, a `List` keeps its offset and the rows slide away. The scroll position
+/// here is tied to a row, so what's on screen stays put.
 struct TimelineView: View {
     let model: LedgerModel
+    @State private var position = ScrollPosition(idType: Int64.self)
+    @State private var isAtTop = true
 
     var body: some View {
-        ScrollViewReader { proxy in
-            List {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                 ForEach(model.days) { day in
                     Section {
                         ForEach(model.rows(in: day)) { row in
                             TimelineRowView(row: row, selected: row.id == model.selection)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
-                                .id(row.id)
                                 .onTapGesture { model.selection = row.id }
                         }
                     } header: {
                         DayHeadingView(text: day.heading)
                     }
                 }
-                if model.hasOlder {
-                    OlderEntriesRow(model: model)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
+                if model.hasOlder { OlderEntriesRow(model: model) }
             }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .environment(\.defaultMinListRowHeight, 1)
-            .onChange(of: model.selection) { _, new in
-                guard let new else { return }
-                withAnimation(.easeOut(duration: 0.12)) { proxy.scrollTo(new, anchor: .center) }
-            }
+            .scrollTargetLayout()
+        }
+        .scrollPosition($position, anchor: .center)
+        .onScrollGeometryChange(for: Bool.self) { $0.contentOffset.y + $0.contentInsets.top <= 1 } action: { _, atTop in
+            isAtTop = atTop
+        }
+        .onChange(of: model.newestID) {
+            // At the top, new captures should show, not wait above the window.
+            if isAtTop { position.scrollTo(edge: .top) }
+        }
+        .onChange(of: model.reveal) { _, reveal in
+            guard let reveal else { return }
+            withAnimation(.easeOut(duration: 0.12)) { position.scrollTo(id: reveal.id, anchor: .center) }
         }
         .background(Ledger.ink)
     }

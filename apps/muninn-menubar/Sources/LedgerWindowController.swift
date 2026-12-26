@@ -61,6 +61,9 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         window = win
     }
 
+    /// Coming back to the window re-reads all of it, not just the newest part.
+    func windowDidBecomeKey(_ notification: Notification) { reloadLedger() }
+
     func windowWillClose(_ notification: Notification) {
         // Closing the book never stops the keeper; drop the window and return to
         // the menu bar (Dock tile and app menu go away).

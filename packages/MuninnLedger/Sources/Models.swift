@@ -64,6 +64,12 @@ public struct LedgerEntry: Identifiable, Sendable, Equatable {
                     fileName: fileName, byteSize: byteSize, isPinned: isPinned, seenCount: seenCount)
     }
 
+    /// The same sighting, with what can change about its item taken from `other`.
+    func withItemFacts(of other: LedgerEntry) -> LedgerEntry {
+        LedgerEntry(id: id, itemID: itemID, capturedAt: capturedAt, app: app, kind: kind, text: text, url: url,
+                    fileName: fileName, byteSize: byteSize, isPinned: other.isPinned, seenCount: other.seenCount)
+    }
+
     /// A one-line, whitespace-collapsed preview for a timeline row.
     public var preview: String {
         if let fileName { return fileName }

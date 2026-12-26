@@ -18,6 +18,13 @@ public struct LedgerWindowView: View {
     public var body: some View {
         VStack(spacing: 0) {
             LedgerToolbar(model: model)
+            if let reason = model.staleReason {
+                Text("This page may be out of date. \(reason)")
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Ledger.ember)
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 8)
+            }
             Rectangle().fill(Ledger.border).frame(height: 1)
             content
         }
@@ -25,7 +32,7 @@ public struct LedgerWindowView: View {
         .background(KeyMonitorView(model: model))
         .environment(\.colorScheme, .dark)
         .animation(.easeOut(duration: 0.16), value: model.readerOpen)
-        .task { await model.load() }
+        .task { await model.follow() }
         .task { await model.pollRecording() }
         .sheet(isPresented: Binding(get: { model.settingsOpen }, set: { model.settingsOpen = $0 })) {
             LedgerSettingsView(model: model)
