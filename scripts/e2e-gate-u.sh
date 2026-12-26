@@ -52,6 +52,10 @@ pid1=$(helper_pid)
 echo "menu bar pid $app_pid, helper pid $pid1"
 check "data directory is the temporary one" test -f "$data/muninn.db"
 check "fresh history is empty" test "$(count)" = 0
+check "only the helper links SQLite" sh -c "otool -L '$macos/muninnd' | grep -q sqlite && ! otool -L '$macos/muninn-menubar' | grep -q sqlite"
+# The Ledger window is open by now and reading; it must do so through the helper.
+sleep 3
+check "the app has no database file open" sh -c "/usr/sbin/lsof -p $pid1 | grep -q 'muninn\.db' && ! /usr/sbin/lsof -p $app_pid | grep -q 'muninn\.db'"
 
 step "capture text, rich text, an image and a file reference"
 printf 'muninn e2e plain text %s' "$$" | pbcopy

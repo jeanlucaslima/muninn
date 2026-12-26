@@ -7,6 +7,7 @@ actor FakeSource: LedgerSource {
     private var log: [LedgerEntry]
     private var error: LedgerSourceError?
     private(set) var fullTextReads = 0
+    private(set) var pageReads = 0
 
     init(_ log: [LedgerEntry] = [], error: LedgerSourceError? = nil) {
         self.log = log
@@ -18,6 +19,7 @@ actor FakeSource: LedgerSource {
     func fail(_ error: LedgerSourceError?) { self.error = error }
 
     func page(before: TimelineCursor?, limit: Int) throws -> LedgerPage {
+        pageReads += 1
         if let error { throw error }
         let older = log
             .sorted { ($0.capturedAt, $0.id) > ($1.capturedAt, $1.id) }

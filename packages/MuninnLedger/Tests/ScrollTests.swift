@@ -86,6 +86,25 @@ import MuninnCore
         #expect(rig.scroll.contentView.bounds.minY <= 1)
     }
 
+    /// The window follows the log only while it exists.
+    @Test func closingTheWindowStopsTheReads() async throws {
+        let source = FakeSource(minuteLog(3))
+        var model: LedgerModel? = LedgerModel(source: source)
+        weak let released = model
+        var window: LedgerWindow? = LedgerWindow(model: model!)
+        window?.contentView?.layoutSubtreeIfNeeded()
+        for _ in 0..<200 where await source.pageReads == 0 { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(await source.pageReads > 0)
+        window?.close()
+        window = nil
+        model = nil
+        try await Task.sleep(for: .milliseconds(2500))   // past one 2 s step
+        let reads = await source.pageReads
+        try await Task.sleep(for: .milliseconds(2500))
+        #expect(await source.pageReads == reads)
+        #expect(released == nil)
+    }
+
     @Test func reachingTheEndLoadsTheRest() async throws {
         let rig = try await Rig(count: 450)
         #expect(rig.model.loadedCount == 200)   // the end isn't in sight yet
