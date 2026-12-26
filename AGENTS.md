@@ -33,7 +33,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 5. `swift build` and `swift test` must work without opening Xcode. `scripts/check.sh` must pass before a commit.
 6. Swift 6 strict concurrency. No new `@unchecked Sendable`, `nonisolated(unsafe)`, GCD or locks outside the allow-listed C-interop files. No shared mutable singletons.
 7. No new dependencies without a decision entry.
-8. Commit or push only when asked.
+8. Commit each finished piece on its own, once `scripts/check.sh` passes. Push only when asked.
 
 ## How much process a change needs
 
