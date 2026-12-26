@@ -14,6 +14,9 @@ let package = Package(
         // Keeper's Ledger slice: a windowed timeline on synthetic data, debug-only,
         // never bundled. Prototype of docs/designs/keepers-ledger.md.
         .executable(name: "muninn-ledger", targets: ["muninn-ledger"]),
+        // Plan board: writes docs/plan/board.html from docs/plan/steps.json. A
+        // maintainer's tool, never bundled.
+        .executable(name: "muninn-board", targets: ["muninn-board"]),
     ],
     targets: [
         // System module for SQLite
@@ -97,6 +100,11 @@ let package = Package(
             name: "muninn-ledger",
             dependencies: ["MuninnCore", "MuninnLedger", "MuninnLedgerStore"],
             path: "apps/muninn-ledger/Sources"
+        ),
+        .executableTarget(
+            name: "muninn-board",
+            dependencies: ["MuninnBoard"],
+            path: "apps/muninn-board/Sources"
         ),
 
         // Tests

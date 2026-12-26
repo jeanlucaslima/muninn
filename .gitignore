@@ -7,3 +7,6 @@ DerivedData/
 
 # Full-res banner archive (kept out of the repo; display copy is docs/assets/banner.png)
 docs/assets/banner-4k.png
+
+# The plan board, written by `swift run muninn-board` from docs/plan/steps.json
+docs/plan/board.html
