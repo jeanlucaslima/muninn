@@ -16,7 +16,7 @@ public enum MuninnProtocol {
 }
 
 public enum IPCMethod: String, Codable, Sendable, CaseIterable {
-    case hello, status, diagnostics, list, search, get, history, payload, copy, pause, resume, pin, unpin, delete
+    case hello, status, diagnostics, list, search, timeline, get, history, payload, copy, pause, resume, pin, unpin, delete
 }
 
 public struct IPCRequest<Params: Codable & Sendable>: Codable, Sendable {

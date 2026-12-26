@@ -227,6 +227,62 @@ public struct ItemPage: Codable, Sendable, Equatable {
     }
 }
 
+// MARK: - Timeline
+
+/// A position in the capture log. A page starts just before it.
+public struct TimelineCursor: Codable, Sendable, Equatable {
+    public let capturedAt: Date
+    /// Breaks ties between events in the same millisecond.
+    public let eventID: Int64
+
+    public init(capturedAt: Date, eventID: Int64) {
+        self.capturedAt = capturedAt
+        self.eventID = eventID
+    }
+}
+
+/// Asks for one page of the capture log, newest first.
+public struct TimelineRequest: Codable, Sendable, Equatable {
+    /// nil starts at the newest event.
+    public let before: TimelineCursor?
+    /// 1 to `MuninnLimits.timelinePageEvents`.
+    public let limit: Int
+
+    public init(before: TimelineCursor? = nil, limit: Int = MuninnLimits.timelinePageEvents) {
+        self.before = before
+        self.limit = limit
+    }
+}
+
+/// One capture event with a summary of its item. The full text isn't here;
+/// `get` returns it.
+public struct TimelineEvent: Codable, Sendable, Equatable {
+    public let id: Int64
+    public let capturedAt: Date
+    /// The app this event was copied from; `item` names the latest one.
+    public let sourceAppName: String?
+    public let item: ItemSummary
+
+    public init(id: Int64, capturedAt: Date, sourceAppName: String?, item: ItemSummary) {
+        self.id = id
+        self.capturedAt = capturedAt
+        self.sourceAppName = sourceAppName
+        self.item = item
+    }
+}
+
+public struct TimelinePage: Codable, Sendable, Equatable {
+    /// Newest first.
+    public let events: [TimelineEvent]
+    /// True when older events exist past the last one here.
+    public let hasMore: Bool
+
+    public init(events: [TimelineEvent], hasMore: Bool) {
+        self.events = events
+        self.hasMore = hasMore
+    }
+}
+
 // MARK: - Search
 
 public struct SearchRequest: Codable, Sendable, Equatable {

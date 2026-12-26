@@ -119,6 +119,13 @@ struct RequestRouter: Sendable {
             request.excludeProtected = true
             return ok(try await search.search(request))
 
+        case .timeline:
+            let request = try params(TimelineRequest.self, data)
+            guard (1...MuninnLimits.timelinePageEvents).contains(request.limit) else {
+                throw IPCFailure(.invalidRequest, "limit must be 1 to \(MuninnLimits.timelinePageEvents)")
+            }
+            return ok(try await readers.read { try ItemQueries.timeline($0, before: request.before, limit: request.limit) })
+
         case .get:
             let id = try params(ItemIDParams.self, data).id
             guard let detail = try await readers.read({ try ItemQueries.detail($0, id: id) }),

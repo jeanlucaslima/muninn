@@ -120,6 +120,36 @@ public enum ItemQueries {
         }
     }
 
+    /// One page of the capture log, newest first, without protected items.
+    /// Paging is by event, so a page never skips one: an item copied again
+    /// later still shows its earlier events in their own place.
+    public static func timeline(_ db: Database, before: TimelineCursor? = nil, limit: Int) throws -> TimelinePage {
+        precondition(limit > 0)
+        return try db.readTransaction {
+            struct Event { let id: Int64; let itemID: Int64; let capturedAt: Date; let app: String? }
+            let start = before == nil ? "" : "AND (e.captured_at, e.id) < (?, ?)"
+            let from: [SQLValue] = before.map { [.int(Timestamp.from($0.capturedAt)), .int($0.eventID)] } ?? []
+            let events = try db.query("""
+                SELECT e.id, e.content_item_id, e.captured_at, e.source_app_name
+                FROM capture_events e JOIN content_items ci ON ci.id = e.content_item_id
+                WHERE ci.is_protected = 0 \(start)
+                ORDER BY e.captured_at DESC, e.id DESC LIMIT ?
+                """, from + [.int(Int64(limit) + 1)]) { row in
+                Event(id: row.int(0), itemID: row.int(1), capturedAt: Timestamp.date(row.int(2)), app: row.text(3))
+            }
+            let page = events.prefix(limit)
+            let items = try summaries(db, ids: Array(Set(page.map(\.itemID))))
+            let byID = Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0) })
+            return TimelinePage(
+                events: page.compactMap { event in
+                    byID[event.itemID].map {
+                        TimelineEvent(id: event.id, capturedAt: event.capturedAt, sourceAppName: event.app, item: $0)
+                    }
+                },
+                hasMore: events.count > limit)
+        }
+    }
+
     public static func itemCount(_ db: Database) throws -> Int {
         Int(try db.queryOne("SELECT COUNT(*) FROM content_items") { $0.int(0) } ?? 0)
     }

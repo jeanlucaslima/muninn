@@ -112,6 +112,47 @@ struct RouterTests {
         #expect(await h.capture.restored.isEmpty)
     }
 
+    @Test func timelinePagesByEventNewestFirst() async throws {
+        let h = try Helper()
+        let a = try await h.add("a", app: "Xcode")
+        let b = try await h.add("b", app: "Safari")
+        try await h.add("a", app: "Notes")
+
+        let first = try await h.call(.timeline, TimelineRequest(limit: 2), as: TimelinePage.self).get()
+        #expect(first.events.map(\.item.id) == [a, b])
+        #expect(first.events.map(\.sourceAppName) == ["Notes", "Safari"])
+        #expect(first.hasMore)
+
+        let last = try #require(first.events.last)
+        let cursor = TimelineCursor(capturedAt: last.capturedAt, eventID: last.id)
+        let second = try await h.call(.timeline, TimelineRequest(before: cursor, limit: 2), as: TimelinePage.self).get()
+        #expect(second.events.map(\.item.id) == [a])
+        #expect(second.events.first?.sourceAppName == "Xcode") // the event's app, not the latest one
+        #expect(!second.hasMore)
+    }
+
+    @Test func timelineHidesProtectedItemsAndBoundsTheLimit() async throws {
+        let h = try Helper()
+        let secret = try await h.add("secret")
+        let open = try await h.add("open")
+        try await h.writer.setProtected(secret, true)
+        let page = try await h.call(.timeline, TimelineRequest(limit: 1), as: TimelinePage.self).get()
+        #expect(page.events.map(\.item.id) == [open])
+        #expect(!page.hasMore) // a protected item doesn't even show as "more"
+
+        for limit in [0, -1, MuninnLimits.timelinePageEvents + 1] {
+            let response = try await h.call(.timeline, TimelineRequest(limit: limit), as: TimelinePage.self)
+            #expect(response.error?.code == .invalidRequest)
+        }
+    }
+
+    @Test func timelineCarriesPreviewsNotFullText() async throws {
+        let h = try Helper()
+        try await h.add(String(repeating: "x", count: 5000))
+        let page = try await h.call(.timeline, TimelineRequest(), as: TimelinePage.self).get()
+        #expect(page.events.first?.item.preview?.count == MuninnLimits.previewCharacters)
+    }
+
     @Test func getAndHistory() async throws {
         let h = try Helper()
         let id = try await h.add("full text here")

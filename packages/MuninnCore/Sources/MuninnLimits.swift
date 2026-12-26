@@ -6,6 +6,8 @@ import Foundation
 public enum MuninnLimits {
     /// Default `--limit` for `list` and `search`.
     public static let defaultResultLimit = 20
+    /// Capture events in one `timeline` page.
+    public static let timelinePageEvents = 200
     /// Characters of text in a list/search `preview`.
     public static let previewCharacters = 200
     /// Bytes per `asset_chunks` row (PROOF-005 decides the final value).
@@ -37,6 +39,7 @@ public enum MuninnLimits {
     /// Every limit, for `muninn status --limits`. Keep in step with the values above.
     public static let catalog: [LimitInfo] = [
         LimitInfo("defaultResultLimit", Int64(defaultResultLimit), "items"),
+        LimitInfo("timelinePageEvents", Int64(timelinePageEvents), "events"),
         LimitInfo("previewCharacters", Int64(previewCharacters), "characters"),
         LimitInfo("assetChunkBytes", Int64(assetChunkBytes), "bytes"),
         LimitInfo("indexRowsPerItem", Int64(indexRowsPerItem), "rows"),
