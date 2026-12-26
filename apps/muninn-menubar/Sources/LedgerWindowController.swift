@@ -7,9 +7,9 @@ import MuninnUI
 /// (docs/designs/keepers-ledger.md). One window over the history the helper
 /// serves, read-only.
 ///
-/// D43 (resolved, Dock-while-open): while a Ledger window is open, Muninn is a
-/// regular Dock app with an app menu; when the last Ledger window closes it
-/// returns to a menu-bar-only accessory. Recording never stops — closing the
+/// D43 (under development): while the Ledger window is open, Muninn is a regular
+/// Dock app; when it closes, Muninn is back to the menu bar only. A manual
+/// launch opens it, a login launch doesn't. Recording never stops — closing the
 /// book or ⌘Q just closes the window; the keeper (the helper) keeps running.
 /// ⌥⌘Q (and the menu bar menu's Quit) actually quits Muninn. ⌘Q is handled in
 /// `LedgerWindow.performKeyEquivalent`, so it can never reach `terminate`.
@@ -55,7 +55,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         // Closing the book never stops the keeper; drop the window and return to
-        // the menu bar (Dock tile and app menu go away).
+        // the menu bar (the Dock tile goes away).
         window = nil
         model = nil
         leaveLedgerMode()
@@ -63,10 +63,9 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
 
     // MARK: - D43 activation policy
 
-    /// Become a regular Dock app with the Ledger's app menu.
+    /// Become a regular Dock app.
     private func enterLedgerMode() {
         NSApp.setActivationPolicy(.regular)
-        NSApp.mainMenu = makeMenu()
     }
 
     /// Back to menu-bar mode (no Dock tile), but the keeper keeps running and the
@@ -84,7 +83,7 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         return quit
     }
 
-    /// The app menu shown while the Ledger is open — an honest, standard menu.
+    /// The app's main menu, set at launch and kept — an honest, standard menu.
     /// ⌘Q closes the book, ⌥⌘Q quits Muninn, ⌘, opens Settings. Edit carries
     /// Copy and Select All only (the window is read-only: no Cut or Paste).
     func makeMenu() -> NSMenu {

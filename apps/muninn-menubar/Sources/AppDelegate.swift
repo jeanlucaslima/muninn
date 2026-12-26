@@ -13,6 +13,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKeyRegistered = true
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        let isLoginLaunch = LaunchReason.isLoginItem(NSAppleEventManager.shared().currentAppleEvent)
+        // Set even with no window, so ⌘Q can never reach `terminate`.
+        NSApp.mainMenu = ledgerWindowController.makeMenu()
+
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
         if let button = statusItem.button {
@@ -66,10 +70,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController.open()
         }
 
-        // Muninn is a window application: launching it opens the Ledger window
-        // (a regular Dock app). The menu bar raven is always present; closing the
-        // window drops to menu-bar mode without stopping the keeper (D43).
-        ledgerWindowController.open()
+        // Launching Muninn opens the Ledger window (a regular Dock app); at login
+        // it starts in the menu bar only. The raven is always present, and closing
+        // the window drops to menu-bar mode without stopping the keeper (D43).
+        if !isLoginLaunch { ledgerWindowController.open() }
     }
 
     func applicationWillTerminate(_ notification: Notification) {
