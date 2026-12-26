@@ -1,0 +1,581 @@
+{
+  "version": 1,
+  "updated": "2026-12-26",
+  "order": "Tracks are listed in priority order. The next step is the first ready step of the first active track, in file order.",
+  "tracks": [
+    {
+      "id": "PL",
+      "name": "Plan and board",
+      "state": "active",
+      "gives": "You can see what is built, what is next and what waits on you."
+    },
+    {
+      "id": "AW",
+      "name": "Always watching",
+      "state": "active",
+      "gives": "Muninn behaves the same every time and never stops recording by accident."
+    },
+    {
+      "id": "SF",
+      "name": "Safety",
+      "state": "active",
+      "gives": "History is encrypted on disk and only Muninn's own clients can read it."
+    },
+    {
+      "id": "EX",
+      "name": "Experience",
+      "state": "parked",
+      "gives": "An interface with a visual identity, motion and settings a user understands."
+    },
+    {
+      "id": "UN",
+      "name": "Understanding",
+      "state": "parked",
+      "gives": "Muninn knows what each clip is and organizes history by kind."
+    },
+    {
+      "id": "OR",
+      "name": "Organizing",
+      "state": "parked",
+      "gives": "Folders and macros, on top of pinning."
+    }
+  ],
+  "steps": [
+    {
+      "id": "PL-1",
+      "track": "PL",
+      "kind": "build",
+      "title": "Static board page",
+      "gives": "One command writes one HTML file showing next, needs-you and every track.",
+      "deps": [],
+      "status": "todo",
+      "goal": "docs/plan/steps/PL-1-goal.md",
+      "prompt": "docs/plan/steps/PL-1-prompt.md"
+    },
+    {
+      "id": "PL-2",
+      "track": "PL",
+      "kind": "build",
+      "title": "/next and /step project skills",
+      "gives": "Ask the terminal what to do next; start a step with its own prompt and goal.",
+      "deps": [
+        "PL-1"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "PL-3",
+      "track": "PL",
+      "kind": "human",
+      "title": "Triage GitHub issues #1 to #15 against v2",
+      "gives": "An issue list that can be trusted: each old issue closed, kept or mapped to a step.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Closing or rewording issues is the maintainer's call; an agent can propose the mapping."
+    },
+    {
+      "id": "PL-4",
+      "track": "PL",
+      "kind": "build",
+      "title": "Hooks and status line keep the board current",
+      "gives": "Sessions start from derived status, and unrecorded work is flagged.",
+      "deps": [
+        "PL-2"
+      ],
+      "status": "todo",
+      "extra_mile": true
+    },
+    {
+      "id": "AW-0",
+      "track": "AW",
+      "kind": "build",
+      "title": "Gate U build",
+      "gives": "A release Muninn.app that captures, searches and copies back.",
+      "deps": [],
+      "status": "done",
+      "evidence": "docs/evidence/gate-U/"
+    },
+    {
+      "id": "AW-1",
+      "track": "AW",
+      "kind": "docs",
+      "title": "Write the lifetime invariant (D45) and revise D43",
+      "gives": "The rule that issue #16 and everything after it is built against.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Accept D45 and the D43 revision before the commit (AGENTS.md rule 4).",
+      "note": "Also: muninn-v2.md §1.6, §4.5, §4.11, §8; keepers-ledger.md §8; one hard rule in AGENTS.md; correct the stale \"hasn't been opened\" line in docs/handoff.md."
+    },
+    {
+      "id": "AW-2",
+      "track": "AW",
+      "kind": "build",
+      "title": "Fix issue #16: no quit event stops the keeper",
+      "gives": "⌘Q, the Dock's Quit and ⌘Tab+Q close the app only; ⌥⌘Q is gone; stopping takes a deliberate menu item.",
+      "deps": [
+        "AW-1"
+      ],
+      "status": "todo",
+      "refs": {
+        "issue": 16,
+        "decision": "D43"
+      }
+    },
+    {
+      "id": "AW-3",
+      "track": "AW",
+      "kind": "human",
+      "title": "On-screen checks for the quit behavior and the Ledger window",
+      "gives": "The behavior is confirmed at the screen, not only in tests.",
+      "deps": [
+        "AW-2"
+      ],
+      "status": "todo",
+      "needs_you": "The unticked list in docs/handoff.md, plus the new quit paths."
+    },
+    {
+      "id": "AW-4",
+      "track": "AW",
+      "kind": "human",
+      "title": "Launch at login after a real logout and login",
+      "gives": "Gate U's last open item is closed.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Log out and back in with Launch at Login on; the raven is there, with no window or Dock icon."
+    },
+    {
+      "id": "AW-5",
+      "track": "AW",
+      "kind": "proof",
+      "title": "Proof: the keeper hosted by launchd in the unsigned build",
+      "gives": "Know whether the watcher can outlive the app before signing exists.",
+      "deps": [
+        "AW-1"
+      ],
+      "status": "todo",
+      "refs": {
+        "decision": "D38"
+      },
+      "needs_you": "A logout and login during the run.",
+      "note": "Must show: survives the app quitting and crashing, restarts after a kill, pasteboard access still attributed and working on macOS 27, a stop that stays stopped. Overlaps PROOF-001; run on a temporary home, never the real data directory."
+    },
+    {
+      "id": "AW-6",
+      "track": "AW",
+      "kind": "decision",
+      "title": "Decide: host the keeper under launchd before gate C",
+      "gives": "The process model the split is built on.",
+      "deps": [
+        "AW-5"
+      ],
+      "status": "todo",
+      "refs": {
+        "decision": "D38"
+      },
+      "needs_you": "Revises the gate order in D40 and muninn-v2.md §7."
+    },
+    {
+      "id": "AW-7",
+      "track": "AW",
+      "kind": "build",
+      "title": "Split the keeper's face (raven, panel) from the Ledger app",
+      "gives": "Quitting or crashing the app cannot reach the watcher; the orphaned-helper case disappears.",
+      "deps": [
+        "AW-6"
+      ],
+      "status": "todo",
+      "note": "Removes the parent watch in apps/muninnd/Sources/main.swift."
+    },
+    {
+      "id": "AW-8",
+      "track": "AW",
+      "kind": "build",
+      "title": "muninn stop and muninn start",
+      "gives": "The CLI is an equal client: it can stop the keeper deliberately and bring it back.",
+      "deps": [
+        "AW-6"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AW-9",
+      "track": "AW",
+      "kind": "build",
+      "title": "Stopped, paused and denied are always visible",
+      "gives": "Muninn never stops recording silently: the Ledger and status say so, and since when.",
+      "deps": [
+        "AW-8"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "AW-10",
+      "track": "AW",
+      "kind": "build",
+      "title": "Find why the first ⌘⌥V of a session once did not open the panel",
+      "gives": "The shortcut works every time.",
+      "deps": [],
+      "status": "todo",
+      "note": "Cause unknown (docs/handoff.md, Open 3). Needs a reproduction first."
+    },
+    {
+      "id": "AW-11",
+      "track": "AW",
+      "kind": "human",
+      "title": "Check panel placement on a second display",
+      "gives": "Covered at the screen, not only by unit tests.",
+      "deps": [],
+      "status": "todo",
+      "extra_mile": true,
+      "needs_you": "Needs a second display."
+    },
+    {
+      "id": "SF-1",
+      "track": "SF",
+      "kind": "proof",
+      "title": "PROOF-004: SQLCipher with FTS5 trigram search",
+      "gives": "Know whether the current store carries over once encrypted.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "proof": "PROOF-004"
+      },
+      "note": "Its experiment needs no signing identity, so it can run alongside the AW track."
+    },
+    {
+      "id": "SF-2",
+      "track": "SF",
+      "kind": "decision",
+      "title": "Decide D9: signing identity",
+      "gives": "Unblocks the gate A proofs that need a signed build.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D9"
+      },
+      "needs_you": "Personal or organization Team ID."
+    },
+    {
+      "id": "SF-3",
+      "track": "SF",
+      "kind": "proof",
+      "title": "PROOF-001 and PROOF-003: pasteboard access, layout and Keychain",
+      "gives": "The bundle layout that captures without alerts and holds the key.",
+      "deps": [
+        "SF-2"
+      ],
+      "status": "todo",
+      "refs": {
+        "proof": "PROOF-001"
+      },
+      "needs_you": "A separate macOS user account.",
+      "note": "Run together as one layout matrix. AW-5's result feeds it."
+    },
+    {
+      "id": "SF-4",
+      "track": "SF",
+      "kind": "proof",
+      "title": "PROOF-002: caller identity over XPC",
+      "gives": "Only Muninn's signed clients can connect.",
+      "deps": [
+        "SF-2"
+      ],
+      "status": "todo",
+      "refs": {
+        "proof": "PROOF-002"
+      }
+    },
+    {
+      "id": "SF-5",
+      "track": "SF",
+      "kind": "decision",
+      "title": "Decide D12 and D13: what is protected, and how it is shown",
+      "gives": "The access policy has something to enforce.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D12"
+      },
+      "needs_you": "Both are Open with a leaning recorded."
+    },
+    {
+      "id": "SF-6",
+      "track": "SF",
+      "kind": "build",
+      "title": "Gate B: encrypted store, Keychain key, transport, access policy",
+      "gives": "No plaintext on disk; the CLI reads history only with an approved session.",
+      "deps": [
+        "SF-1",
+        "SF-3",
+        "SF-4",
+        "SF-5"
+      ],
+      "status": "todo",
+      "note": "Proofs 005 to 009. Split into steps when the gate starts (muninn-v2.md §7)."
+    },
+    {
+      "id": "SF-7",
+      "track": "SF",
+      "kind": "build",
+      "title": "Gate C: signed app, screen-lock handling, crash recovery",
+      "gives": "A real macOS app that serves nothing while the Mac is locked.",
+      "deps": [
+        "SF-6"
+      ],
+      "status": "todo",
+      "note": "Proofs 011 and 012."
+    },
+    {
+      "id": "SF-8",
+      "track": "SF",
+      "kind": "build",
+      "title": "Gate D: sandboxed worker, processors, abuse suite, memory soak",
+      "gives": "Images, PDFs and OCR handled outside the process that holds the key.",
+      "deps": [
+        "SF-7"
+      ],
+      "status": "todo",
+      "note": "Proofs 013 to 016."
+    },
+    {
+      "id": "EX-1",
+      "track": "EX",
+      "kind": "decision",
+      "title": "Decide: the character lives in the interface",
+      "gives": "Permission to give the windows an identity.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Reverses a paragraph in docs/brand.md (\"native controls… not in custom widgets\")."
+    },
+    {
+      "id": "EX-2",
+      "track": "EX",
+      "kind": "decision",
+      "title": "Decide: simple and advanced modes, or two looks (industrial, futuristic)",
+      "gives": "One reading of the idea to design for.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Stated 2026-12-26 without choosing between the two readings."
+    },
+    {
+      "id": "EX-3",
+      "track": "EX",
+      "kind": "build",
+      "title": "A settings page a user understands",
+      "gives": "Launch at login, shortcuts, recording, storage, CLI and stop in one place; the episode gap moves to Advanced.",
+      "deps": [],
+      "status": "todo"
+    },
+    {
+      "id": "EX-4",
+      "track": "EX",
+      "kind": "build",
+      "title": "Apply the visual identity to the panel and the Ledger",
+      "gives": "Type, rows, rules and empty states that look like Muninn.",
+      "deps": [
+        "EX-1",
+        "EX-2"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "EX-5",
+      "track": "EX",
+      "kind": "build",
+      "title": "A motion language",
+      "gives": "Transitions that explain what changed.",
+      "deps": [
+        "EX-4"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "EX-6",
+      "track": "EX",
+      "kind": "build",
+      "title": "Reader polish",
+      "gives": "The viewer is good and also nice.",
+      "deps": [
+        "EX-4"
+      ],
+      "status": "todo",
+      "needs_you": "Say whether \"not nice\" is about looks or about what each kind shows."
+    },
+    {
+      "id": "EX-7",
+      "track": "EX",
+      "kind": "review",
+      "title": "Goldfish review of the Keeper's Ledger",
+      "gives": "D42 can be adopted or changed.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D42"
+      }
+    },
+    {
+      "id": "EX-8",
+      "track": "EX",
+      "kind": "build",
+      "title": "⌘↩ in the panel opens the Ledger on that clip's episode",
+      "gives": "The beak and the book are one product.",
+      "deps": [],
+      "status": "todo"
+    },
+    {
+      "id": "EX-9",
+      "track": "EX",
+      "kind": "human",
+      "title": "Tune the episode gap on real history",
+      "gives": "A default that matches how the maintainer works.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Compare 10 and 12 to 15 minutes on real days."
+    },
+    {
+      "id": "EX-10",
+      "track": "EX",
+      "kind": "decision",
+      "title": "Decide D24: who draws the scratched raven",
+      "gives": "Hand-drawn marks replace the art drawn in code.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D24"
+      },
+      "extra_mile": true,
+      "needs_you": "Illustrator or in-house."
+    },
+    {
+      "id": "UN-1",
+      "track": "UN",
+      "kind": "decision",
+      "title": "Decide: what \"understands\" means",
+      "gives": "Whether Muninn recognizes kinds only, or also meaning. Decides whether a model enters the product.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "The largest open fork; keepers-ledger.md §1.1 says no LLM today."
+    },
+    {
+      "id": "UN-2",
+      "track": "UN",
+      "kind": "decision",
+      "title": "Decide: image thumbnails before gate D",
+      "gives": "Screenshots are visible in the Ledger, or wait for the sandboxed worker.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D17"
+      },
+      "needs_you": "Decoding in the app is quicker and changes a design rule."
+    },
+    {
+      "id": "UN-3",
+      "track": "UN",
+      "kind": "decision",
+      "title": "Decide: deletion is asked, or set once as rules",
+      "gives": "How cleanup behaves under D18.",
+      "deps": [],
+      "status": "todo",
+      "refs": {
+        "decision": "D18"
+      },
+      "needs_you": "Muninn suggests and you confirm, or rules you set once."
+    },
+    {
+      "id": "UN-4",
+      "track": "UN",
+      "kind": "docs",
+      "title": "Write the product vision and answer D1",
+      "gives": "One statement of what Muninn is for, in muninn-v2.md.",
+      "deps": [
+        "UN-1",
+        "UN-3",
+        "EX-2",
+        "OR-1"
+      ],
+      "status": "todo",
+      "refs": {
+        "decision": "D1"
+      },
+      "needs_you": "Accept the wording."
+    },
+    {
+      "id": "UN-5",
+      "track": "UN",
+      "kind": "build",
+      "title": "Recognize kinds at capture",
+      "gives": "A link is a link, code is code: the base for lenses and cleanup.",
+      "deps": [
+        "UN-1"
+      ],
+      "status": "todo",
+      "note": "Revises D28. Today a copied web address is stored as plain text."
+    },
+    {
+      "id": "UN-6",
+      "track": "UN",
+      "kind": "build",
+      "title": "Lenses by kind",
+      "gives": "Links, code, images and files as views over the same history.",
+      "deps": [
+        "UN-5"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UN-7",
+      "track": "UN",
+      "kind": "build",
+      "title": "Image and PDF thumbnails",
+      "gives": "You see what an image is without opening it.",
+      "deps": [
+        "UN-2"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "UN-8",
+      "track": "UN",
+      "kind": "build",
+      "title": "Cleanup: keep and drop, with suggestions",
+      "gives": "A history worth having, without tending it.",
+      "deps": [
+        "UN-3",
+        "UN-5"
+      ],
+      "status": "todo"
+    },
+    {
+      "id": "OR-1",
+      "track": "OR",
+      "kind": "decision",
+      "title": "Decide: what a macro is",
+      "gives": "Snippets, transformations, sequences or templates.",
+      "deps": [],
+      "status": "todo",
+      "needs_you": "Crosses the \"recover, not write\" non-goal; touches D10 and D11."
+    },
+    {
+      "id": "OR-2",
+      "track": "OR",
+      "kind": "build",
+      "title": "Folders",
+      "gives": "Pinned things arranged by the user.",
+      "deps": [],
+      "status": "todo",
+      "note": "Replaces Kept, Tags and Collections in keepers-ledger.md §6: pinning is enough (maintainer, 2026-12-26)."
+    },
+    {
+      "id": "OR-3",
+      "track": "OR",
+      "kind": "build",
+      "title": "Macros",
+      "gives": "Depends on OR-1.",
+      "deps": [
+        "OR-1"
+      ],
+      "status": "todo"
+    }
+  ]
+}
