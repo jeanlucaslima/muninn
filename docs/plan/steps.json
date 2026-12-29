@@ -202,7 +202,7 @@
         "AW-6"
       ],
       "status": "todo",
-      "note": "Removes the parent watch in apps/muninnd/Sources/main.swift."
+      "note": "Removes the parent watch in apps/muninnd/Sources/main.swift. Should also fix a cosmetic leftover of D45: after ⌘Tab+Q the window closes at once, but Muninn's icon stays in the switcher until ⌘ is released, because the process stays alive (maintainer, 2026-12-28)."
     },
     {
       "id": "AW-8",
