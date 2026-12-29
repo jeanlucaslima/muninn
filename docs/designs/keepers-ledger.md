@@ -10,7 +10,7 @@ A windowed companion to the menu bar panel. This document is **what a windowed M
 |---|---|
 | `docs/designs/muninn-v2.md` | the system: architecture, invariants, interfaces, gates |
 | `docs/brand.md` | the ravens and the palette this window uses |
-| `docs/decisions.md` | D42 (this interface), D43 (Dock / activation policy) and D44 (reads through the helper) |
+| `docs/decisions.md` | D42 (this interface), D43 (Dock / activation policy), D44 (reads through the helper) and D45 (what may stop the keeper) |
 
 This is a **product and UI** direction, not new platform work. It adds a second reader over the history that already exists. It does not change capture or the security model: like the panel, it sees data only through the helper (§3.1). Where it would touch those (the Dock, image decoding), it stops at a decision and a proof.
 
@@ -254,7 +254,9 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 - **A manual launch opens the Ledger window**, and Muninn is a regular Dock app while it's open. **Launch at Login starts in the menu bar only.**
 - Closing the window drops to **menu-bar mode** (`.accessory`, no Dock tile) with the keeper still running. Relaunching reopens it. The menu bar raven is always present.
-- **⌘Q never quits.** It closes the Ledger window or the panel, or does nothing when neither is open. **⌥⌘Q and the menu bar menu quit Muninn.** Closing never stops recording.
+- **No shortcut and no quit request stops the keeper** (D45). ⌘Q, the Dock's Quit and ⌘Tab+Q close the Ledger window and the panel, or do nothing when neither is open. There is no ⌥⌘Q.
+- **"Quit Completely"** stops Muninn, recording included. It is in the menu bar icon's menu and the app menu, with no key equivalent.
+- **Logout, restart and shutdown** are never held up.
 - A "Keep in Dock" setting is deferred.
 
 The proof in `docs/evidence/D43/2026-12-26/` covers an earlier model (in the Dock only while a window is open, never opened by launching) and the activation-policy calls. The shortcut mappings and login detection have unit tests; the on-screen behavior still needs the checks in `docs/handoff.md`.
@@ -269,5 +271,5 @@ The proof in `docs/evidence/D43/2026-12-26/` covers an earlier model (in the Doc
 
 Open for the maintainer (→ Goldfish review, then decisions):
 - **D42** — adopt the Ledger as a second interface, and the scope line Kept / Tags / Collections (intersects D1).
-- **D43** — Dock / activation policy and ⌘Q semantics: under development with D42; what's left is on-screen verification.
+- **D43** — Dock / activation policy: under development with D42; what's left is on-screen verification. What ⌘Q may do is settled by D45.
 - The *last looked* watermark is the only new stored state in phase 1 — where it lives (a small key-value row vs. app preferences).

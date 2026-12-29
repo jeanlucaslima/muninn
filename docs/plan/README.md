@@ -21,7 +21,7 @@ A goal and prompt are written when a step is about to start, not for all steps a
 
 ## 1. What the maintainer stated on 2026-12-26
 
-These came out of one discussion. **None is in `docs/decisions.md` yet**; step AW-1 records the first group. Until then this section is the only record.
+These came out of one discussion. The first group (§1.1) is recorded as **D45**, accepted 2026-12-28. **The rest isn't in `docs/decisions.md` yet**, and this section is its only record.
 
 ### 1.1 The keeper never stops by accident
 
@@ -40,7 +40,7 @@ These came out of one discussion. **None is in `docs/decisions.md` yet**; step A
 
 The trigger was GitHub issue #16. The maintainer called it "a horrible problem", not a minor bug.
 
-**Not settled:** the stop item's wording ("Quit Completely" was the maintainer's phrase; "Stop Watching and Quit…" was proposed), and whether it asks for confirmation.
+The stop item says "Quit Completely", the maintainer's phrase. **Not settled:** whether it asks for confirmation; it doesn't for now.
 
 ### 1.2 Priority
 

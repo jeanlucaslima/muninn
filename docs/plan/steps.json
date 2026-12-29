@@ -117,9 +117,11 @@
       "title": "Write the lifetime invariant (D45) and revise D43",
       "gives": "The rule that issue #16 and everything after it is built against.",
       "deps": [],
-      "status": "todo",
-      "needs_you": "Accept D45 and the D43 revision before the commit (AGENTS.md rule 4).",
-      "note": "Also: muninn-v2.md §1.6, §4.5, §4.11, §8; keepers-ledger.md §8; one hard rule in AGENTS.md; correct the stale \"hasn't been opened\" line in docs/handoff.md."
+      "status": "done",
+      "refs": {
+        "decision": "D45"
+      },
+      "note": "D45 and the D43 revision were accepted by the maintainer on 2026-12-28."
     },
     {
       "id": "AW-2",

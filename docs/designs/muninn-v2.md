@@ -101,6 +101,7 @@ These bind **release builds**, and each is enforced from the gate that delivers 
 8. **Unreadable data is never silently destroyed.**
 9. **Idle memory is bounded.** The always-running processes have a small idle footprint that doesn't grow with history size or uptime, and every burst of work returns to it. Heavy work runs only in a process that exits afterwards (§4.13).
 10. **Every input is bounded, and limits are explicit.** No burst of copies, crafted file or client can exhaust memory, disk or CPU, or push the user's history out. A single representation must be read before its size is known, so that read is the one peak; every bound applies from there on (§4.14). Past a published limit, Muninn skips the step entirely rather than doing part of it, and says what it skipped.
+11. **The keeper never stops by accident** (D45). Stopping it is always possible and always deliberate. The app, the panel and the CLI are clients, and a client closing, quitting or crashing doesn't decide the keeper's lifetime. Until the helper is hosted by launchd (§4.5) it is still a child of the menu bar app, so a crash or a forced quit of that app stops it.
 
 ---
 
@@ -363,6 +364,7 @@ The helper must be readable in the background after login. With `AfterFirstUnloc
 
 - The helper is registered with `SMAppService.agent(plistName:)` from the app bundle. launchd owns its lifecycle: start at login, `KeepAlive`, crash restart.
 - `HelperManager`'s `Process()` spawn/restart logic is removed.
+- Only a deliberate act stops it (invariant 11, D45): the menus' "Quit Completely" or `muninn stop`. After one it stays stopped until the user starts Muninn again; `KeepAlive` must not undo it.
 - The first-run panel handles the "Allow in Login Items" approval state (`.requiresApproval`).
 
 ### 4.6 IPC
@@ -560,6 +562,7 @@ muninn copy <id>
 muninn paste <id> [--as <kind|uti>]
 muninn open [<id>]
 muninn pause | resume
+muninn stop | start
 muninn pin <id> | unpin <id> | delete <id>
 muninn session start [--scope metadata|read|manage] [--for <duration>] | status | end
 muninn doctor
@@ -851,6 +854,8 @@ v2 is delivered through a **usable milestone (U)** followed by **four evidence g
 | Term | Meaning |
 |---|---|
 | **Helper** (`muninnd`) | The always-running background process; the only one that holds the key and opens the DB. |
+| **Keeper** | What watches the clipboard, stores history and answers clients: the helper, shown by the menu bar raven. |
+| **Client** | Anything that reads or acts through the helper: the Ledger window, the panel, the CLI. Its lifetime never decides the keeper's (D45). |
 | **Worker** (`muninn-worker`) | The sandboxed, on-demand process that runs heavy parsers. |
 | **Observed change** | A pasteboard state the helper saw (`changeCount` moved), before the capture policy. |
 | **Capture event** | A persisted record of one observed change that passed the capture policy. Immutable. |
