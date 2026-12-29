@@ -811,7 +811,7 @@ So onboarding has to create that first alert deliberately:
 
 ### 4.17 Look and feel
 
-Lives in `docs/brand.md`: the scratched raven (app icon and menu bar icon with four status modes), the ASCII raven for the terminal, and the palette. It's a separate track (D24). Design requirements here: the menu bar icon reflects helper state (recording, paused, no clipboard access, needs attention), always with a text label; the app uses native controls and system semantic colors.
+Lives in `docs/brand.md`: the scratched raven (app icon, and a one-colour menu bar icon whose eye is open or shut), the ASCII raven for the terminal, and the palette. It's a separate track (D24). Design requirements here: the menu bar icon shows whether Muninn is recording, and a text label says which state it is in (recording, paused, no clipboard access, needs attention); the app uses native controls and system semantic colors.
 
 ---
 

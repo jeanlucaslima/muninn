@@ -22,9 +22,8 @@ In the window:
 - **Save PNGs** (⌘S) writes the two panels, as they are now, to
   `~/Pictures/Muninn Gallery/` and shows them in Finder.
 - **Scratched raven** has three app-icon variations (at 192 pt down to
-  16 pt), the four menu bar states in a mock menu bar, and their @1x/@2x pixel
-  grids. Its toggle puts the four states in the real menu bar as template
-  images.
+  16 pt), the menu bar icon in a mock menu bar, and its @1x/@2x pixel grids.
+  A toggle puts its four states in the real menu bar (the eye is open or shut).
 - An orange triangle in the sidebar marks a state with a known gap; the gap is
   described at the top of its page.
 

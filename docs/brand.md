@@ -25,22 +25,21 @@ Muninn has **two ravens**, one per medium:
 
 ## Menu bar icon
 
-The hardest constraint: about **18×18 pt** (36×36 px @2x), monochrome, rendered by the system as a **template image** so it follows light/dark menu bars and highlight states automatically.
+The hardest constraint: about **18×18 pt** (36×36 px @2x), one colour, rendered by the system as a **template image**.
 
-- **The same raven, reduced.** A solid raven silhouette with **2–3 scratch cuts** as negative space (one across the wing, one at the neck, the eye as a cut). The cuts are what make it *the scratched raven* and not a generic bird, so they're drawn on the pixel grid at @1x and @2x and never scaled down from the app icon.
-- **The keeper with the key in its beak, in one pose; the eye is the status light** (revised 2026-11-21, replacing states by pose). The eye changes colour *and* shape, so the state doesn't depend on seeing red:
+- **The banner's raven as a silhouette (chosen 2026-12-29).** Head, beak, throat feathers and shoulder, with the key hanging from the beak and its cross-shaped bit pointing outward. The outline is traced from `docs/assets/banner-4k.png`, so the menu bar, the app icon and the banner show the same bird. No feather scratches: at this size they turn to noise.
+- **One colour, no red.** This replaces the red-eyed mark of 2026-11-21. That one couldn't be a template image, so macOS left it bright white on a display that wasn't in use, beside dimmed neighbours. The red eye stays in the app icon, the banner and the Ledger.
+- **The eye is hollow, and has two states:**
 
-  | State | Eye |
+  | Eye | Meaning |
   |---|---|
-  | Recording | open, red |
-  | Paused | shut (a slit) |
-  | Clipboard access not granted (§4.16) | empty |
-  | Needs attention: flood pause, limits hit, approval waiting | wider, amber |
+  | Open | Recording |
+  | Shut (a slit) | Not recording: paused, clipboard access not granted (§4.16), or the helper isn't responding |
 
-  Four states, deliberately. Every state has an accessibility label and a matching line in the menu, so the icon never carries meaning alone.
-- **Not a template image.** Template images are single-colour, and the eye is red. The app ships a light-menu-bar and a dark-menu-bar version (body near-black or white) and swaps them when the status item's appearance changes. Trade-off, accepted: macOS no longer adapts the icon itself (Increase Contrast, tinting), so both versions are checked by hand.
-- A red dot in the menu bar resembles the system's camera and screen-recording indicators. That's intended here, because Muninn *is* recording, but watch for confusion in early feedback.
-- **Acceptance:** recognizable on a crowded menu bar, in light and dark, on a 1× external display and a 2× Retina display, and in the highlighted (clicked) state.
+  Only two, deliberately: the tooltip, the accessibility label and the first line of the menu say which one it is. Trade-off, accepted: a problem looks the same as a chosen pause until you point at the icon.
+- **Two drawings.** @2x is the traced outline. @1x is a hand-placed pixel grid with a simpler key, because the outline is too fine for it.
+- **Source:** `packages/MuninnUI/Sources/Brand/KeeperMark.swift`; see every state in `swift run muninn-gallery`.
+- **Acceptance:** recognizable on a crowded menu bar, in light and dark, on a 1× external display and a 2× Retina display, dimmed on a display that isn't in use, and in the highlighted (clicked) state.
 
 ## Palette
 
@@ -52,8 +51,8 @@ Semantic tokens. Dark mode is the scratchboard (bone on ink); light mode is the 
 | `surface` | raised panes, rows and the reader on `ink` |
 | `border` | hairlines, episode rules, dividers |
 | `bone` | scratches; text and illustration ground on `ink` |
-| `eye` | the keeper's eye — app icon, recording state in the menu bar, the Ledger's recording indicator. **The only red.** |
-| `ember` | attention state (the wide amber eye), protected badge |
+| `eye` | the keeper's eye — app icon and the Ledger's recording indicator, not the menu bar. **The only red.** |
+| `ember` | attention state (not in the menu bar), protected badge |
 
 ### Dark mode — first concrete values (2026-12-25)
 
@@ -74,7 +73,8 @@ The app UI otherwise uses native controls, SF Pro and SF Mono, and system semant
 
 ## Assets
 
-- `design/brand/`: vector sources for the app icon layers, the menu bar icon (all 4 states, @1x and @2x pixel-fit), and the derived first-run, *About* and empty-state artwork.
-- `App/`: the `.icon` app icon and the menu bar template images.
+- `design/brand/`: vector sources for the app icon layers and the derived first-run, *About* and empty-state artwork.
+- `App/`: the `.icon` app icon.
+- `packages/MuninnUI/Sources/Brand/KeeperMark.swift`: the menu bar icon, drawn in code.
 - `docs/` or CLI resources: the terminal ASCII raven variants.
 

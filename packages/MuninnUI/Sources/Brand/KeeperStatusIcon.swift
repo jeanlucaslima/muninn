@@ -1,8 +1,7 @@
 import AppKit
-import SwiftUI
 
 /// What the menu bar keeper shows, from what the app knows about the helper
-/// (docs/brand.md: the eye is the status light).
+/// (docs/brand.md: the eye says whether it is recording).
 public enum MenuBarState {
     /// Polls in a row without an answer before the icon asks for attention;
     /// one miss is usually a restart in progress.
@@ -25,22 +24,18 @@ public enum MenuBarState {
     }
 }
 
-/// Keeps a status item button showing the keeper for a state. The eye is red,
-/// so this isn't a template image: it draws a light-bar or dark-bar version and
-/// redraws when the button's appearance changes.
+/// Keeps a status item button showing the keeper for a state. The image is a
+/// template, so macOS colours it for the menu bar it is on, and dims it on a
+/// display that isn't in use. The eye says only whether Muninn is recording;
+/// the tooltip, the accessibility label and the menu say why not.
 @MainActor
 public final class KeeperStatusIcon {
     public private(set) var state: RavenPose
     private weak var button: NSStatusBarButton?
-    private var observation: NSKeyValueObservation?
-    private var cache: [String: NSImage] = [:]
 
     public init(button: NSStatusBarButton, state: RavenPose = .recording) {
         self.button = button
         self.state = state
-        observation = button.observe(\.effectiveAppearance) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.refresh() }
-        }
         refresh()
     }
 
@@ -52,35 +47,23 @@ public final class KeeperStatusIcon {
 
     private func refresh() {
         guard let button else { return }
-        let dark = button.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        button.image = Self.image(state, dark: dark, cache: &cache)
+        button.image = Self.image(state)
         button.toolTip = MenuBarState.description(state)
         button.setAccessibilityLabel(state.accessibilityLabel)
     }
 
     /// The keeper for a state, with @1x and @2x pixels.
-    public static func image(_ state: RavenPose, dark: Bool, points: CGFloat = 18) -> NSImage {
-        var unused: [String: NSImage] = [:]
-        return image(state, dark: dark, points: points, cache: &unused)
-    }
-
-    private static func image(_ state: RavenPose, dark: Bool, points: CGFloat = 18, cache: inout [String: NSImage]) -> NSImage {
-        let key = "\(state.rawValue)-\(dark)"
-        if let cached = cache[key] { return cached }
-        let ink: Color = dark ? .white : .black.opacity(0.85)
-        let image = NSImage(size: NSSize(width: points, height: points))
-        for scale in [1.0, 2.0] {
-            let renderer = ImageRenderer(content: KeyRavenMark(eye: KeyEye.forPose(state), ink: ink)
-                .frame(width: points, height: points))
-            renderer.scale = scale
-            if let cg = renderer.cgImage {
-                let rep = NSBitmapImageRep(cgImage: cg)
-                rep.size = NSSize(width: points, height: points)
-                image.addRepresentation(rep)
-            }
+    public static func image(_ state: RavenPose) -> NSImage {
+        let size = NSSize(width: KeeperMark.points, height: KeeperMark.points)
+        let image = NSImage(size: size)
+        for scale in [1, 2] {
+            guard let cg = KeeperMark.bitmap(eyeOpen: state == .recording, scale: scale) else { continue }
+            let rep = NSBitmapImageRep(cgImage: cg)
+            rep.size = size
+            image.addRepresentation(rep)
         }
+        image.isTemplate = true
         image.accessibilityDescription = state.accessibilityLabel
-        cache[key] = image
         return image
     }
 }

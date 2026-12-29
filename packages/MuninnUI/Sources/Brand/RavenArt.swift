@@ -1,8 +1,7 @@
 import SwiftUI
 
-// The keeper raven (docs/brand.md): shared geometry for the menu bar status
-// icon and the design gallery's icon explorations. Drawn in code until the
-// hand-drawn pixel-fit marks replace it.
+// The states the keeper shows, and the geometry behind the design gallery's icon
+// explorations. The menu bar mark itself is KeeperMark.
 //
 // Geometry lives in a 100 × 100 unit box, y down, raven facing left.
 
@@ -222,7 +221,7 @@ public enum Palette {
     public static let inkDeep = Color(red: 0.07, green: 0.065, blue: 0.058)
     public static let bone = Color(red: 0.93, green: 0.90, blue: 0.84)
     public static let ember = Color(red: 0.85, green: 0.55, blue: 0.22)
-    /// The keeper's eye (variant D): the one red in Muninn.
+    /// The keeper's eye in the app icon (variant D): the one red in Muninn.
     public static let eyeRed = Color(red: 0.87, green: 0.17, blue: 0.14)
 }
 
@@ -246,101 +245,4 @@ public enum KeyRaven {
     }
 
     public static var eyeCenter: CGPoint { RavenGeometry.eye(.recording) }
-    public static let eyeRadius: CGFloat = 4.6
-
-    /// The menu bar region: the key reaches further left than the bird.
-    public static let markRegion = CGRect(x: 0, y: 2, width: 100, height: 86)
 }
-
-/// How the eye shows each state. Shape changes as well as colour, so the
-/// state doesn't depend on seeing red.
-public enum KeyEye {
-    case open(Color)          // recording: a red eye
-    case closed               // paused: a shut slit
-    case empty                // no clipboard access: an empty socket
-    case wide(Color)          // needs attention: a larger amber eye
-
-    public static func forPose(_ pose: RavenPose) -> KeyEye {
-        switch pose {
-        case .recording: .open(Palette.eyeRed)
-        case .paused: .closed
-        case .noAccess: .empty
-        case .attention: .wide(Color(red: 0.96, green: 0.62, blue: 0.10))
-        }
-    }
-
-    public var title: String {
-        switch self {
-        case .open: "red eye open"
-        case .closed: "eye shut"
-        case .empty: "empty eye"
-        case .wide: "wide amber eye"
-        }
-    }
-}
-
-/// The keeper as a two-tone mark: body and key in `body`, the eye per state.
-public func drawKeyRavenMark(
-    _ ctx: inout GraphicsContext, in rect: CGRect, eye: KeyEye, body: Color,
-    pixelScale: CGFloat = 2, legs: Bool = false
-) {
-    let t = unitTransform(rect, region: KeyRaven.markRegion)
-    let floor = 1.15 / (pixelScale * t.a)
-    for part in RavenGeometry.parts(.recording, .init(legs: legs)) + [KeyRaven.bow(), KeyRaven.shaftAndTeeth()] {
-        ctx.fill(part.applying(t), with: .color(body))
-    }
-    var cut = ctx
-    cut.blendMode = .destinationOut
-    func cutDot(_ p: CGPoint, _ r: CGFloat) {
-        let c = p.applying(t), rr = r * t.a
-        cut.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)), with: .color(.black))
-    }
-    func stroke(_ path: Path, _ w: CGFloat) {
-        cut.stroke(path.applying(t), with: .color(.black), style: StrokeStyle(lineWidth: max(w, floor) * t.a, lineCap: .round))
-    }
-    var wingCut = Path()
-    wingCut.move(to: CGPoint(x: 52, y: 40))
-    wingCut.addCurve(to: CGPoint(x: 88, y: 70), control1: CGPoint(x: 64, y: 44), control2: CGPoint(x: 78, y: 56))
-    stroke(wingCut, 5)
-    cutDot(KeyRaven.bowCenter, max(KeyRaven.bowHole, floor * 0.9))
-
-    let e = KeyRaven.eyeCenter
-    let er = max(KeyRaven.eyeRadius, floor * 1.6)
-    func fillDot(_ r: CGFloat, _ color: Color) {
-        let c = e.applying(t), rr = r * t.a
-        ctx.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: rr * 2, height: rr * 2)), with: .color(color))
-    }
-    switch eye {
-    case .open(let color):
-        cutDot(e, er)
-        fillDot(er * 0.78, color)
-    case .closed:
-        var slit = Path()
-        slit.move(to: CGPoint(x: e.x - er, y: e.y + 0.5))
-        slit.addLine(to: CGPoint(x: e.x + er, y: e.y + 0.5))
-        stroke(slit, 2.2)
-    case .empty:
-        cutDot(e, er)
-    case .wide(let color):
-        cutDot(e, er * 1.25)
-        fillDot(er * 1.05, color)
-    }
-}
-
-public struct KeyRavenMark: View {
-    let eye: KeyEye
-    var ink: Color = .primary
-    @Environment(\.displayScale) private var displayScale
-
-    public init(eye: KeyEye, ink: Color = .primary) {
-        self.eye = eye
-        self.ink = ink
-    }
-
-    public var body: some View {
-        Canvas { ctx, size in
-            drawKeyRavenMark(&ctx, in: CGRect(origin: .zero, size: size), eye: eye, body: ink, pixelScale: displayScale)
-        }
-    }
-}
-

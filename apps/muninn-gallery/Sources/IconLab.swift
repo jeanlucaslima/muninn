@@ -166,7 +166,7 @@ struct PixelPreview: View {
     }
 }
 
-/// The keeper in the menu bar: one pose, the eye carries the state.
+/// The keeper in the menu bar: one mark, its eye open only while recording.
 struct KeeperMenuBarStrip: View {
     let look: Look
     var highlighted: RavenPose? = nil
@@ -179,8 +179,9 @@ struct KeeperMenuBarStrip: View {
                 Image(systemName: name).font(.system(size: 14)).frame(width: 30, height: 24)
             }
             ForEach(RavenPose.allCases) { pose in
-                KeyRavenMark(eye: KeyEye.forPose(pose), ink: ink)
-                    .frame(width: 18, height: 18)
+                Image(nsImage: KeeperStatusIcon.image(pose))
+                    .renderingMode(.template)
+                    .foregroundStyle(ink)
                     .frame(width: 30, height: 24)
                     .background {
                         if highlighted == pose {
@@ -210,12 +211,14 @@ struct KeeperPixelPreview: View {
 
     var body: some View {
         let magnify: CGFloat = scale == 1 ? 6 : 3
-        let renderer = ImageRenderer(content: KeyRavenMark(eye: KeyEye.forPose(pose), ink: look == .light ? .black.opacity(0.85) : .white).frame(width: 18, height: 18))
-        renderer.scale = scale
-        return ZStack {
+        ZStack {
             Rectangle().fill(look == .light ? Color(white: 0.95) : Color(white: 0.17))
-            if let cg = renderer.cgImage {
-                Image(decorative: cg, scale: 1).interpolation(.none).resizable()
+            if let cg = KeeperMark.bitmap(eyeOpen: pose == .recording, scale: Int(scale)) {
+                Image(decorative: cg, scale: 1)
+                    .renderingMode(.template)
+                    .interpolation(.none)
+                    .resizable()
+                    .foregroundStyle(look == .light ? Color.black : Color.white)
             }
         }
         .frame(width: 18 * scale * magnify, height: 18 * scale * magnify)
@@ -225,7 +228,7 @@ struct KeeperPixelPreview: View {
 struct KeeperMenuBarSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("D · Keeper in the menu bar: the same pose in every state; the eye shows the state by colour and shape (open red, shut, empty, wide amber), so it doesn't rely on seeing red. Because the eye is coloured this isn't a template image: Muninn draws a light-bar and a dark-bar version and swaps them (KeeperStatusIcon in MuninnUI, the same code the app uses).")
+            Text("The keeper in the menu bar: the banner's raven as a one-colour silhouette. Its eye is open while recording and a slit when it isn't; the tooltip and the menu say why. It's a template image, so macOS colours and dims it (KeeperStatusIcon in MuninnUI, the same code the app uses).")
                 .font(.callout).foregroundStyle(.secondary).frame(maxWidth: 900, alignment: .leading)
             KeeperMenuBarStrip(look: .light, highlighted: .recording)
             KeeperMenuBarStrip(look: .dark, highlighted: .paused)
@@ -233,7 +236,7 @@ struct KeeperMenuBarSheet: View {
                 ForEach(RavenPose.allCases) { pose in
                     VStack(alignment: .leading, spacing: 6) {
                         Text(pose.title).font(.headline)
-                        Text(KeyEye.forPose(pose).title).font(.caption).foregroundStyle(.secondary)
+                        Text(pose == .recording ? "eye open" : "eye shut").font(.caption).foregroundStyle(.secondary)
                         KeeperPixelPreview(pose: pose, scale: 1, look: .light)
                         KeeperPixelPreview(pose: pose, scale: 2, look: .dark)
                     }
@@ -281,7 +284,7 @@ struct IconLabPage: View {
                 AppIconSheet()
 
                 Text("Menu bar icon").font(.title2.bold())
-                Toggle("Show D · Keeper's four states in the real menu bar", isOn: $live.isShowingKeeper)
+                Toggle("Show the keeper's four states in the real menu bar", isOn: $live.isShowingKeeper)
                 KeeperMenuBarSheet()
                 Divider()
                 Text("Earlier exploration: the state shown by pose").font(.headline)

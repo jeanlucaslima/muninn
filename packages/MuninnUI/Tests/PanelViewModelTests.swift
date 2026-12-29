@@ -263,6 +263,45 @@ struct MenuBarStateTests {
     }
 }
 
+@Suite("Menu bar icon")
+@MainActor
+struct KeeperStatusIconTests {
+    /// Alpha at a pixel, counted from the top left.
+    private func alpha(_ rep: NSBitmapImageRep, _ x: Int, _ y: Int) -> CGFloat {
+        rep.colorAt(x: x, y: y)?.alphaComponent ?? -1
+    }
+
+    @Test func isATemplateWithPixelsForBothDisplayScales() {
+        for state in RavenPose.allCases {
+            let image = KeeperStatusIcon.image(state)
+            #expect(image.isTemplate) // else macOS leaves it bright on an inactive display
+            #expect(image.size == NSSize(width: 18, height: 18))
+            #expect(image.representations.map(\.pixelsWide) == [18, 36])
+        }
+    }
+
+    @Test func theEyeIsOpenOnlyWhileRecording() throws {
+        // Just above the slit, where only an open eye leaves a hole.
+        for state in RavenPose.allCases {
+            let reps = try KeeperStatusIcon.image(state).representations.map { try #require($0 as? NSBitmapImageRep) }
+            let open = state == .recording
+            #expect((alpha(reps[0], 12, 5) < 0.1) == open)
+            #expect((alpha(reps[1], 26, 8) < 0.1) == open)
+            // The middle of the eye is a hole either way.
+            #expect(alpha(reps[0], 12, 6) < 0.1)
+            #expect(alpha(reps[1], 26, 10) < 0.3)
+        }
+    }
+
+    @Test func thePixelGridIsSquare() {
+        for open in [true, false] {
+            let grid = KeeperMark.grid(eyeOpen: open)
+            #expect(grid.count == KeeperMark.points)
+            #expect(grid.allSatisfy { $0.count == KeeperMark.points })
+        }
+    }
+}
+
 @Suite("Setup view model")
 @MainActor
 struct SetupViewModelTests {
