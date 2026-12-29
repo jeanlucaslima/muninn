@@ -2,7 +2,7 @@ import AppKit
 import Testing
 import MuninnCore
 import MuninnLedger
-@testable import muninn_menubar
+@testable import muninn_ledger_app
 
 /// A copy on the system clipboard, captured by a real `muninnd`, reaching the
 /// Ledger's model over the real socket. Opt-in (scripts/e2e-ledger.sh): it
@@ -36,7 +36,7 @@ struct LedgerEndToEndTests {
     @Test func aCopyReachesTheLedger() async throws {
         try #require(MuninnPaths.applicationSupportDir.hasPrefix("/tmp/muninn-"))
         print("e2e: data directory \(MuninnPaths.applicationSupportDir)")
-        let model = LedgerModel(source: HelperLedgerSource(client: DaemonClient()))
+        let model = LedgerModel(source: HelperLedgerSource(client: LedgerClient()))
         let following = Task { await model.follow() }
         defer { following.cancel() }
         try await wait("no helper yet: the Ledger waits") { model.loadState == .unavailable }

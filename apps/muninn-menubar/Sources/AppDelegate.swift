@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import MuninnCore
 import MuninnUI
 
 @MainActor
@@ -8,7 +9,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panelController: PanelController!
     private let hotKeyManager = HotKeyManager()
     private let helperManager = HelperManager()
-    private let ledgerWindowController = LedgerWindowController()
+    private let ledger = LedgerLauncher()
     private var statusMonitor: MenuBarStatusMonitor?
     private var hotKeyRegistered = true
     /// Set only while "Quit Completely" (or setup's Quit) is being carried out.
@@ -16,8 +17,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let isLoginLaunch = LaunchReason.isLoginItem(NSAppleEventManager.shared().currentAppleEvent)
-        // Set even with no window, so ⌘Q always means close.
-        NSApp.mainMenu = ledgerWindowController.makeMenu()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
@@ -28,9 +27,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         }
-
-        // The Ledger's recording eye reads the same resolved state as the menu bar.
-        ledgerWindowController.statusProvider = MenuBarRecordingStatus(monitor: statusMonitor)
 
         panelController = PanelController(statusItem: statusItem)
 
@@ -47,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         // ⌘⌥L opens the Ledger. If it's unavailable, the menu item still works.
         let ledgerHotKeyStatus = hotKeyManager.registerLedger { [weak self] in
-            Task { @MainActor in self?.ledgerWindowController.open() }
+            Task { @MainActor in self?.ledger.open() }
         }
         if ledgerHotKeyStatus != noErr {
             print("muninn: couldn't register ⌘⌥L (OSStatus \(ledgerHotKeyStatus)); open the Ledger from the menu")
@@ -72,21 +68,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             panelController.open()
         }
 
-        // Launching Muninn opens the Ledger window (a regular Dock app); at login
-        // it starts in the menu bar only. The raven is always present, and closing
-        // the window drops to menu-bar mode without stopping the keeper (D43).
-        if !isLoginLaunch { ledgerWindowController.open() }
+        // The Ledger's "Quit Completely", meant for this copy of Muninn only.
+        DistributedNotificationCenter.default().addObserver(
+            self, selector: #selector(quitCompletely), name: MuninnBundles.quitCompletely,
+            object: MuninnBundles.path(Bundle.main.bundleURL), suspensionBehavior: .deliverImmediately)
+
+        // Launching Muninn opens the Ledger, an app of its own with the Dock icon;
+        // at login only the raven appears (D43).
+        if !isLoginLaunch { ledger.open() }
     }
 
-    /// Every request to quit passes through here, including the ones no key
-    /// handler sees: the Dock's Quit and ⌘Tab+Q (D45, issue #16).
+    /// Every request to quit the keeper passes through here. macOS and other
+    /// apps can send one, and only the end of the session may stop it (D45). The
+    /// Dock and ⌘Tab only ever reach the Ledger, which is another process.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let event = NSAppleEventManager.shared().currentAppleEvent
         switch QuitPolicy.decide(deliberate: quittingDeliberately, event: event) {
         case .stop:
             return .terminateNow
         case .closeWindows:
-            ledgerWindowController.close()
             panelController?.close()
             return .terminateCancel
         }
@@ -94,8 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// The deliberate way to stop Muninn, recording included.
     @objc func quitCompletely(_ sender: Any?) {
-        // An open Settings sheet would hold up terminate.
-        ledgerWindowController.close()
+        ledger.quit()
         quittingDeliberately = true
         NSApp.terminate(sender)
         // Reached only if the quit didn't happen; it mustn't allow a later one.
@@ -107,16 +106,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         helperManager.stop()
     }
 
-    /// Muninn is a keeper that lives in the menu bar: closing the Ledger window
-    /// (or any window) never quits it.
+    /// Muninn is a keeper that lives in the menu bar: closing a window never quits it.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
-    /// Relaunching Muninn (Spotlight, Finder, Dock) while it already runs in
-    /// menu-bar mode reopens the window — it's a window app, so reactivation
-    /// should always bring the window back.
+    /// Opening Muninn again (Spotlight, Finder) while the keeper runs brings the
+    /// Ledger back.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        if !flag { ledgerWindowController.open() }
-        return true
+        ledger.open()
+        return false
     }
 
     /// Left click toggles the panel; right click (or ⌃-click) shows the menu.
@@ -127,6 +124,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else {
             panelController.toggle()
         }
+    }
+
+    /// The menu's way to stop Muninn. No key equivalent: stopping the keeper has
+    /// to be deliberate (D45).
+    static func quitItem() -> NSMenuItem {
+        NSMenuItem(title: "Quit Completely", action: #selector(quitCompletely(_:)), keyEquivalent: "")
     }
 
     private func showMenu() {
@@ -149,23 +152,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(login)
         menu.addItem(.separator())
         // The Keeper's Ledger: a window over the history the keeper already holds.
-        // Opens in-process and puts Muninn in the Dock while it's open (D43);
-        // reading only, never stops recording.
+        // Opens as an app of its own (D43); reading only, never stops recording.
         let ledger = NSMenuItem(title: "Open the Ledger…", action: #selector(openLedger), keyEquivalent: "l")
         ledger.keyEquivalentModifierMask = [.command, .option]
         ledger.target = self
         menu.addItem(ledger)
         menu.addItem(.separator())
-        menu.addItem(LedgerWindowController.quitItem())
+        menu.addItem(Self.quitItem())
         // Pop up under the button; never attached, so a left click keeps
         // toggling the panel. popUp runs the menu synchronously.
         guard let button = statusItem.button else { return }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height + 4), in: button)
     }
 
-    /// Opens the Ledger window in this process.
     @objc private func openLedger() {
-        ledgerWindowController.open()
+        ledger.open()
     }
 
     @objc private func toggleLaunchAtLogin() {

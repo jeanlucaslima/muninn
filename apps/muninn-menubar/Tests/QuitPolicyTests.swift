@@ -43,6 +43,11 @@ import Testing
         #expect(!QuitPolicy.isSessionEnding(quitEvent(reason: Int(kAEReallyLogOut), id: Int(kAEOpenApplication))))
     }
 
+    @Test func quittingCompletelyHasNoShortcut() {
+        #expect(AppDelegate.quitItem().keyEquivalent.isEmpty)
+        #expect(AppDelegate.quitItem().action == #selector(AppDelegate.quitCompletely(_:)))
+    }
+
     @Test func theAppDelegateRefusesAQuitNobodyAskedFor() {
         #expect(AppDelegate().applicationShouldTerminate(NSApplication.shared) == .terminateCancel)
     }

@@ -252,14 +252,14 @@ Phase 1 inherits the store's gate-U limits (plaintext DB, unauthenticated socket
 
 **Under development** (D43, maintainer-directed 2026-12-26).
 
-- **A manual launch opens the Ledger window**, and Muninn is a regular Dock app while it's open. **Launch at Login starts in the menu bar only.**
-- Closing the window drops to **menu-bar mode** (`.accessory`, no Dock tile) with the keeper still running. Relaunching reopens it. The menu bar raven is always present.
-- **No shortcut and no quit request stops the keeper** (D45). ⌘Q, the Dock's Quit and ⌘Tab+Q close the Ledger window and the panel, or do nothing when neither is open. There is no ⌥⌘Q.
+- **The Ledger is an app of its own**, inside Muninn.app and shown as "Muninn". Its process holds the window and nothing else. ⌘Q, the Dock's Quit, ⌘Tab+Q and closing the window end it, as in any Mac app.
+- **Muninn.app is the keeper's face**: raven, panel and helper, in the menu bar only. **A manual launch opens the Ledger; Launch at Login shows only the raven.** Opening Muninn again brings the Ledger back, and opening the Ledger alone starts the keeper.
+- **No shortcut and no quit request stops the keeper** (D45), and neither does a crash of the Ledger. There is no ⌥⌘Q.
 - **"Quit Completely"** stops Muninn, recording included. It is in the menu bar icon's menu and the app menu, with no key equivalent.
 - **Logout, restart and shutdown** are never held up.
 - A "Keep in Dock" setting is deferred.
 
-The proof in `docs/evidence/D43/2026-12-26/` covers an earlier model (in the Dock only while a window is open, never opened by launching) and the activation-policy calls. The shortcut mappings and login detection have unit tests; the on-screen behavior still needs the checks in `docs/handoff.md`.
+`docs/evidence/D43/2026-12-28/` covers the split and quitting. The proof in `docs/evidence/D43/2026-12-26/` covers an earlier model (in the Dock only while a window is open, never opened by launching) and the activation-policy calls. The shortcut mappings and login detection have unit tests; the on-screen behavior still needs the checks in `docs/handoff.md`.
 
 ---
 

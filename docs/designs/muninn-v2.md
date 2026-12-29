@@ -216,7 +216,7 @@ muninn/
 - `MuninnCore` depends on nothing of ours.
 - `MuninnProcessors` depends only on `MuninnCore` and Apple frameworks; processors never see the database.
 - `MuninnUI` and `muninn-cli` depend only on `MuninnCore` and `MuninnIPC`. **Clients never link the store or search.**
-- `MuninnLedger` (the Ledger window, `docs/designs/keepers-ledger.md`) depends only on `MuninnCore`; the app gives it history over IPC (D44).
+- `MuninnLedger` (the Ledger window, `docs/designs/keepers-ledger.md`) depends only on `MuninnCore`; its app, `apps/muninn-ledger-app`, gives it history over IPC (D44) and runs in its own process inside Muninn.app (D43).
 - `muninnd` is the only shipped target that links `MuninnStore`, `MuninnSearch`, `MuninnProcessing` and `MuninnSecurity`. It does **not** link `MuninnProcessors`; only `muninn-worker` and tests do, so Vision, PDFKit and Core Image never load into the always-running helper. The debug-only `muninn-ledger` reads a copy of a database through `MuninnLedgerStore`; no shipped target may depend on that.
 
 **The Xcode project** contains only the app target and its UI tests. It embeds the helper, the worker (as an XPC service) and the CLI. All logic, the UI included, lives in the package.

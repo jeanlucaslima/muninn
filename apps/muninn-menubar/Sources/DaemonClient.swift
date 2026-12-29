@@ -3,7 +3,7 @@ import MuninnCore
 import MuninnIPC
 import MuninnUI
 
-/// The panel's and the Ledger's connection to the helper. Requests are short local-socket
+/// The panel's connection to the helper. Requests are short local-socket
 /// round trips; the actor keeps them off the main actor.
 actor DaemonClient: PanelBackend {
     private let ipc: IPCClient
@@ -34,14 +34,6 @@ actor DaemonClient: PanelBackend {
 
     func status() throws -> StatusInfo {
         try call(.status, NoParams(), as: StatusInfo.self)
-    }
-
-    func timeline(before: TimelineCursor?, limit: Int) throws -> TimelinePage {
-        try call(.timeline, TimelineRequest(before: before, limit: limit), as: TimelinePage.self)
-    }
-
-    func detail(id: Int64) throws -> ItemDetail {
-        try call(.get, ItemIDParams(id: id), as: ItemDetail.self)
     }
 
     private func call<P: Codable & Sendable, T: Codable & Sendable>(_ method: IPCMethod, _ params: P, as type: T.Type) throws -> T {

@@ -15,7 +15,7 @@ def reach(name, seen):
             seen.add(dep)
             reach(dep, seen)
     return seen
-bad = [(c, sorted(reach(c, set()) & {"MuninnStore", "MuninnSearch", "CSQLite"})) for c in ("muninn-menubar", "muninn-cli")]
+bad = [(c, sorted(reach(c, set()) & {"MuninnStore", "MuninnSearch", "CSQLite"})) for c in ("muninn-menubar", "muninn-ledger-app", "muninn-cli")]
 for client, found in bad:
     if found: print(f"check: {client} depends on {found}; only the helper opens the store", file=sys.stderr)
 sys.exit(any(found for _, found in bad))

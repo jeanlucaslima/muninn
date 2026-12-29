@@ -5,7 +5,7 @@ import MuninnLedger
 /// The Ledger's history, read through the helper: only `muninnd` opens the
 /// database (muninn-v2.md §1.6, invariant 2).
 struct HelperLedgerSource: LedgerSource {
-    let client: DaemonClient
+    let client: LedgerClient
 
     func page(before: TimelineCursor?, limit: Int) async throws -> LedgerPage {
         try await translatingErrors { LedgerPage(try await client.timeline(before: before, limit: limit)) }

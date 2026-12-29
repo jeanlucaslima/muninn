@@ -25,8 +25,8 @@ struct QuitEndToEndTests {
         }
         defer { NotificationCenter.default.removeObserver(observer) }
         fflush(stdout)
-        let item = LedgerWindowController.quitItem()
-        // A nil target, as in both menus: the responder chain finds the delegate.
+        let item = AppDelegate.quitItem()
+        // A nil target, as in the menu: the responder chain finds the delegate.
         #expect(app.sendAction(try #require(item.action), to: item.target, from: item))
         Issue.record("still running after Quit Completely")
         withExtendedLifetime(delegate) {}

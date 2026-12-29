@@ -1,9 +1,9 @@
 import AppKit
 import Carbon
 
-/// What a request to terminate Muninn may do (D45). The Dock's Quit and ⌘Tab+Q
-/// arrive as a quit Apple event that no key handler or menu sees, so the app
-/// delegate asks here, at the one point every request passes through.
+/// What a request to terminate the keeper may do (D45). A quit Apple event
+/// passes no key handler or menu, so the app delegate asks here, at the one
+/// point every request passes through.
 enum QuitPolicy: Equatable {
     /// Stop Muninn, recording included.
     case stop

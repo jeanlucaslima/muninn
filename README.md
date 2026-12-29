@@ -54,7 +54,7 @@ The menu bar panel is the primary interface.
 - `Cmd + Shift + P` to pause or resume recording; a pause lasts until you resume, even across restarts
 - `Escape` or `Cmd + Q` to close
 
-Click the menu bar icon to toggle the panel. Right-click it for Launch at Login and Quit Completely, which also stops recording. No shortcut does, and neither does the Dock's Quit: they only close windows.
+Click the menu bar icon to toggle the panel. Right-click it for Launch at Login and Quit Completely, which also stops recording. No shortcut does, and neither does the Dock's Quit: they end only the Ledger window's app.
 
 ---
 

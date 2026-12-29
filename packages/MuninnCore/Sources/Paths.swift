@@ -58,6 +58,11 @@ public enum MuninnPaths {
         resolveExecutable(named: "muninnd")
     }
 
+    /// The Ledger app's executable, for running without a bundle.
+    public static var ledgerExecutablePath: String? {
+        resolveExecutable(named: MuninnBundles.ledgerExecutable)
+    }
+
     public static var cliExecutablePath: String? {
         resolveExecutable(named: "muninn")
     }

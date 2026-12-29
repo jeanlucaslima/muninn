@@ -8,8 +8,10 @@ let package = Package(
         .executable(name: "muninnd", targets: ["muninnd"]),
         .executable(name: "muninn", targets: ["muninn-cli"]),
         .executable(name: "muninn-menubar", targets: ["muninn-menubar"]),
+        // The Ledger as an app of its own, inside Muninn.app (D43).
+        .executable(name: "muninn-ledger-app", targets: ["muninn-ledger-app"]),
         // Design gallery: synthetic data only, never bundled (scripts/build-app.sh
-        // builds the three products above). Its UI is compiled in debug builds only.
+        // builds the four products above). Its UI is compiled in debug builds only.
         .executable(name: "muninn-gallery", targets: ["muninn-gallery"]),
         // Keeper's Ledger slice: a windowed timeline on synthetic data, debug-only,
         // never bundled. Prototype of docs/designs/keepers-ledger.md.
@@ -87,8 +89,13 @@ let package = Package(
 
         .executableTarget(
             name: "muninn-menubar",
-            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger"],
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI"],
             path: "apps/muninn-menubar/Sources"
+        ),
+        .executableTarget(
+            name: "muninn-ledger-app",
+            dependencies: ["MuninnCore", "MuninnIPC", "MuninnUI", "MuninnLedger"],
+            path: "apps/muninn-ledger-app/Sources"
         ),
         .executableTarget(
             name: "muninn-gallery",
@@ -150,8 +157,13 @@ let package = Package(
         ),
         .testTarget(
             name: "MuninnMenubarTests",
-            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI", "MuninnLedger"],
+            dependencies: ["muninn-menubar", "MuninnCore", "MuninnStore", "MuninnUI"],
             path: "apps/muninn-menubar/Tests"
+        ),
+        .testTarget(
+            name: "MuninnLedgerAppTests",
+            dependencies: ["muninn-ledger-app", "MuninnCore", "MuninnLedger"],
+            path: "apps/muninn-ledger-app/Tests"
         ),
         .testTarget(
             name: "MuninnBoardTests",

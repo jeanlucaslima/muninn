@@ -1,0 +1,43 @@
+macOS 27.2.1 (26B131)
+app: /private/tmp/claude-501/s/646731482034/scratchpad/new/Muninn.app
+
+== launch
+PASS helper answers within 10 s
+PASS the Ledger opened, on the temporary home
+PASS the Ledger is a Dock app
+PASS the keeper is in the menu bar only
+keeper pid 40866, helper pid 40879, Ledger pid 40880, shown as 'Muninn'
+
+== a quit request to the Ledger, as the Dock and ⌘Tab+Q send it
+Ledger gone after 41 ms
+PASS the Ledger's process ended
+PASS the keeper and the same helper are untouched
+
+== a quit request to the keeper
+request sent: true
+PASS the keeper and the same helper are untouched
+
+== opening Muninn again
+PASS the Ledger is back
+PASS it is a Dock app
+PASS opening it twice keeps one Ledger
+
+== kill -9 the Ledger
+PASS the keeper and the same helper are untouched
+
+== Quit Completely from the Ledger
+PASS the Ledger is back
+e2e-quit: keeper running before the request: false
+PASS a request meant for another copy is ignored
+e2e-quit: keeper running before the request: true
+PASS the keeper stopped
+PASS the helper stopped
+PASS the Ledger ended
+
+== the raven's Quit Completely, carried out in a test process
+e2e-quit: terminate alone was refused
+e2e-quit: Quit Completely is stopping Muninn
+PASS terminate alone is refused
+PASS Quit Completely stops Muninn
+
+== result: 0 failure(s)

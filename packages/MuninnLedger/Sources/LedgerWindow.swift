@@ -3,7 +3,8 @@ import SwiftUI
 
 /// The Ledger's window. ⌘Q is handled **here**, in the window's own responder,
 /// so it can never reach `terminate` by way of app-menu or activation timing:
-/// ⌘Q and ⌘W close the book, ⌘, opens Settings, ⌘R reloads. No key quits (D45).
+/// ⌘Q and ⌘W close the book, ⌘, opens Settings, ⌘R reloads. Closing it ends the
+/// Ledger app, and no key stops the keeper (D45).
 /// Everything routes through the pure `LedgerCommand.forKey` map, which is unit
 /// tested; the window only turns a command into an action.
 @MainActor

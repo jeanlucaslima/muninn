@@ -25,7 +25,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 ## Open
 
 1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login. It must also start without opening the Ledger window.
-2. **Daily use.** A build of `4872f18` (2026-12-28, with the fix for issue #16; evidence `docs/evidence/D45/2026-12-28/`) is installed in `~/Applications` and in use. The maintainer confirmed on screen that ⌘Tab+Q closes the window and recording goes on; the icon stays in the switcher until ⌘ is released (cosmetic, plan step AW-7). There is history from a run on 2026-11-21 (60 items); on a temporary copy, the 2026-12-24 build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
+2. **Daily use.** A build of `4872f18` (2026-12-28, with the fix for issue #16; evidence `docs/evidence/D45/2026-12-28/`) is installed in `~/Applications` and in use. The maintainer confirmed on screen that ⌘Tab+Q closes the window and recording goes on, but the icon stayed in the switcher. That is why the Ledger is now an app of its own (D43, evidence `docs/evidence/D43/2026-12-28/`); **that build isn't installed yet**. There is history from a run on 2026-11-21 (60 items); on a temporary copy, the 2026-12-24 build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
 3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
 4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
 5. **Placement on a second display** has only unit tests.
@@ -54,14 +54,14 @@ are in `apps/muninn-ledger/NOTES.md`.
 
 **Not verified yet, needs someone at the screen:**
 
-- [ ] A manual launch opens the window, with a Dock icon and Muninn in ⌘Tab.
-- [ ] Closing it (red button, ⌘W, ⌘Q) removes the Dock icon; the raven stays and
-      recording goes on. Opening Muninn again brings the window back.
-- [ ] Nothing quits by accident (D45): not ⌘Q in the window, its Settings sheet or
-      the panel, nor with nothing open; not ⌥⌘Q or the Dock's Quit. They close the windows at
-      most, and the raven stays. (⌘Tab+Q: confirmed 2026-12-28.)
-- [ ] "Quit Completely" stops Muninn from the icon's menu and from the app menu, with
-      the Settings sheet open too. It shows no shortcut.
+- [ ] A manual launch opens the Ledger, with a Dock icon and Muninn in ⌘Tab.
+- [ ] ⌘Tab+Q takes the icon out of the open switcher at once; the raven stays and
+      recording goes on. The same for ⌘Q, ⌘W, the red button and the Dock's Quit, and
+      with the Settings sheet open.
+- [ ] Opening Muninn again, ⌘⌥L and the icon's menu each bring the Ledger to the front.
+- [ ] "Quit Completely" stops Muninn from the raven's menu and from the app menu. It
+      shows no shortcut.
+- [ ] The episode gap set before the split is still set.
 - [ ] With the window scrolled down, a new copy doesn't move the text. At the top,
       the new copy shows within about 2 s.
 - [ ] Scrolling to the end loads older entries smoothly (needs more than 200 copies).
@@ -88,8 +88,8 @@ scripts/build-app.sh                      # release Muninn.app → ~/Application
 scripts/build-app.sh /tmp/x/apps          # build somewhere else
 scripts/e2e-panel.sh                      # drive the real panel window on a temporary home (shows it for a few seconds)
 scripts/e2e-ledger.sh                     # a real copy through a real helper to the Ledger, on a temporary home (no window)
-scripts/e2e-quit.sh /tmp/x/apps/Muninn.app     # a quit request doesn't stop the keeper, on a temporary home (shows the Ledger for a few seconds)
-scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (28 checks; pass a /tmp path, not /private/tmp)
+scripts/e2e-quit.sh /tmp/x/apps/Muninn.app     # quitting ends only the Ledger, on a temporary home (shows it a few times)
+scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (30 checks; pass a /tmp path, not /private/tmp)
 open ~/Applications/Muninn.app            # start using it
 ```
 

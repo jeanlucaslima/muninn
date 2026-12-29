@@ -52,9 +52,13 @@ pid1=$(helper_pid)
 echo "menu bar pid $app_pid, helper pid $pid1"
 check "data directory is the temporary one" test -f "$data/muninn.db"
 check "fresh history is empty" test "$(count)" = 0
-check "only the helper links SQLite" sh -c "otool -L '$macos/muninnd' | grep -q sqlite && ! otool -L '$macos/muninn-menubar' | grep -q sqlite"
-# The Ledger window is open by now and reading; it must do so through the helper.
+check "only the helper links SQLite" sh -c "otool -L '$macos/muninnd' | grep -q sqlite && ! otool -L '$macos/muninn-menubar' | grep -q sqlite && ! otool -L '$app/Contents/Applications/Muninn Ledger.app/Contents/MacOS/muninn-ledger-app' | grep -q sqlite"
+# The Ledger, an app of its own (D43), is open by now and reading; it must do
+# so through the helper.
 sleep 3
+ledger_pid=$(for p in $(pgrep -x muninn-ledger-app); do ps eww -p "$p" | grep -qF "CFFIXED_USER_HOME=$home" && echo "$p"; done | head -1)
+check "the Ledger is open" test -n "$ledger_pid"
+check "the Ledger has no database file open" sh -c "! /usr/sbin/lsof -p '$ledger_pid' | grep -q 'muninn\.db'"
 check "the app has no database file open" sh -c "/usr/sbin/lsof -p $pid1 | grep -q 'muninn\.db' && ! /usr/sbin/lsof -p $app_pid | grep -q 'muninn\.db'"
 
 step "capture text, rich text, an image and a file reference"
@@ -159,6 +163,8 @@ check "same helper still answers" sh -c "[ \"\$(pgrep -f '^$macos/muninnd' | hea
 step "quit the menu bar app; it stops the helper"
 kill -TERM "$app_pid"
 check "helper stopped within 5 s" wait_for 5 sh -c "[ -z \"\$(pgrep -f '^$macos/muninnd')\" ]"
+
+[ -n "$ledger_pid" ] && kill "$ledger_pid"
 
 printf '%s' "$saved_clipboard" | pbcopy
 rm -rf "$home"
