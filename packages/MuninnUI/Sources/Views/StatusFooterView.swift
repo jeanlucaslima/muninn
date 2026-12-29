@@ -7,7 +7,7 @@ struct StatusFooterView: View {
     var actionError: String? = nil
 
     /// Must match `PanelShortcut`.
-    static let shortcutHints = "⌘P pin · ⌘⌫ delete · ⇧⌘P pause · ⌥⌘Q quit"
+    static let shortcutHints = "⌘P pin · ⌘⌫ delete · ⇧⌘P pause · esc close"
 
     var body: some View {
         HStack(spacing: 6) {

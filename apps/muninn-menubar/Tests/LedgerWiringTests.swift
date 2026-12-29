@@ -29,16 +29,17 @@ import MuninnLedger
         #expect(model.selection != nil)
     }
 
-    // D43: ⌘Q closes the book (the window), ⌥⌘Q quits Muninn, ⌘W closes.
-    @Test func theLedgerMenuClosesTheBookOnCommandQAndQuitsOnOptionCommandQ() {
+    // D45: ⌘Q and ⌘W close the book (the window), and no key quits.
+    @Test func theLedgerMenuClosesTheBookOnCommandQ() {
         let menu = LedgerWindowController().makeMenu()
         let appMenu = menu.items.first?.submenu
 
         let closeBook = appMenu?.items.first { $0.keyEquivalent == "q" && $0.keyEquivalentModifierMask == [.command] }
         #expect(closeBook?.action == #selector(NSWindow.performClose(_:)))   // ⌘Q → close the window
 
-        let quit = appMenu?.items.first { $0.keyEquivalent == "q" && $0.keyEquivalentModifierMask == [.command, .option] }
-        #expect(quit?.action == #selector(NSApplication.terminate(_:)))      // ⌥⌘Q → quit Muninn
+        let quit = appMenu?.items.first { $0.title == "Quit Completely" }
+        #expect(quit?.action == #selector(AppDelegate.quitCompletely(_:)))
+        #expect(!(appMenu?.items.contains { $0.action == #selector(NSApplication.terminate(_:)) } ?? true))
 
         let windowMenu = menu.items.first { $0.submenu?.title == "Window" }?.submenu
         let close = windowMenu?.items.first { $0.keyEquivalent == "w" }
@@ -46,12 +47,11 @@ import MuninnLedger
     }
 
     // The app menu and the menu bar icon's menu share this item, so neither
-    // can offer ⌘Q as a way to quit.
-    @Test func quittingTakesOptionCommandQ() {
+    // can offer a shortcut that stops the keeper.
+    @Test func quittingCompletelyHasNoShortcut() {
         let quit = LedgerWindowController.quitItem()
-        #expect(quit.keyEquivalent == "q")
-        #expect(quit.keyEquivalentModifierMask == [.command, .option])
-        #expect(quit.action == #selector(NSApplication.terminate(_:)))
+        #expect(quit.keyEquivalent.isEmpty)
+        #expect(quit.action == #selector(AppDelegate.quitCompletely(_:)))
     }
 
     // The menu is honest: Settings… ⌘,, and no Cut/Paste into a read-only window.

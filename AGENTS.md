@@ -22,6 +22,7 @@ Muninn is a pet project, but a serious one. Keep process proportional: enough ri
 | `scripts/check.sh` | Build and test with module import rules enforced; run before committing |
 | `scripts/e2e-ledger.sh` | A real copy through a real helper to the Ledger's model, on a temporary home |
 | `scripts/build-app.sh`, `scripts/e2e-gate-u.sh` | Build the release `Muninn.app`; run its end-to-end check on a temporary home |
+| `scripts/e2e-quit.sh` | What may stop the keeper (D45), checked on a built `Muninn.app` and a temporary home |
 | `muninn.md` | The raven ASCII art. **Never modify, move or delete it.** |
 
 ## Hard rules

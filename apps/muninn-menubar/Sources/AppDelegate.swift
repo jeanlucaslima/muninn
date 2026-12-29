@@ -11,10 +11,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let ledgerWindowController = LedgerWindowController()
     private var statusMonitor: MenuBarStatusMonitor?
     private var hotKeyRegistered = true
+    /// Set only while "Quit Completely" (or setup's Quit) is being carried out.
+    private var quittingDeliberately = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let isLoginLaunch = LaunchReason.isLoginItem(NSAppleEventManager.shared().currentAppleEvent)
-        // Set even with no window, so ⌘Q can never reach `terminate`.
+        // Set even with no window, so ⌘Q always means close.
         NSApp.mainMenu = ledgerWindowController.makeMenu()
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -62,7 +64,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 installCLI: CLIInstaller.install,
                 markComplete: FirstRunManager.markComplete,
                 retryHelper: { [helperManager] in helperManager.start() },
-                quit: { NSApplication.shared.terminate(nil) }
+                quit: { [weak self] in self?.quitCompletely(nil) }
             ))
             helperManager.$status.assign(to: &setupViewModel.$helperStatus)
             helperManager.$helperLaunched.assign(to: &setupViewModel.$helperLaunched)
@@ -74,6 +76,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // it starts in the menu bar only. The raven is always present, and closing
         // the window drops to menu-bar mode without stopping the keeper (D43).
         if !isLoginLaunch { ledgerWindowController.open() }
+    }
+
+    /// Every request to quit passes through here, including the ones no key
+    /// handler sees: the Dock's Quit and ⌘Tab+Q (D45, issue #16).
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        switch QuitPolicy.decide(deliberate: quittingDeliberately, event: event) {
+        case .stop:
+            return .terminateNow
+        case .closeWindows:
+            ledgerWindowController.close()
+            panelController?.close()
+            return .terminateCancel
+        }
+    }
+
+    /// The deliberate way to stop Muninn, recording included.
+    @objc func quitCompletely(_ sender: Any?) {
+        // An open Settings sheet would hold up terminate.
+        ledgerWindowController.close()
+        quittingDeliberately = true
+        NSApp.terminate(sender)
+        // Reached only if the quit didn't happen; it mustn't allow a later one.
+        quittingDeliberately = false
     }
 
     func applicationWillTerminate(_ notification: Notification) {

@@ -1,6 +1,6 @@
 # Handoff: where v2 stands and how to continue
 
-Last updated: 2026-12-26. Everything is on `main`, including the Ledger rework (`ledger-through-helper` was merged into it and deleted, as `v2/design` was before). There are no releases yet.
+Last updated: 2026-12-28. Everything is on `main`, including the Ledger rework (`ledger-through-helper` was merged into it and deleted, as `v2/design` was before). There are no releases yet.
 
 Read this first when you resume. It records state and next steps, not design: the design is `docs/designs/muninn-v2.md`, and the decisions are in `docs/decisions.md`.
 
@@ -15,9 +15,9 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 - **Capture:** text, rich text, HTML, PDF, images and file references go into the v2 store (plain SQLite, FTS5 trigram search).
 - **Panel:**
   - ⌘⌥V or a click on the menu bar icon opens it; search is type-ahead; Return or a click copies.
-  - Shortcuts: ⌘P pin/unpin, ⌥⌘P show only pinned, ⌘⌫ delete, ⇧⌘P pause/resume, Esc or ⌘Q close, ⌥⌘Q quit. ⌘A/C/X/V edit the search text.
+  - Shortcuts: ⌘P pin/unpin, ⌥⌘P show only pinned, ⌘⌫ delete, ⇧⌘P pause/resume, Esc or ⌘Q close. No shortcut quits (D45). ⌘A/C/X/V edit the search text.
   - Older items load as you reach the end of the list.
-  - Right-clicking the icon gives Launch at Login and Quit.
+  - Right-clicking the icon gives Launch at Login and Quit Completely.
 - **CLI:** `list`, `search` (with filters), `get`, `history`, `copy`, `paste`, `pin`, `unpin`, `delete`, `pause`, `resume`, `status [--limits]`, `doctor` and `debug send`, plus `--json` with schemas in `docs/cli-schemas/`.
 - **First-run setup:** installs the CLI symlink and registers launch at login (`SMAppService.mainApp`).
 - **Old data:** the v1 and dev databases were deleted on 2026-11-14, and v1 history isn't migrated (D41).
@@ -25,7 +25,7 @@ What exists and works, with evidence in `docs/evidence/gate-U/` (2026-11-14, and
 ## Open
 
 1. **Launch at login after a real logout and login.** Registration was confirmed (`sfltool dumpbtm` showed it enabled) and then removed. It still needs one real logout and login. It must also start without opening the Ledger window.
-2. **Daily use.** A build of `0652b41` (2026-12-26, with the Ledger rework) is installed in `~/Applications` and has been used: that's how issue #16 was found. There is history from a run on 2026-11-21 (60 items); on a temporary copy, the 2026-12-24 build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
+2. **Daily use.** A build of `0652b41` (2026-12-26, with the Ledger rework) is installed in `~/Applications` and has been used: that's how issue #16 was found. **That build still has the bug**; the fix (evidence `docs/evidence/D45/2026-12-28/`) needs a rebuild and reinstall. There is history from a run on 2026-11-21 (60 items); on a temporary copy, the 2026-12-24 build opened it and passed the database and index checks. Use it instead of v1, and note what hurts. That list should drive what comes next, together with the gates.
 3. **The first ⌘⌥V of a session once didn't open the panel.** Every later try worked, including as the first action after a fresh launch, and the cause isn't known. If it happens in daily use, right-click the icon: the menu says so when the shortcut couldn't be registered. A race that could close the panel right after it reopened is fixed (`97fb756`); whether that was the cause isn't known.
 4. **Image thumbnails (needs a decision).** Images and PDFs show only their kind, size, app and time. The design allows decoding only in the sandboxed worker (gate D, D17). Decoding in the app before then would be quicker to build, but changes that rule.
 5. **Placement on a second display** has only unit tests.
@@ -57,16 +57,17 @@ are in `apps/muninn-ledger/NOTES.md`.
 - [ ] A manual launch opens the window, with a Dock icon and Muninn in ⌘Tab.
 - [ ] Closing it (red button, ⌘W, ⌘Q) removes the Dock icon; the raven stays and
       recording goes on. Opening Muninn again brings the window back.
-- [ ] ⌘Q never quits: not in the window, its Settings sheet or the panel, nor with
-      nothing open. ⌥⌘Q and the menu bar icon's Quit do.
-- [ ] The menu bar icon's menu shows ⌥⌘Q next to Quit, and the panel's footer says
-      ⌥⌘Q quit.
+- [ ] Nothing quits by accident (D45): not ⌘Q in the window, its Settings sheet or
+      the panel, nor with nothing open; not ⌥⌘Q, the Dock's Quit or ⌘Tab+Q. They close
+      the windows at most, and the raven stays.
+- [ ] "Quit Completely" stops Muninn from the icon's menu and from the app menu, with
+      the Settings sheet open too. It shows no shortcut.
 - [ ] With the window scrolled down, a new copy doesn't move the text. At the top,
       the new copy shows within about 2 s.
 - [ ] Scrolling to the end loads older entries smoothly (needs more than 200 copies).
 - [ ] Settings, Reload, Copy and Select All work from the menu bar's menus.
 - [ ] After a real logout and login with Launch at Login on: the raven is there, and
-      no window or Dock icon.
+      no window or Dock icon. Muninn didn't hold up the logout (D45).
 
 Next for the Ledger: the Goldfish review (D42), the ⌘↩ bridge from the panel, and
 tuning the episode gap on real history (10 min sits on the edge of a common pause).
@@ -87,11 +88,12 @@ scripts/build-app.sh                      # release Muninn.app → ~/Application
 scripts/build-app.sh /tmp/x/apps          # build somewhere else
 scripts/e2e-panel.sh                      # drive the real panel window on a temporary home (shows it for a few seconds)
 scripts/e2e-ledger.sh                     # a real copy through a real helper to the Ledger, on a temporary home (no window)
+scripts/e2e-quit.sh /tmp/x/apps/Muninn.app     # a quit request doesn't stop the keeper, on a temporary home (shows the Ledger for a few seconds)
 scripts/e2e-gate-u.sh /tmp/x/apps/Muninn.app   # end-to-end run on a temporary home (28 checks; pass a /tmp path, not /private/tmp)
 open ~/Applications/Muninn.app            # start using it
 ```
 
-To update after code changes: quit Muninn (⌥⌘Q, or right-click the menu bar icon → Quit Muninn), then run `scripts/build-app.sh` again.
+To update after code changes: quit Muninn (right-click the menu bar icon → Quit Completely; in builds before 2026-12-28, Quit Muninn), then run `scripts/build-app.sh` again.
 
 ## Things learned the hard way
 

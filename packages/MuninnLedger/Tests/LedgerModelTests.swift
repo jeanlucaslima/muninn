@@ -263,8 +263,8 @@ private func entry(_ secondsFromNow: Double, text: String? = "x", app: String? =
         #expect(LedgerCommand.forKey(chars: "q", command: true, option: false, shift: false, control: false) == .closeWindow)
     }
 
-    @Test func optionCommandQQuits() {
-        #expect(LedgerCommand.forKey(chars: "q", command: true, option: true, shift: false, control: false) == .quitApp)
+    @Test func optionCommandQDoesNothing() {
+        #expect(LedgerCommand.forKey(chars: "q", command: true, option: true, shift: false, control: false) == .none)
     }
 
     @Test func commandWCloses() {

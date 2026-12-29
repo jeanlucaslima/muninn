@@ -163,10 +163,10 @@ struct PanelShortcutTests {
     @Test func lettersFollowTheLayoutNotTheKeyPosition() {
         // On AZERTY the key at QWERTY's Q position types "a": select all, not close.
         #expect(PanelShortcut(keyCode: 0x0C, characters: "a", modifiers: .command) == .edit(#selector(NSText.selectAll(_:))))
-        // ⌘Q never quits, app-wide: in the panel it closes; ⌥⌘Q quits.
+        // No key quits (D45): ⌘Q closes the panel, and ⌥⌘Q is nothing.
         #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: .command) == .close)
-        #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: [.command, .option]) == .quit)
-        #expect(StatusFooterView.shortcutHints.contains("⌥⌘Q quit"))
+        #expect(PanelShortcut(keyCode: 0x0C, characters: "q", modifiers: [.command, .option]) == nil)
+        #expect(!StatusFooterView.shortcutHints.contains("quit"))
         #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: .command) == .togglePin)
         #expect(PanelShortcut(keyCode: 0x23, characters: "P", modifiers: [.command, .shift]) == .togglePause)
         #expect(PanelShortcut(keyCode: 0x23, characters: "p", modifiers: [.command, .option]) == .togglePinnedOnly)

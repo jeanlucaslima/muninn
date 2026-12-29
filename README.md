@@ -17,7 +17,7 @@ scripts/build-app.sh          # release build → ~/Applications/Muninn.app (ad-
 open ~/Applications/Muninn.app
 ```
 
-To update, quit Muninn (⌥⌘Q, or right-click the menu bar icon → Quit Muninn) and run `scripts/build-app.sh` again.
+To update, quit Muninn (right-click the menu bar icon → Quit Completely) and run `scripts/build-app.sh` again.
 
 v2 keeps history in `~/Library/Application Support/Muninn/`. It doesn't read v1 history: if a v1 `muninn.db` is there, the helper refuses to start until you delete it (D41).
 
@@ -52,9 +52,9 @@ The menu bar panel is the primary interface.
 - `Cmd + P` to pin or unpin, `Cmd + Option + P` to show only pinned entries
 - `Cmd + Delete` to delete the selected entry
 - `Cmd + Shift + P` to pause or resume recording; a pause lasts until you resume, even across restarts
-- `Escape` to close, `Cmd + Q` to quit
+- `Escape` or `Cmd + Q` to close
 
-Click the menu bar icon to toggle the panel. Right-click it for Launch at Login and Quit.
+Click the menu bar icon to toggle the panel. Right-click it for Launch at Login and Quit Completely, which also stops recording. No shortcut does, and neither does the Dock's Quit: they only close windows.
 
 ---
 

@@ -11,8 +11,9 @@ import MuninnUI
 /// Dock app; when it closes, Muninn is back to the menu bar only. A manual
 /// launch opens it, a login launch doesn't. Recording never stops — closing the
 /// book or ⌘Q just closes the window; the keeper (the helper) keeps running.
-/// ⌥⌘Q (and the menu bar menu's Quit) actually quits Muninn. ⌘Q is handled in
-/// `LedgerWindow.performKeyEquivalent`, so it can never reach `terminate`.
+/// Only "Quit Completely" stops Muninn (D45). ⌘Q is handled in
+/// `LedgerWindow.performKeyEquivalent`; the Dock's Quit and ⌘Tab+Q are caught
+/// in `AppDelegate.applicationShouldTerminate`.
 @MainActor
 final class LedgerWindowController: NSObject, NSWindowDelegate {
     private var window: LedgerWindow?
@@ -47,6 +48,13 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
         window = win
     }
 
+    /// Closes the book if it's open; the keeper goes on.
+    func close() {
+        guard let window else { return }
+        if let sheet = window.attachedSheet { window.endSheet(sheet) }
+        window.close()
+    }
+
     /// Coming back to the window re-reads all of it, not just the newest part.
     func windowDidBecomeKey(_ notification: Notification) {
         guard let model else { return }
@@ -69,22 +77,21 @@ final class LedgerWindowController: NSObject, NSWindowDelegate {
     }
 
     /// Back to menu-bar mode (no Dock tile), but the keeper keeps running and the
-    /// raven stays. The main menu is left in place on purpose: its ⌘Q→close /
-    /// ⌥⌘Q→quit bindings must hold app-wide, so ⌘Q can never reach `terminate`
-    /// even with no window open.
+    /// raven stays. The main menu is left in place on purpose: its ⌘Q→close
+    /// binding must hold app-wide, even with no window open.
     private func leaveLedgerMode() {
         NSApp.setActivationPolicy(.accessory)
     }
 
-    /// The one way to quit, for every menu: ⌥⌘Q, because ⌘Q only closes (D43).
+    /// The one way to stop Muninn, for every menu. No key equivalent: stopping
+    /// the keeper has to be deliberate (D45). It reaches the app delegate through
+    /// the responder chain.
     static func quitItem() -> NSMenuItem {
-        let quit = NSMenuItem(title: "Quit Muninn", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quit.keyEquivalentModifierMask = [.command, .option]
-        return quit
+        NSMenuItem(title: "Quit Completely", action: #selector(AppDelegate.quitCompletely(_:)), keyEquivalent: "")
     }
 
     /// The app's main menu, set at launch and kept — an honest, standard menu.
-    /// ⌘Q closes the book, ⌥⌘Q quits Muninn, ⌘, opens Settings. Edit carries
+    /// ⌘Q closes the book, ⌘, opens Settings. Edit carries
     /// Copy and Select All only (the window is read-only: no Cut or Paste).
     func makeMenu() -> NSMenu {
         let main = NSMenu()

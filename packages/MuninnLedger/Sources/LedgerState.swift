@@ -63,8 +63,6 @@ public struct FixedRecordingStatus: RecordingStatusProviding {
 public enum LedgerCommand: Sendable, Equatable {
     /// ⌘Q and ⌘W — close the book (never quit Muninn).
     case closeWindow
-    /// ⌥⌘Q — quit Muninn.
-    case quitApp
     /// ⌘, — open Settings.
     case settings
     /// ⌘R — reload the timeline.
@@ -73,14 +71,13 @@ public enum LedgerCommand: Sendable, Equatable {
     case none
 
     /// Map a key to a command. `chars` is `charactersIgnoringModifiers`.
-    /// ⌘Q can only ever map to `closeWindow`; ⌥⌘Q is the sole quit.
+    /// ⌘Q can only ever map to `closeWindow`, and no key quits (D45).
     public static func forKey(
         chars: String, command: Bool, option: Bool, shift: Bool, control: Bool
     ) -> LedgerCommand {
         guard command, !control else { return .none }
         switch chars.lowercased() {
-        case "q": return option ? .quitApp : (shift ? .none : .closeWindow)
-        case "w": return (option || shift) ? .none : .closeWindow
+        case "q", "w": return (option || shift) ? .none : .closeWindow
         case ",": return (option || shift) ? .none : .settings
         case "r": return (option || shift) ? .none : .reload
         default: return .none

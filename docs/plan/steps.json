@@ -132,10 +132,11 @@
       "deps": [
         "AW-1"
       ],
-      "status": "todo",
+      "status": "done",
+      "evidence": "docs/evidence/D45/2026-12-28/",
       "refs": {
         "issue": 16,
-        "decision": "D43"
+        "decision": "D45"
       }
     },
     {

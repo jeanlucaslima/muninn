@@ -1,0 +1,26 @@
+macOS 27.2.1 (26B131)
+app: /private/tmp/claude-501/s/646731482034/scratchpad/old/Muninn.app
+
+== a quit request, as the Dock and ⌘Tab+Q send it
+PASS helper answers within 10 s
+PASS the Ledger is open (a Dock app)
+app pid 15808, helper pid 15877
+request sent: true
+FAIL the app is still running
+FAIL the same helper is still running
+FAIL the helper still answers
+FAIL the Ledger closed (menu bar only)
+
+== a second request, with no window open
+request sent: 
+FAIL the app is still running
+FAIL the helper still answers
+
+== the menus' Quit Completely, carried out in a test process
+e2e-quit: terminate alone was refused
+e2e-quit: Quit Completely is stopping Muninn
+PASS terminate alone is refused
+PASS Quit Completely stops Muninn
+
+== result: 6 failure(s)
+[exit 1]
